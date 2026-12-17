@@ -773,7 +773,7 @@ export function MonitoringCenterPage() {
     usageLoading || monitoringBlockingLoading || requestMonitoringAvailability.checking;
   const combinedError = monitoringUnavailable
     ? monitoringError
-    : [usageError, monitoringError].filter(Boolean).join('；');
+    : [usageError, monitoringError].filter(Boolean).join('; ');
   const hasPrices = Object.keys(modelPrices).length > 0;
 
   useEffect(() => {

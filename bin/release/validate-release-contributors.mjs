@@ -20,7 +20,6 @@ const runGit = (args) =>
   }).trim();
 
 const releasePaths = (tag) => ({
-  chinese: `docs/release-notes/${tag}-zh.md`,
   english: `docs/release-notes/${tag}-en.md`,
   telegram: `docs/release-posts/${tag}-telegram.html`,
 });
@@ -168,7 +167,7 @@ export const extractMarkdownAcknowledgements = (body) => {
 
 export const extractTelegramAcknowledgements = (body) => {
   const text = String(body || '');
-  const marker = '<b>致谢</b>';
+  const marker = '<b>Acknowledgements</b>';
   const markerIndex = text.indexOf(marker);
   if (markerIndex === -1) return { present: false, handles: [] };
 
@@ -205,23 +204,15 @@ const validateHandleSet = ({ context, expected, actual, present }) => {
 
 export const validateContributorAcknowledgements = ({
   contributors,
-  chinese,
   english,
   telegram,
 }) => {
   const expected = contributors.map(({ login }) => login);
   if (expected.length !== new Set(expected).size) fail('Contributor discovery returned duplicate logins');
 
-  const chineseAcknowledgements = extractMarkdownAcknowledgements(chinese);
   const englishAcknowledgements = extractMarkdownAcknowledgements(english);
   const telegramAcknowledgements = extractTelegramAcknowledgements(telegram);
 
-  validateHandleSet({
-    context: 'Chinese release notes',
-    expected,
-    actual: chineseAcknowledgements.handles,
-    present: chineseAcknowledgements.present,
-  });
   validateHandleSet({
     context: 'English release notes',
     expected,
@@ -237,7 +228,6 @@ export const validateContributorAcknowledgements = ({
 
   return {
     contributors: expected,
-    chinese: chineseAcknowledgements,
     english: englishAcknowledgements,
     telegram: telegramAcknowledgements,
   };
@@ -260,7 +250,6 @@ const runCli = async () => {
     const paths = releasePaths(options.tag);
     const acknowledgement = validateContributorAcknowledgements({
       contributors: discovery.contributors,
-      chinese: readFileSync(path.resolve(repoRoot, paths.chinese), 'utf8'),
       english: readFileSync(path.resolve(repoRoot, paths.english), 'utf8'),
       telegram: readFileSync(path.resolve(repoRoot, paths.telegram), 'utf8'),
     });

@@ -64,7 +64,7 @@ describe('PR check classifier', () => {
   });
 
   it('runs release validation for release content and its validators', () => {
-    expect(classifyChangedFiles(['docs/release-notes/v1.2.3-zh.md'])).toEqual({
+    expect(classifyChangedFiles(['docs/release-notes/v1.2.3-en.md'])).toEqual({
       ...noChecks,
       release_content: true,
     });
@@ -192,7 +192,7 @@ describe('PR check classifier', () => {
 
   it('preserves Git NUL-delimited Unicode paths for classification and scanning', () => {
     const repository = mkdtempSync(path.join(tmpdir(), 'cpamp-classifier-'));
-    const relativePath = 'apps/web/安全\u200B检查.ts';
+    const relativePath = 'apps/web/Security\u200BCheck.ts';
 
     try {
       execFileSync('git', ['init', '--quiet'], { cwd: repository });

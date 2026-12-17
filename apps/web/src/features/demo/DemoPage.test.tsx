@@ -682,7 +682,7 @@ describe('DemoPage', () => {
     });
     const items = page.events?.items ?? [];
 
-    // 场景 A: 正常路由 response 与 resolved 一致 (requested != resolved, response == resolved)
+    // Scenario A: normal routing where response matches resolved (requested != resolved, response == resolved)
     const matchedEvent = items.find(
       (event) =>
         Boolean(event.requested_model) &&
@@ -699,7 +699,7 @@ describe('DemoPage', () => {
       response_model: 'gpt-5.6-terra',
     });
 
-    // 场景 B: 实际响应模型与路由模型不一致 (response != resolved, 包含 request metadata)
+    // Scenario B: response model differs from routed model (response != resolved, includes request metadata)
     const mismatchEvent = items.find(
       (event) =>
         Boolean(event.response_model) &&
@@ -723,7 +723,7 @@ describe('DemoPage', () => {
     expect(mismatchEvent?.generate).toBe(true);
     expect(mismatchEvent?.stream).toBe(false);
 
-    // 旧数据降级: 保留 legacy payload (requested != resolved, 无 response_model / metadata)
+    // Legacy data fallback: keep legacy payload (requested != resolved, no response_model / metadata)
     const legacyEvent = items.find((event) => event.request_id === 'demo-deepseek-reasoning-low');
     expect(legacyEvent).toBeDefined();
     expect(legacyEvent?.requested_model).toBe('deepseek-chat(low)');
@@ -731,7 +731,7 @@ describe('DemoPage', () => {
     expect(legacyEvent?.response_model).toBeUndefined();
     expect(legacyEvent?.session_id).toBeUndefined();
 
-    // 验证经过 MonitoringAnalyticsResponse -> buildUsageDetailsFromAnalyticsEvents -> buildEventRows 管道
+    // Verify the MonitoringAnalyticsResponse -> buildUsageDetailsFromAnalyticsEvents -> buildEventRows pipeline
     const details = buildUsageDetailsFromAnalyticsEvents([mismatchEvent!]);
     expect(details[0].session_id).toBe('demo-session-model-mismatch');
     expect(details[0].parent_session_id).toBe('demo-parent-session');
@@ -755,7 +755,7 @@ describe('DemoPage', () => {
     expect(rows[0].resolvedModel).toBe('deepseek-chat-202608');
     expect(rows[0].requestedModel).toBe('deepseek-chat(max)');
 
-    // 验证 full 模式暴露 request metadata，masked 模式隐藏
+    // Verify full mode exposes request metadata while masked mode hides it
     const mockT = ((key: string) => key) as unknown as TFunction;
     const fullSourceDisplay = buildRealtimeSourceDisplay(rows[0], mockT, 'full');
     expect(fullSourceDisplay.requestMetadataTitle).toContain('demo-session-model-mismatch');

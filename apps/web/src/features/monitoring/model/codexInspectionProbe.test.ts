@@ -200,7 +200,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('keep');
-    expect(result.actionReason).toBe('月额度仍可用，无需处理');
+    expect(result.actionReason).toBe('Monthly quota is available; no action needed');
     expect(result.usedPercent).toBe(5);
     expect(result.isQuota).toBe(false);
     expect(result.planType).toBe('free');
@@ -221,7 +221,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('disable');
-    expect(result.actionReason).toBe('月额度达到阈值，建议禁用账号');
+    expect(result.actionReason).toBe('Monthly quota reached threshold; recommend disabling account');
     expect(result.usedPercent).toBe(100);
     expect(result.isQuota).toBe(true);
   });
@@ -243,7 +243,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('keep');
-    expect(result.actionReason).toBe('5 小时额度达到阈值，但月额度仍可用，暂不禁用账号');
+    expect(result.actionReason).toBe('5-hour quota reached threshold, but Monthly quota is available; not disabling account for now');
     expect(result.usedPercent).toBe(5);
     expect(result.isQuota).toBe(false);
   });
@@ -273,7 +273,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('keep');
-    expect(result.actionReason).toBe('5 小时额度达到阈值，但月额度仍可用，暂不禁用账号');
+    expect(result.actionReason).toBe('5-hour quota reached threshold, but Monthly quota is available; not disabling account for now');
     expect(result.usedPercent).toBe(5);
     expect((result.quotaWindows ?? []).map((window) => window.id)).toEqual([
       'five-hour',
@@ -296,7 +296,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('delete');
-    expect(result.actionReason).toBe('接口返回 402，工作区已停用，建议删除账号');
+    expect(result.actionReason).toBe('API returned 402: workspace deactivated; recommend deleting account');
     expect(result.usedPercent).toBe(null);
     expect(result.isQuota).toBe(false);
     expect(result.errorKind).toBe('http_status');
@@ -324,7 +324,7 @@ describe('inspectSingleAccount', () => {
     );
 
     expect(result.action).toBe('reauth');
-    expect(result.actionReason).toBe('接口返回 401，认证令牌已失效，建议重新登录账号');
+    expect(result.actionReason).toBe('API returned 401: auth token invalidated; recommend signing in again');
     expect(result.errorKind).toBe('http_status');
     expect(logs[0]?.level).toBe('error');
   });
@@ -344,7 +344,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('reauth');
-    expect(result.actionReason).toBe('接口返回 401，认证失败，建议重新登录账号');
+    expect(result.actionReason).toBe('API returned 401: authentication failed; recommend signing in again');
     expect(result.errorKind).toBe('http_status');
   });
 
@@ -363,7 +363,7 @@ describe('inspectSingleAccount', () => {
     const result = await inspectSingleAccount(baseAccount, settings);
 
     expect(result.action).toBe('disable');
-    expect(result.actionReason).toBe('额度已耗尽，建议禁用账号');
+    expect(result.actionReason).toBe('Quota exhausted; recommend disabling account');
     expect(result.isQuota).toBe(true);
     expect(result.errorKind).toBe('http_status');
     expect(result.errorDetail).toContain('limit reached');
@@ -474,7 +474,7 @@ describe('inspectSingleAccount', () => {
 
     expect(result).toMatchObject({
       action: 'keep',
-      actionReason: '5 小时额度仍达到阈值，月额度可用但继续保持禁用',
+      actionReason: '5-hour quota still exceeds threshold; Monthly quota is available but account stays disabled',
       usedPercent: 5,
       isQuota: true,
       autoRecoverEligible: false,
@@ -488,7 +488,7 @@ describe('inspectSingleAccount', () => {
 
     expect(result.action).toBe('enable');
     expect(result.autoRecoverEligible).toBe(false);
-    expect(result.actionReason).toContain('仅允许手动启用');
+    expect(result.actionReason).toContain('manual enable only');
   });
 
   it('marks a healthy inspection-owned disable as auto-recoverable', async () => {

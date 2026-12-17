@@ -175,7 +175,7 @@ func (r *deadlineGetRunRepository) GetRun(ctx context.Context, runID int64) (mod
 
 func (r *committedCancellationRaceRepository) InsertLog(ctx context.Context, entry model.CodexInspectionLog) (model.CodexInspectionLog, error) {
 	stored, err := r.Repository.InsertLog(ctx, entry)
-	if err == nil && entry.Message == "凭证健康巡检完成" {
+	if err == nil && entry.Message == "Credential health inspection completed" {
 		r.completionOnce.Do(func() { close(r.completionLog) })
 	}
 	return stored, err

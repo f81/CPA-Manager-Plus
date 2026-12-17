@@ -1,41 +1,41 @@
-# 提供商与兼容接口参考
+# Providers And Compatibility Reference
 
-如果你的目标是新增、编辑或测试模型服务，直接使用 [AI 提供商](../manual/ai-providers.md)。本页用于确认不同 Provider 和客户端接口的大致对应关系。
+To add, edit, or test a model service, go directly to [AI Providers](../manual/ai-providers.md). This page is a reference for how provider families and client interfaces relate.
 
-## 常见 Provider
+## Common Providers
 
-| Provider 类型     | 常见用途                 | 相关页面                      |
-| ----------------- | ------------------------ | ----------------------------- |
-| Codex             | Codex CLI、账号和配额    | AI 提供商、凭证管理、账号巡检 |
-| Claude            | Claude Code 和兼容请求   | AI 提供商、凭证管理、请求监控 |
-| OpenAI-compatible | 中转、自建或兼容模型服务 | AI 提供商、模型价格、用量分析 |
-| Gemini / Vertex   | Google 模型与项目凭证    | AI 提供商、OAuth、凭证管理    |
-| xAI / Grok        | API Key 或 OAuth 账号    | AI 提供商、凭证管理、账号巡检 |
-| Muse / Meta       | Device Flow 账号或 `meta-api-key` 推理 Provider | AI 提供商、OAuth、凭证管理 |
+| Provider type     | Common use                                  | Related pages                               |
+| ----------------- | ------------------------------------------- | ------------------------------------------- |
+| Codex             | Codex CLI, accounts, and quota              | AI Providers, Accounts, Inspection          |
+| Claude            | Claude Code and compatible calls            | AI Providers, Accounts, Monitoring          |
+| OpenAI-compatible | Relays, self-hosted, or compatible services | AI Providers, Model Prices, Usage Analytics |
+| Gemini / Vertex   | Google models and project credentials       | AI Providers, OAuth, Accounts               |
+| xAI / Grok        | API key or OAuth accounts                   | AI Providers, Accounts, Inspection          |
+| Muse / Meta       | Device Flow account or `meta-api-key` inference provider | AI Providers, OAuth, Accounts     |
 
-添加 Provider 时优先确认四件事：Base URL、认证方式、客户端使用的模型名、是否绑定对应账号或认证文件。
+When adding a provider, confirm four things first: base URL, authentication method, model names used by clients, and the account or auth file binding.
 
-Muse / Meta 是一个需要特别区分凭证类型的场景：OAuth Device Flow 产生的 DCA 用于账号认证和配额读取；模型推理使用独立的 `meta-api-key`。完整支持需要 CPA `v7.3.4+`。
+Muse / Meta requires an extra credential distinction: OAuth Device Flow produces a DCA for account authentication and quota reads, while model inference uses a separate `meta-api-key`. Full support requires CPA `v7.3.4+`.
 
-## 出现请求失败时
+## When Requests Fail
 
-1. 在 AI 提供商页面执行可用的模型或密钥测试。
-2. 检查认证文件是否被禁用或达到配额。
-3. 发送一条低成本真实请求。
-4. 在请求监控中查看状态码和脱敏失败摘要。
-5. 最后再查看日志。
+1. Run an available model or key test from AI Providers.
+2. Check whether the auth file is disabled or out of quota.
+3. Send a low-cost real request.
+4. Read the status code and sanitized failure summary in Monitoring.
+5. Use Logs only after those checks.
 
-::: details 高级：兼容接口和反向代理
+::: details Advanced: compatibility APIs and reverse proxy
 
-常见客户端接口包括：
+Common client interfaces include:
 
-- `/v1/...`：OpenAI-compatible 客户端。
-- `/v1beta/...`：Gemini-compatible 客户端。
-- `/backend-api/codex/...`：Codex CLI。
-- Provider 回调路径：OAuth 登录。
+- `/v1/...` for OpenAI-compatible clients.
+- `/v1beta/...` for Gemini-compatible clients.
+- `/backend-api/codex/...` for Codex CLI.
+- Provider callback paths for OAuth login.
 
-模型请求应转发到 CPA，不应转发到 CPAMP。需要同域名分流时查看[反向代理](../deployment/reverse-proxy.md)。
+Model requests must go to CPA, not CPAMP. For same-domain routing, see [Reverse Proxy](../deployment/reverse-proxy.md).
 
-模型价格只影响 CPAMP 的本地成本估算，不会改变 CPA 路由或 Provider 账单。
+Model prices affect CPAMP local cost estimates only. They do not change CPA routing or provider billing.
 
 :::

@@ -41,29 +41,29 @@ export const PROVIDER_KINDS: readonly ProviderKind[] = [
 ];
 
 interface ProviderRowBase {
-  /** 稳定渲染 key（kind + 配置自身的复合键） */
+  /** Stable render key (kind + the config's own composite key) */
   key: string;
   kind: ProviderKind;
-  /** 在所属 provider 原始数组中的索引，编辑/删除/启停回调使用 */
+  /** Index in the owning provider's original array; used by edit/delete/toggle callbacks */
   originalIndex: number;
-  /** 表格标识列：OpenAI 为名称，其余为掩码密钥 */
+  /** Table identity column: name for OpenAI, masked key for others */
   label: string;
-  /** 名称排序依据：OpenAI 为名称，其余沿用 prefix/baseUrl/proxyUrl/authIndex 首个非空值 */
+  /** Sort key for name: name for OpenAI, otherwise the first non-empty value among prefix/baseUrl/proxyUrl/authIndex */
   sortName: string;
   baseUrl: string;
   priority?: number;
   modelNames: string[];
   modelCount: number;
-  /** OpenAI 为实际非空 API 密钥数，其余固定为 1 */
+  /** For OpenAI, the actual number of non-empty API keys; 1 for others */
   keyCount: number;
   enabled: boolean;
   stats: { success: number; failure: number };
-  /** OpenAI keyless 请求无法由 CPA 的 api-key-usage 覆盖。 */
+  /** OpenAI keyless requests cannot be covered by CPA's api-key-usage. */
   usageStatsCoverage: OpenAIUsageStatsCoverage;
-  /** 最近窗口内成功数，供 recent-success 排序使用 */
+  /** Success count in the recent window, used by recent-success sorting */
   recentSuccess: number;
   statusData: StatusBarData;
-  /** 关键字搜索匹配串（小写） */
+  /** Keyword search match string (lowercase) */
   haystack: string;
 }
 

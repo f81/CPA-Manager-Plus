@@ -237,7 +237,7 @@ jobs:
           mkdir -p dist/release/native
           cp apps/web/dist/index.html dist/release/management.html
           cp dist/native/* dist/release/native/
-          cp "docs/release-notes/${RELEASE_TAG}-zh.md" dist/release/release-notes.md
+          cp "docs/release-notes/${RELEASE_TAG}-en.md" dist/release/release-notes.md
           node bin/release/generate-release-info.mjs "${RELEASE_TAG}" dist/release/release-info.json
           find dist/release -maxdepth 2 -type f -print | sort
 

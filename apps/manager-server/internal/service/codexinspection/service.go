@@ -50,8 +50,8 @@ const (
 	cancelledPersistTimeout   = 2 * time.Second
 	processLogQueueWait       = 10 * time.Millisecond
 	minimumInspectionLease    = time.Millisecond
-	userCancelRequestReason   = "用户请求取消巡检"
-	userCancelledReason       = "用户主动取消巡检"
+	userCancelRequestReason   = "Cancellation requested by user"
+	userCancelledReason       = "Cancelled by user"
 )
 
 var (
@@ -227,11 +227,11 @@ const (
 )
 
 const (
-	fileActionDuplicateReason       = "该认证目标已由另一条结果处理"
-	fileActionMixedReason           = "同一认证文件下存在多个不同建议动作，文件级处理已阻止，请到凭证管理中手动处理"
-	fileDeleteCoverageReason        = "实时认证文件包含未被删除建议完整覆盖的凭证，文件级删除已阻止，请人工确认"
-	inspectionIdentityMissingReason = "巡检结果缺少稳定账号标识，已阻止处理，请人工确认"
-	statusMutationScopeReason       = "当前凭证缺少可安全独立修改的运行时标识，或该标识代表共享源文件，已阻止状态修改，请人工确认"
+	fileActionDuplicateReason       = "This auth target was already handled by another result"
+	fileActionMixedReason           = "Multiple different suggested actions exist for the same auth file; file-level processing blocked, handle manually in Credentials"
+	fileDeleteCoverageReason        = "Live auth file contains credentials not fully covered by delete suggestions; file-level deletion blocked for manual review"
+	inspectionIdentityMissingReason = "Inspection result is missing a stable account identifier; processing blocked for manual review"
+	statusMutationScopeReason       = "Current credential lacks a runtime identifier that can be safely modified independently, or the identifier represents a shared source file; status change blocked for manual review"
 )
 
 type codexRateLimit struct {
@@ -286,13 +286,13 @@ func (w codexClassifiedWindows) longWindow() *codexWindow {
 func (w codexClassifiedWindows) longWindowLabel(window *codexWindow) string {
 	switch window {
 	case w.Weekly:
-		return "周额度"
+		return "Weekly quota"
 	case w.Monthly:
-		return "月额度"
+		return "Monthly quota"
 	case w.GenericLong:
-		return "长期额度"
+		return "Long-term quota"
 	default:
-		return "长期额度"
+		return "Long-term quota"
 	}
 }
 
@@ -498,13 +498,13 @@ func (s *Service) startRun(ctx context.Context, req RunRequest, detach bool) (*l
 	if s.stopping {
 		s.mu.Unlock()
 		cancel()
-		s.finalizeUnstartedRun(run, model.CodexInspectionStatusInterrupted, "服务关闭导致巡检未能启动")
+		s.finalizeUnstartedRun(run, model.CodexInspectionStatusInterrupted, "Service shutdown prevented inspection from starting")
 		return nil, RunDetail{}, ErrServiceStopping
 	}
 	if s.active != nil || s.auxiliaryRunning {
 		s.mu.Unlock()
 		cancel()
-		s.finalizeUnstartedRun(run, model.CodexInspectionStatusInterrupted, "本地巡检状态冲突，任务未能启动")
+		s.finalizeUnstartedRun(run, model.CodexInspectionStatusInterrupted, "Local inspection state conflict; task could not start")
 		return nil, RunDetail{}, ErrRunAlreadyActive
 	}
 	s.active = task
@@ -526,7 +526,7 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 	triggerKey := run.TriggerKey
 
 	logger := runLogger{service: s, runID: run.ID}
-	logger.info(ctx, "凭证健康巡检开始", map[string]any{
+	logger.info(ctx, "Credential health inspection started", map[string]any{
 		"triggerType": triggerType,
 		"triggerKey":  triggerKey,
 		"targetTypes": settings.TargetProviders(),
@@ -534,7 +534,7 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 
 	files, err := s.fetchAuthFiles(ctx, setup)
 	if err != nil {
-		logger.error(persistCtx, "加载认证文件列表失败", map[string]any{"error": err.Error()})
+		logger.error(persistCtx, "Failed to load auth file list", map[string]any{"error": err.Error()})
 		if ctx.Err() != nil {
 			run.Error = err.Error()
 			return RunDetail{Run: run}, err
@@ -572,7 +572,7 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 		}
 	}
 
-	logger.info(ctx, "凭证健康巡检集合已准备", map[string]any{
+	logger.info(ctx, "Credential health inspection set prepared", map[string]any{
 		"totalFiles":    len(files),
 		"probeSetCount": probeSetCount,
 		"sampledCount":  len(sampled),
@@ -592,9 +592,9 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 		run.Status = model.CodexInspectionStatusRunning
 		run.Error = err.Error()
 		if resultWriteFailures > 0 {
-			run.Error += fmt.Sprintf("；%d 个巡检结果写入失败，详见巡检日志", resultWriteFailures)
+			run.Error += fmt.Sprintf("; %d inspection results failed to write; see inspection logs", resultWriteFailures)
 		}
-		logger.warning(persistCtx, "凭证健康巡检已取消", map[string]any{"error": run.Error})
+		logger.warning(persistCtx, "Credential health inspection cancelled", map[string]any{"error": run.Error})
 		detailCtx, cancelDetail := boundedCancelledInspectionContext(persistCtx)
 		detail, detailErr := s.getRunWithResultFallback(detailCtx, run.ID, results, resultWriteFailures > 0)
 		cancelDetail()
@@ -623,10 +623,10 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 		run.Status = model.CodexInspectionStatusRunning
 		runErrors := []string{err.Error()}
 		if resultWriteFailures > 0 {
-			runErrors = append(runErrors, fmt.Sprintf("%d 个巡检结果写入失败，详见巡检日志", resultWriteFailures))
+			runErrors = append(runErrors, fmt.Sprintf("%d inspection results failed to write; see inspection logs", resultWriteFailures))
 		}
-		run.Error = strings.Join(runErrors, "；")
-		logger.warning(persistCtx, "凭证健康巡检已取消", map[string]any{
+		run.Error = strings.Join(runErrors, "; ")
+		logger.warning(persistCtx, "Credential health inspection cancelled", map[string]any{
 			"error":                  run.Error,
 			"actionSuccessCount":     actionSummary.Success,
 			"actionFailedCount":      actionSummary.Failed,
@@ -646,12 +646,12 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 	failedActions := actionSummary.Failed
 	runErrors := make([]string, 0, 2)
 	if failedActions > 0 {
-		runErrors = append(runErrors, fmt.Sprintf("%d 个自动处理动作执行失败，详见巡检日志", failedActions))
+		runErrors = append(runErrors, fmt.Sprintf("%d automatic actions failed; see inspection logs", failedActions))
 	}
 	if resultWriteFailures > 0 {
-		runErrors = append(runErrors, fmt.Sprintf("%d 个巡检结果写入失败，详见巡检日志", resultWriteFailures))
+		runErrors = append(runErrors, fmt.Sprintf("%d inspection results failed to write; see inspection logs", resultWriteFailures))
 	}
-	run.Error = strings.Join(runErrors, "；")
+	run.Error = strings.Join(runErrors, "; ")
 	run.Status = model.CodexInspectionStatusCompleted
 	run.FinishedAtMS = time.Now().UnixMilli()
 	completionDetail := map[string]any{
@@ -668,9 +668,9 @@ func (s *Service) executeRun(ctx context.Context, req RunRequest, run model.Code
 		"resultWriteFailedCount": resultWriteFailures,
 	}
 	if failedActions > 0 || actionSummary.NeedsReview > 0 || resultWriteFailures > 0 {
-		logger.warning(persistCtx, "凭证健康巡检完成", completionDetail)
+		logger.warning(persistCtx, "Credential health inspection completed", completionDetail)
 	} else {
-		logger.success(persistCtx, "凭证健康巡检完成", completionDetail)
+		logger.success(persistCtx, "Credential health inspection completed", completionDetail)
 	}
 	detail, detailErr := s.getRunWithResultFallback(persistCtx, run.ID, results, resultWriteFailures > 0)
 	if detailErr != nil {
@@ -758,7 +758,7 @@ func (s *Service) runTask(task *localRun, ctx context.Context, req RunRequest, r
 		(strings.TrimSpace(persistedError) == userCancelRequestReason || strings.TrimSpace(persistedError) == userCancelledReason)
 	if reason == terminationLease {
 		finalRun.Status = model.CodexInspectionStatusInterrupted
-		finalRun.Error = "巡检任务租约丢失，巡检已中断"
+		finalRun.Error = "Inspection task lease lost; inspection interrupted"
 		runErr = nil
 	} else if reason == terminationUser || userCancellationCommitted {
 		finalRun.Status = model.CodexInspectionStatusCancelled
@@ -766,7 +766,7 @@ func (s *Service) runTask(task *localRun, ctx context.Context, req RunRequest, r
 		runErr = nil
 	} else if reason == terminationShutdown {
 		finalRun.Status = model.CodexInspectionStatusInterrupted
-		finalRun.Error = "服务关闭导致巡检已中断"
+		finalRun.Error = "Service shutdown interrupted inspection"
 		runErr = nil
 	} else if finalRun.Status == model.CodexInspectionStatusCancelling {
 		// A cancellation request can commit its database transition just
@@ -789,14 +789,14 @@ func (s *Service) runTask(task *localRun, ctx context.Context, req RunRequest, r
 	finalRun.Active = false
 	finalRun.Cancellable = false
 	detail.Run = finalRun
-	finalMessage := "凭证健康巡检生命周期已收尾"
+	finalMessage := "Credential health inspection lifecycle finalized"
 	finalLevel := "info"
 	switch finalRun.Status {
 	case model.CodexInspectionStatusCancelled:
-		finalMessage = "凭证健康巡检已取消"
+		finalMessage = "Credential health inspection cancelled"
 		finalLevel = "warning"
 	case model.CodexInspectionStatusInterrupted:
-		finalMessage = "凭证健康巡检已中断"
+		finalMessage = "Credential health inspection interrupted"
 		finalLevel = "warning"
 	case model.CodexInspectionStatusFailed:
 		finalLevel = "error"
@@ -1253,7 +1253,7 @@ func (s *Service) Recover(ctx context.Context) error {
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	_, err := s.store.RecoverStaleCodexInspectionRuns(ctx, time.Now().UnixMilli(), "服务重启或任务租约过期，巡检已中断")
+	_, err := s.store.RecoverStaleCodexInspectionRuns(ctx, time.Now().UnixMilli(), "Service restarted or task lease expired; inspection interrupted")
 	return err
 }
 
@@ -1446,11 +1446,11 @@ func (s *Service) ExecuteManualActions(ctx context.Context, runID int64, req Exe
 
 	logCtx := context.WithoutCancel(ctx)
 	logger := runLogger{service: s, runID: detail.Run.ID}
-	logger.info(logCtx, "手动处理账号开始", map[string]any{
+	logger.info(logCtx, "Manual account processing started", map[string]any{
 		"requestedCount": len(req.ResultIDs),
 		"actionCount":    len(items),
 	})
-	logPreflightActionOutcomes(logCtx, logger, "手动处理", preflightOutcomes)
+	logPreflightActionOutcomes(logCtx, logger, "Manual ", preflightOutcomes)
 
 	validItems, sourceFileMembers, validationOutcomes, err := s.validateActionItems(
 		ctx,
@@ -1459,7 +1459,7 @@ func (s *Service) ExecuteManualActions(ctx context.Context, runID int64, req Exe
 		items,
 		authorizedResults,
 		logger,
-		"手动处理",
+		"Manual ",
 		func(item model.CodexInspectionResult) string { return item.Action },
 	)
 	if err != nil {
@@ -1468,7 +1468,7 @@ func (s *Service) ExecuteManualActions(ctx context.Context, runID int64, req Exe
 	outcomes := make([]ActionOutcome, 0, len(preflightOutcomes)+len(validationOutcomes)+len(validItems))
 	outcomes = append(outcomes, preflightOutcomes...)
 	outcomes = append(outcomes, validationOutcomes...)
-	outcomes = append(outcomes, s.executeActionItems(ctx, setup, settings, validItems, sourceFileMembers, logger, "手动处理", false, func(item model.CodexInspectionResult) string {
+	outcomes = append(outcomes, s.executeActionItems(ctx, setup, settings, validItems, sourceFileMembers, logger, "Manual ", false, func(item model.CodexInspectionResult) string {
 		return item.Action
 	})...)
 	if len(outcomes) == 0 {
@@ -1491,12 +1491,12 @@ func (s *Service) ExecuteManualActions(ctx context.Context, runID int64, req Exe
 	failedActions := outcomeSummary.Failed
 	runErrors := make([]string, 0, 2)
 	if failedActions > 0 {
-		runErrors = append(runErrors, fmt.Sprintf("%d 个手动处理动作执行失败，详见巡检日志", failedActions))
+		runErrors = append(runErrors, fmt.Sprintf("%d manual actions failed; see inspection logs", failedActions))
 	}
 	if resultWriteFailures > 0 {
-		runErrors = append(runErrors, fmt.Sprintf("%d 个巡检结果写入失败，详见巡检日志", resultWriteFailures))
+		runErrors = append(runErrors, fmt.Sprintf("%d inspection results failed to write; see inspection logs", resultWriteFailures))
 	}
-	run.Error = strings.Join(runErrors, "；")
+	run.Error = strings.Join(runErrors, "; ")
 	if err := s.store.UpdateCodexInspectionRun(persistCtx, run); err != nil {
 		return ExecuteActionsResult{}, err
 	}
@@ -1508,9 +1508,9 @@ func (s *Service) ExecuteManualActions(ctx context.Context, runID int64, req Exe
 		"resultWriteFailedCount": resultWriteFailures,
 	}
 	if failedActions > 0 || outcomeSummary.NeedsReview > 0 || resultWriteFailures > 0 {
-		logger.warning(persistCtx, "手动处理账号完成", completionDetail)
+		logger.warning(persistCtx, "Manual account processing completed", completionDetail)
 	} else {
-		logger.success(persistCtx, "手动处理账号完成", completionDetail)
+		logger.success(persistCtx, "Manual account processing completed", completionDetail)
 	}
 
 	nextDetail, err := s.getRunWithResultFallback(
@@ -1747,11 +1747,11 @@ func (s *Service) inspectSingleAccount(
 	base := resultFromAccount(item)
 	if item.AuthIndex == "" {
 		base.Action = "keep"
-		base.ActionReason = "缺少 auth_index，保留账号"
-		base.Error = "缺少 auth_index"
+		base.ActionReason = "Missing auth_index; keeping account"
+		base.Error = "Missing auth_index"
 		base.ErrorKind = "missing_auth_index"
-		base.ErrorDetail = "缺少 auth_index"
-		logger.warning(ctx, "账号缺少 auth_index，跳过探测", map[string]any{
+		base.ErrorDetail = "Missing auth_index"
+		logger.warning(ctx, "Account is missing auth_index; skipping probe", map[string]any{
 			"fileName":       item.FileName,
 			"displayAccount": item.DisplayAccount,
 		})
@@ -1768,11 +1768,11 @@ func (s *Service) inspectSingleAccount(
 	}
 	if err != nil {
 		base.Action = "keep"
-		base.ActionReason = "探测异常，保留账号"
+		base.ActionReason = "Probe failed; keeping account"
 		base.Error = truncate(err.Error(), maxStoredBodyText)
 		base.ErrorKind = "request_error"
 		base.ErrorDetail = truncate(err.Error(), maxStoredBodyText)
-		logger.warning(ctx, "账号探测异常，保留账号", map[string]any{
+		logger.warning(ctx, "Account probe failed; keeping account", map[string]any{
 			"fileName":       item.FileName,
 			"displayAccount": item.DisplayAccount,
 			"error":          err.Error(),
@@ -1781,11 +1781,11 @@ func (s *Service) inspectSingleAccount(
 	}
 	if !response.HasStatusCode {
 		base.Action = "keep"
-		base.ActionReason = "探测响应缺少 status_code，保留账号"
-		base.Error = "响应缺少 status_code"
+		base.ActionReason = "Probe response missing status_code; keeping account"
+		base.Error = "Response missing status_code"
 		base.ErrorKind = "missing_status"
-		base.ErrorDetail = firstNonEmpty(truncate(response.BodyText, maxStoredBodyText), "响应缺少 status_code")
-		logger.warning(ctx, "账号探测未返回 status_code，保留账号", map[string]any{
+		base.ErrorDetail = firstNonEmpty(truncate(response.BodyText, maxStoredBodyText), "Response missing status_code")
+		logger.warning(ctx, "Account probe returned no status_code; keeping account", map[string]any{
 			"fileName":       item.FileName,
 			"displayAccount": item.DisplayAccount,
 			"body":           truncate(response.BodyText, maxStoredBodyText),
@@ -1820,7 +1820,7 @@ func (s *Service) inspectSingleAccount(
 	base.IsQuota = decision.IsQuota
 	base.AutoRecoverEligible = decision.Action == "enable" && item.AutoRecoverOwned
 	if decision.Action == "enable" && !base.AutoRecoverEligible {
-		base.ActionReason += "；禁用来源不受巡检管理，仅允许手动启用"
+		base.ActionReason += "; disable source is not managed by inspection; manual enable only"
 	}
 	base.PlanType = planType
 	base.QuotaWindows = buildCodexInspectionQuotaWindows(payload, planType)
@@ -1845,7 +1845,7 @@ func (s *Service) inspectSingleAccount(
 	case "enable":
 		level = "success"
 	}
-	logger.log(ctx, level, "账号探测完成", map[string]any{
+	logger.log(ctx, level, "Account probe completed", map[string]any{
 		"fileName":       item.FileName,
 		"displayAccount": item.DisplayAccount,
 		"action":         decision.Action,
@@ -1987,11 +1987,11 @@ func (s *Service) executeAutoActions(
 	if requestedCount == 0 {
 		return nil
 	}
-	logger.info(logCtx, "自动处理账号开始", map[string]any{
+	logger.info(logCtx, "Automatic account processing started", map[string]any{
 		"requestedCount": requestedCount,
 		"actionCount":    len(items),
 	})
-	logPreflightActionOutcomes(logCtx, logger, "自动处理", preflightOutcomes)
+	logPreflightActionOutcomes(logCtx, logger, "Automatic ", preflightOutcomes)
 	actionFor := func(item model.CodexInspectionResult) string {
 		return resolveExecutableAction(mode, item.Action)
 	}
@@ -2002,7 +2002,7 @@ func (s *Service) executeAutoActions(
 		items,
 		results,
 		logger,
-		"自动处理",
+		"Automatic ",
 		actionFor,
 	)
 	if validationErr != nil {
@@ -2013,7 +2013,7 @@ func (s *Service) executeAutoActions(
 			validationErr,
 			logger,
 			logCtx,
-			"自动处理",
+			"Automatic ",
 		)
 		validItems = nil
 		sourceFileMembers = nil
@@ -2022,7 +2022,7 @@ func (s *Service) executeAutoActions(
 	outcomes = append(outcomes, preflightOutcomes...)
 	outcomes = append(outcomes, validationOutcomes...)
 	if len(validItems) > 0 {
-		outcomes = append(outcomes, s.executeActionItems(ctx, setup, settings, validItems, sourceFileMembers, logger, "自动处理", true, actionFor)...)
+		outcomes = append(outcomes, s.executeActionItems(ctx, setup, settings, validItems, sourceFileMembers, logger, "Automatic ", true, actionFor)...)
 	}
 	summary := summarizeActionOutcomes(outcomes)
 	remainingCount := countPendingActionResults(results, outcomes)
@@ -2034,9 +2034,9 @@ func (s *Service) executeAutoActions(
 		"remainingCount":   remainingCount,
 	}
 	if summary.Failed > 0 || summary.NeedsReview > 0 || remainingCount > 0 {
-		logger.warning(logCtx, "自动处理账号完成", completionDetail)
+		logger.warning(logCtx, "Automatic account processing completed", completionDetail)
 	} else {
-		logger.success(logCtx, "自动处理账号完成", completionDetail)
+		logger.success(logCtx, "Automatic account processing completed", completionDetail)
 	}
 	return outcomes
 }
@@ -2143,7 +2143,7 @@ func (s *Service) executeActionItems(
 						outcome.Status = model.CodexInspectionActionStatusFailed
 						outcome.Error = executeErr.Error()
 						outcomes <- outcome
-						logger.error(logCtx, logPrefix+"账号失败", map[string]any{
+						logger.error(logCtx, logPrefix+"account action failed", map[string]any{
 							"fileName":       item.FileName,
 							"displayAccount": item.DisplayAccount,
 							"action":         action,
@@ -2154,7 +2154,7 @@ func (s *Service) executeActionItems(
 					outcome.Success = true
 					outcome.Status = model.CodexInspectionActionStatusSuccess
 					outcomes <- outcome
-					logger.success(logCtx, logPrefix+"账号成功", map[string]any{
+					logger.success(logCtx, logPrefix+"account action succeeded", map[string]any{
 						"fileName":       item.FileName,
 						"displayAccount": item.DisplayAccount,
 						"action":         action,
@@ -2234,10 +2234,10 @@ func completeCanceledActionOutcomes(
 		if actionFor != nil {
 			action = actionFor(item)
 		}
-		message := fmt.Sprintf("动作未执行：%v", cause)
+		message := fmt.Sprintf("Action not executed: %v", cause)
 		outcome := failedActionOutcome(item, action, message)
 		outcomes = append(outcomes, outcome)
-		logger.error(logCtx, logPrefix+"账号失败", map[string]any{
+		logger.error(logCtx, logPrefix+"account action failed", map[string]any{
 			"fileName":       item.FileName,
 			"displayAccount": item.DisplayAccount,
 			"action":         action,
@@ -2867,7 +2867,7 @@ func isDeactivatedWorkspaceResponse(statusCode int, bodyText string) bool {
 func resolveDeactivatedWorkspaceProbeAction(usedPercent *float64) inspectionDecision {
 	return inspectionDecision{
 		Action:       "delete",
-		ActionReason: "接口返回 402，工作区已停用，建议删除账号",
+		ActionReason: "API returned 402: workspace deactivated; recommend deleting account",
 		UsedPercent:  usedPercent,
 		IsQuota:      false,
 	}
@@ -2882,7 +2882,7 @@ func resolveWindowAwareProbeAction(item account, statusCode int, bodyText string
 	if longWindow == nil || longWindow.UsedPercent == nil {
 		decision := inspectionDecision{
 			Action:       "keep",
-			ActionReason: "额度信息不完整，保留账号",
+			ActionReason: "Quota information incomplete; keeping account",
 			UsedPercent:  deriveRateLimitUsedPercent(rateLimit),
 			IsQuota:      false,
 		}
@@ -2901,14 +2901,14 @@ func resolveWindowAwareProbeAction(item account, statusCode int, bodyText string
 		if item.Disabled {
 			return &inspectionDecision{
 				Action:       "keep",
-				ActionReason: fmt.Sprintf("%s达到阈值，但账号已禁用", longWindowLabel),
+				ActionReason: fmt.Sprintf("%s reached threshold, but account is disabled", longWindowLabel),
 				UsedPercent:  ptrFloat(longWindowUsedPercent),
 				IsQuota:      true,
 			}
 		}
 		return &inspectionDecision{
 			Action:       "disable",
-			ActionReason: fmt.Sprintf("%s达到阈值，建议禁用账号", longWindowLabel),
+			ActionReason: fmt.Sprintf("%s reached threshold; recommend disabling account", longWindowLabel),
 			UsedPercent:  ptrFloat(longWindowUsedPercent),
 			IsQuota:      true,
 		}
@@ -2917,12 +2917,12 @@ func resolveWindowAwareProbeAction(item account, statusCode int, bodyText string
 		if fiveHourOverThreshold {
 			return &inspectionDecision{
 				Action:       "keep",
-				ActionReason: fmt.Sprintf("5 小时额度仍达到阈值，%s可用但继续保持禁用", longWindowLabel),
+				ActionReason: fmt.Sprintf("5-hour quota still exceeds threshold; %s is available but account stays disabled", longWindowLabel),
 				UsedPercent:  ptrFloat(longWindowUsedPercent),
 				IsQuota:      true,
 			}
 		}
-		reason := fmt.Sprintf("%s仍可用，建议立即启用账号", longWindowLabel)
+		reason := fmt.Sprintf("%s is available; recommend enabling account immediately", longWindowLabel)
 		return &inspectionDecision{
 			Action:       "enable",
 			ActionReason: reason,
@@ -2933,14 +2933,14 @@ func resolveWindowAwareProbeAction(item account, statusCode int, bodyText string
 	if fiveHourOverThreshold {
 		return &inspectionDecision{
 			Action:       "keep",
-			ActionReason: fmt.Sprintf("5 小时额度达到阈值，但%s仍可用，暂不禁用账号", longWindowLabel),
+			ActionReason: fmt.Sprintf("5-hour quota reached threshold, but %s is available; not disabling account for now", longWindowLabel),
 			UsedPercent:  ptrFloat(longWindowUsedPercent),
 			IsQuota:      false,
 		}
 	}
 	return &inspectionDecision{
 		Action:       "keep",
-		ActionReason: fmt.Sprintf("%s仍可用，无需处理", longWindowLabel),
+		ActionReason: fmt.Sprintf("%s is available; no action needed", longWindowLabel),
 		UsedPercent:  ptrFloat(longWindowUsedPercent),
 		IsQuota:      false,
 	}
@@ -2953,22 +2953,22 @@ func resolveLegacyProbeAction(item account, statusCode int, bodyText string, use
 	}
 	if isQuota || overThreshold {
 		if item.Disabled {
-			reason := "额度已耗尽，但账号已禁用"
+			reason := "Quota exhausted, but account is disabled"
 			if overThreshold {
-				reason = "额度超阈值，但账号已禁用"
+				reason = "Quota exceeds threshold, but account is disabled"
 			}
 			return inspectionDecision{Action: "keep", ActionReason: reason, UsedPercent: usedPercent, IsQuota: isQuota}
 		}
-		reason := "额度已耗尽，建议禁用账号"
+		reason := "Quota exhausted; recommend disabling account"
 		if overThreshold {
-			reason = "额度超阈值，建议禁用账号"
+			reason = "Quota exceeds threshold; recommend disabling account"
 		}
 		return inspectionDecision{Action: "disable", ActionReason: reason, UsedPercent: usedPercent, IsQuota: isQuota}
 	}
 	if statusCode == http.StatusOK && item.Disabled && usedPercent != nil {
 		return inspectionDecision{
 			Action:       "enable",
-			ActionReason: "账号恢复健康，建议重新启用",
+			ActionReason: "Account recovered; recommend re-enabling",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
@@ -2976,12 +2976,12 @@ func resolveLegacyProbeAction(item account, statusCode int, bodyText string, use
 	if statusCode == http.StatusOK && item.Disabled {
 		return inspectionDecision{
 			Action:       "keep",
-			ActionReason: "额度信息不完整，无法确认恢复，保留账号",
+			ActionReason: "Quota information incomplete; cannot confirm recovery, keeping account",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
 	}
-	return inspectionDecision{Action: "keep", ActionReason: "无需处理", UsedPercent: usedPercent, IsQuota: false}
+	return inspectionDecision{Action: "keep", ActionReason: "No action needed", UsedPercent: usedPercent, IsQuota: false}
 }
 
 func resolveUnauthorizedProbeAction(bodyText string, usedPercent *float64) inspectionDecision {
@@ -2993,7 +2993,7 @@ func resolveUnauthorizedProbeAction(bodyText string, usedPercent *float64) inspe
 	if !ok {
 		return inspectionDecision{
 			Action:       "reauth",
-			ActionReason: "接口返回 401，认证失败，建议重新登录账号",
+			ActionReason: "API returned 401: authentication failed; recommend signing in again",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
@@ -3002,21 +3002,21 @@ func resolveUnauthorizedProbeAction(bodyText string, usedPercent *float64) inspe
 	case credentialpolicy.ReasonInvalidCredentials:
 		return inspectionDecision{
 			Action:       "reauth",
-			ActionReason: "接口返回 401，登录已过期，建议重新登录账号",
+			ActionReason: "API returned 401: login expired; recommend signing in again",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
 	case credentialpolicy.ReasonTokenRevoked:
 		return inspectionDecision{
 			Action:       "reauth",
-			ActionReason: "接口返回 401，认证令牌已失效，建议重新登录账号",
+			ActionReason: "API returned 401: auth token invalidated; recommend signing in again",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
 	default:
 		return inspectionDecision{
 			Action:       "reauth",
-			ActionReason: "接口返回 401，认证失败，建议重新登录账号",
+			ActionReason: "API returned 401: authentication failed; recommend signing in again",
 			UsedPercent:  usedPercent,
 			IsQuota:      false,
 		}
@@ -3235,12 +3235,12 @@ func allowAutoAction(mode string, autoRecoverEnabled bool, result model.CodexIns
 func (s *Service) applyDisableOwnership(ctx context.Context, accounts []account, logger runLogger) {
 	items, err := s.store.ListCodexInspectionDisableOwnership(ctx)
 	if err != nil {
-		logger.warning(ctx, "加载巡检禁用所有权失败，自动恢复将保持关闭", map[string]any{"error": err.Error()})
+		logger.warning(ctx, "Failed to load inspection disable ownership; auto-recovery will remain disabled", map[string]any{"error": err.Error()})
 		return
 	}
 	for _, item := range items {
 		if disableOwnershipHasDuplicateCredentialLocator(item, accounts) {
-			logger.warning(ctx, "巡检禁用所有权凭证定位不唯一，跳过自动恢复", map[string]any{
+			logger.warning(ctx, "Inspection disable ownership credential locator is not unique; skipping auto-recovery", map[string]any{
 				"fileName":  item.FileName,
 				"authIndex": item.AuthIndex,
 				"provider":  item.Provider,
@@ -3262,7 +3262,7 @@ func (s *Service) applyDisableOwnership(ctx context.Context, accounts []account,
 			// but duplicate credentials must not be narrowed by Workspace/member
 			// evidence. Keep the row for a later unambiguous inventory instead of
 			// authorizing recovery or deleting the ownership record.
-			logger.warning(ctx, "巡检禁用所有权匹配到多个凭证，跳过自动恢复", map[string]any{
+			logger.warning(ctx, "Inspection disable ownership matched multiple credentials; skipping auto-recovery", map[string]any{
 				"fileName":  item.FileName,
 				"authIndex": item.AuthIndex,
 				"provider":  item.Provider,
@@ -3271,7 +3271,7 @@ func (s *Service) applyDisableOwnership(ctx context.Context, accounts []account,
 		}
 		if len(matchedIndexes) != 1 || disabledMatchCount == 0 {
 			if err := s.store.DeleteCodexInspectionDisableOwnership(ctx, disableOwnershipTarget(item)); err != nil {
-				logger.warning(ctx, "清理巡检禁用所有权失败", map[string]any{
+				logger.warning(ctx, "Failed to clean up inspection disable ownership", map[string]any{
 					"fileName":  item.FileName,
 					"authIndex": item.AuthIndex,
 					"error":     err.Error(),
@@ -3371,22 +3371,22 @@ func selectManualActionItems(
 		}
 		fileName := strings.TrimSpace(result.FileName)
 		if !isExecutableInspectionAction(result.Action) {
-			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "该巡检结果不是可执行动作"))
+			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "This inspection result is not an executable action"))
 			continue
 		}
 		switch model.NormalizeCodexInspectionActionStatus(result.ActionStatus, result.Action) {
 		case model.CodexInspectionActionStatusSuccess:
-			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "该建议动作已执行成功"))
+			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "This suggested action has already succeeded"))
 			continue
 		case model.CodexInspectionActionStatusSkipped:
-			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "该建议动作已跳过"))
+			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "This suggested action was skipped"))
 			continue
 		case model.CodexInspectionActionStatusNeedsReview:
-			outcomes = append(outcomes, needsReviewActionOutcome(result, result.Action, "该建议动作需要到凭证管理中人工处理"))
+			outcomes = append(outcomes, needsReviewActionOutcome(result, result.Action, "This suggested action requires manual handling in Credentials"))
 			continue
 		}
 		if fileName == "" {
-			outcomes = append(outcomes, failedActionOutcome(result, result.Action, "认证文件名为空，无法执行"))
+			outcomes = append(outcomes, failedActionOutcome(result, result.Action, "Auth file name is empty; cannot execute"))
 			continue
 		}
 		if !hasInspectionActionIdentity(result) {
@@ -3407,7 +3407,7 @@ func selectManualActionItems(
 			continue
 		}
 		if _, ok := seenGroupKeys[group.Key]; ok {
-			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "该认证目标已由另一条结果处理"))
+			outcomes = append(outcomes, skippedActionOutcome(result, result.Action, "This auth target was already handled by another result"))
 			continue
 		}
 		seenGroupKeys[group.Key] = struct{}{}
@@ -3438,7 +3438,7 @@ func (s *Service) validateActionItems(
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return nil, nil, nil, ctxErr
 		}
-		message := fmt.Sprintf("刷新认证文件失败，已拒绝执行：%v", err)
+		message := fmt.Sprintf("Failed to refresh auth files; execution refused: %v", err)
 		outcomes := make([]ActionOutcome, 0, len(items))
 		for _, item := range items {
 			action := item.Action
@@ -3447,7 +3447,7 @@ func (s *Service) validateActionItems(
 			}
 			outcome := failedActionOutcome(item, action, message)
 			outcomes = append(outcomes, outcome)
-			logger.error(logCtx, logPrefix+"账号校验失败", map[string]any{
+			logger.error(logCtx, logPrefix+"account action validation failed", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -3476,9 +3476,9 @@ func (s *Service) validateActionItems(
 		currentCandidates := currentByFile[strings.TrimSpace(item.FileName)]
 		current, ok := matchCurrentAccount(currentCandidates, item)
 		if !ok {
-			outcome := failedActionOutcome(item, action, "认证文件不存在或账号标识已变化，已拒绝执行")
+			outcome := failedActionOutcome(item, action, "Auth file does not exist or account identifier changed; execution refused")
 			outcomes = append(outcomes, outcome)
-			logger.error(logCtx, logPrefix+"账号校验失败", map[string]any{
+			logger.error(logCtx, logPrefix+"account action validation failed", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -3497,7 +3497,7 @@ func (s *Service) validateActionItems(
 			} else if sourceFileActionPlanContainsIdentity(sourcePlan, identityKey) {
 				outcome := skippedActionOutcome(item, action, fileActionDuplicateReason)
 				outcomes = append(outcomes, outcome)
-				logger.info(logCtx, logPrefix+"账号跳过", map[string]any{
+				logger.info(logCtx, logPrefix+"account action skipped", map[string]any{
 					"fileName":       item.FileName,
 					"displayAccount": item.DisplayAccount,
 					"action":         action,
@@ -3512,7 +3512,7 @@ func (s *Service) validateActionItems(
 			!(hasSourcePlan && identityKey == sourcePlan.CanonicalIdentity) {
 			outcome := needsReviewActionOutcome(item, action, statusMutationScopeReason)
 			outcomes = append(outcomes, outcome)
-			logger.warning(logCtx, logPrefix+"账号跳过", map[string]any{
+			logger.warning(logCtx, logPrefix+"account action skipped", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -3527,7 +3527,7 @@ func (s *Service) validateActionItems(
 		if action == "delete" && !deleteCovered {
 			outcome := needsReviewActionOutcome(item, action, fileDeleteCoverageReason)
 			outcomes = append(outcomes, outcome)
-			logger.warning(logCtx, logPrefix+"账号跳过", map[string]any{
+			logger.warning(logCtx, logPrefix+"account action skipped", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -3549,10 +3549,10 @@ func (s *Service) validateActionItems(
 			allSourceMembersEnabled = allAccountsEnabled(currentCandidates)
 		}
 		if action == "disable" && (current.Disabled && !hasSourcePlan || allSourceMembersDisabled) {
-			outcome := skippedActionOutcome(item, action, "账号已是禁用状态，未重复执行")
+			outcome := skippedActionOutcome(item, action, "Account is already disabled; not repeating")
 			outcome.CurrentDisabled = boolPointer(current.Disabled)
 			outcomes = append(outcomes, outcome)
-			logger.info(logCtx, logPrefix+"账号跳过", map[string]any{
+			logger.info(logCtx, logPrefix+"account action skipped", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -3561,10 +3561,10 @@ func (s *Service) validateActionItems(
 			continue
 		}
 		if action == "enable" && (!current.Disabled && !hasSourcePlan || allSourceMembersEnabled) {
-			outcome := skippedActionOutcome(item, action, "账号已是启用状态，未重复执行")
+			outcome := skippedActionOutcome(item, action, "Account is already enabled; not repeating")
 			outcome.CurrentDisabled = boolPointer(current.Disabled)
 			outcomes = append(outcomes, outcome)
-			logger.info(logCtx, logPrefix+"账号跳过", map[string]any{
+			logger.info(logCtx, logPrefix+"account action skipped", map[string]any{
 				"fileName":       item.FileName,
 				"displayAccount": item.DisplayAccount,
 				"action":         action,
@@ -4044,13 +4044,13 @@ func logPreflightActionOutcomes(
 ) {
 	for _, outcome := range outcomes {
 		level := "info"
-		message := prefix + "账号跳过"
+		message := prefix + "account action skipped"
 		if outcome.Status == model.CodexInspectionActionStatusNeedsReview {
 			level = "warning"
 		}
 		if outcome.Status == model.CodexInspectionActionStatusFailed || !outcome.Success {
 			level = "error"
-			message = prefix + "账号失败"
+			message = prefix + "account action failed"
 		}
 		logger.log(ctx, level, message, map[string]any{
 			"fileName":       outcome.FileName,
@@ -4089,7 +4089,7 @@ func (s *Service) persistInspectionResults(
 		if !startedCancelled && ctx.Err() != nil {
 			remaining := len(results) - index
 			failures += remaining
-			logger.error(ctx, "巡检取消后停止写入剩余账号结果", map[string]any{
+			logger.error(ctx, "Stopped writing remaining account results after inspection cancellation", map[string]any{
 				"remainingCount": remaining,
 				"error":          ctx.Err().Error(),
 			})
@@ -4098,7 +4098,7 @@ func (s *Service) persistInspectionResults(
 		if err := persistCtx.Err(); err != nil {
 			remaining := len(results) - index
 			failures += remaining
-			logger.error(ctx, "巡检结果持久化时间预算已耗尽", map[string]any{
+			logger.error(ctx, "Inspection result persistence time budget exhausted", map[string]any{
 				"remainingCount": remaining,
 				"error":          err.Error(),
 			})
@@ -4110,7 +4110,7 @@ func (s *Service) persistInspectionResults(
 		cancel()
 		if err != nil {
 			failures++
-			logger.error(ctx, "写入巡检账号结果失败", map[string]any{
+			logger.error(ctx, "Failed to write inspection account result", map[string]any{
 				"fileName":       result.FileName,
 				"displayAccount": result.DisplayAccount,
 				"retryScheduled": true,
@@ -4124,7 +4124,7 @@ func (s *Service) persistInspectionResults(
 		snapshotCancel()
 		if snapshotErr != nil {
 			failures++
-			logger.warning(ctx, "写入巡检额度快照失败", map[string]any{
+			logger.warning(ctx, "Failed to write inspection quota snapshot", map[string]any{
 				"fileName":       result.FileName,
 				"displayAccount": result.DisplayAccount,
 				"retryScheduled": true,
@@ -4214,7 +4214,7 @@ func resultFromAccount(item account) model.CodexInspectionResult {
 		State:           item.State,
 		PlanType:        resolveCodexPlanType(item.File),
 		Action:          "keep",
-		ActionReason:    "无需处理",
+		ActionReason:    "No action needed",
 		IsQuota:         false,
 	}
 }

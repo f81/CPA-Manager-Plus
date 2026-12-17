@@ -13555,14 +13555,14 @@ describe('AccountsPage replacement flows', () => {
     const usageLineNode = windowCard.children[2];
     const usageLineText = readText(usageLineNode);
     expect(usageLineText).toContain(expectedRelativeReset);
-    expect(usageLineText).not.toContain(formatQuotaResetDisplay(resetAtMs, resetLabel, 'zh-CN'));
+    expect(usageLineText).not.toContain(formatQuotaResetDisplay(resetAtMs, resetLabel, 'en'));
   });
 
-  it('renders quota reset time in Chinese (e.g. 5 天后 / 5 小时后) at bottom right when locale is zh-CN', async () => {
-    mocks.language = 'zh-CN';
+  it('renders quota reset time in English at bottom right with the default locale', async () => {
+    mocks.language = 'en';
     const nowMs = Date.now();
     const resetAtMs = nowMs + 5 * 24 * 60 * 60 * 1000 + 60 * 1000;
-    const file = makeCodexFile('codex-reset-zh.json', 'auth-reset-zh', 'reset-zh@example.com');
+    const file = makeCodexFile('codex-reset-en.json', 'auth-reset-en', 'reset-en@example.com');
     mocks.files = [file];
 
     mocks.quotaDisplayWindowsOverride = [
@@ -13594,15 +13594,15 @@ describe('AccountsPage replacement flows', () => {
     const headerNode = windowCard.children[0];
     const headerText = readText(headerNode);
     expect(headerText).toContain('5h');
-    expect(headerText).toContain('剩余');
+    expect(headerText).toContain('Rem');
     expect(headerText).toContain('80%');
-    expect(windowCard.props.title).toContain('5h: 剩余 80%');
-    expect(headerText).not.toContain('5 天后');
+    expect(windowCard.props.title).toContain('5h: Rem 80%');
+    expect(headerText).not.toContain('in 5 days');
 
     // Usage line contains reset time at bottom right
     const usageLineNode = windowCard.children[2];
     const usageLineText = readText(usageLineNode);
-    expect(usageLineText).toContain('5 天后');
+    expect(usageLineText).toContain('in 5 days');
   });
 
   it('loads history for a deep-linked credential outside the visible page', async () => {
@@ -18002,7 +18002,7 @@ describe('AccountsPage replacement flows', () => {
       mocks.files = [
         {
           ...makeCodexFile('prod.json', 'auth-prod', 'prod@example.com'),
-          note: '生产备用账号',
+          note: 'Production backup account',
           priority: 50,
           recent_requests: [{ success: 12, failed: 1 }],
         },
@@ -18029,7 +18029,7 @@ describe('AccountsPage replacement flows', () => {
       expect(cards.length).toBe(1);
 
       const cardText = readText(cards[0]);
-      expect(cardText).toContain('生产备用账号');
+      expect(cardText).toContain('Production backup account');
       expect(cardText).toContain('accounts.col_priority 50');
       expect(
         cards[0].findAllByProps({
@@ -18092,17 +18092,17 @@ describe('AccountsPage replacement flows', () => {
       expect(input.props.value).toBe('');
 
       await act(async () => {
-        input.props.onChange({ target: { value: '研发VIP专席' } });
+        input.props.onChange({ target: { value: 'R&D VIP seat' } });
       });
 
       mocks.batchPatchFields.mockClear();
       await act(async () => {
-        await input.props.onBlur({ currentTarget: { value: '研发VIP专席' } });
+        await input.props.onBlur({ currentTarget: { value: 'R&D VIP seat' } });
       });
 
       expect(mocks.batchPatchFields).toHaveBeenCalledWith(
         [getAuthFilePatchTarget(fileWithoutNote)],
-        { note: '研发VIP专席' }
+        { note: 'R&D VIP seat' }
       );
       expect(
         renderer.root.findAllByProps({ 'data-account-note-input': targetKey }).length
@@ -18112,7 +18112,7 @@ describe('AccountsPage replacement flows', () => {
     it('renders note in read-only mode without button affordance for runtime-only credentials', async () => {
       const runtimeFile = {
         ...makeCodexFile('runtime-note.json', 'auth-runtime', 'runtime@example.com'),
-        note: '运行时只读备注',
+        note: 'Runtime read-only note',
         runtimeOnly: true,
       };
       mocks.files = [runtimeFile];
@@ -18137,7 +18137,7 @@ describe('AccountsPage replacement flows', () => {
       expect(editableTriggers).toHaveLength(0);
 
       const card = findAccountCardByKey(renderer, targetKey);
-      expect(readText(card)).toContain('运行时只读备注');
+      expect(readText(card)).toContain('Runtime read-only note');
 
       const noteRows = card.findAll(
         (node) =>
@@ -19878,7 +19878,7 @@ describe('AccountsPage replacement flows', () => {
       const renderer = await renderAccountsPage();
       await flushPromises();
 
-      // 1. 通过 reset-records anchor 启动 reset-detail request A
+      // 1. Start reset-detail request A via the reset-records anchor
       const resetRecordsAnchor = renderer.root.findByProps({
         'data-account-reset-credits': getAuthFileSelectionKey(file),
       });
@@ -19892,8 +19892,8 @@ describe('AccountsPage replacement flows', () => {
       await flushPromises();
       expect(resetRequestCount).toBe(1);
 
-      // 2. A 保持 pending
-      // 3. 对同 credential 启动另一个 quota request 从而 supersede A
+      // 2. Keep A pending
+      // 3. Start another quota request for the same credential to supersede A
       const batchRefreshButton = findButtonByText(renderer, 'accounts.refresh_quota');
       await act(async () => {
         batchRefreshButton.props.onClick();
@@ -19902,8 +19902,8 @@ describe('AccountsPage replacement flows', () => {
       await flushPromises();
       expect(summarySpy).toHaveBeenCalledTimes(1);
 
-      // 4. A 此时仍然存在于 single-flight Map，但已被 supersede
-      // 5. 在 A 尚未完成时启动 reset verification
+      // 4. A is still in the single-flight Map but has been superseded
+      // 5. Start reset verification while A is still pending
       await openCodexQuotaTab(renderer, file.name);
       await act(async () => {
         renderer.root.findByProps({ 'data-quota-reset-action': 'true' }).props.onClick();
@@ -19911,11 +19911,11 @@ describe('AccountsPage replacement flows', () => {
       });
       await flushPromises();
 
-      // 6. verification 不得 reuse A
-      // 7. 必须启动新的 reset-detail request C
+      // 6. Verification must not reuse A
+      // 7. Must start a new reset-detail request C
       expect(resetRequestCount).toBe(2);
 
-      // 在 C 仍 pending 时让 A 完成 (验证旧 entry 的 finally 不会删除新的 C entry)
+      // Resolve A while C is still pending (verify the old entry's finally does not delete the new C entry)
       resetA.resolve({
         statusCode: 200,
         hasStatusCode: true,
@@ -19925,12 +19925,12 @@ describe('AccountsPage replacement flows', () => {
       });
       await flushPromises();
 
-      // A 不得打开 confirmation 或写入 store
+      // A must not open confirmation or write to the store
       expect(mocks.showConfirmation).not.toHaveBeenCalled();
       expect(mocks.consumeResetCredit).not.toHaveBeenCalled();
       expect(applyCodexQuotaCommits()[storeKey]?.rateLimitResetCreditsAvailableCount).not.toBe(99);
 
-      // 8. C 返回 fresh reset-credit evidence
+      // 8. C returns fresh reset-credit evidence
       resetC.resolve({
         statusCode: 200,
         hasStatusCode: true,
@@ -19940,7 +19940,7 @@ describe('AccountsPage replacement flows', () => {
       });
       await flushPromises();
 
-      // 9. verification 只能使用 C，打开 confirmation
+      // 9. Verification can only use C and opens confirmation
       expect(mocks.showConfirmation).toHaveBeenCalledTimes(1);
       expect(applyCodexQuotaCommits()[storeKey].rateLimitResetCreditsAvailableCount).toBe(2);
 

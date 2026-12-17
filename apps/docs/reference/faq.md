@@ -1,72 +1,72 @@
-# 常见问题
+# FAQ
 
-CPA Manager Plus 的完整监控和分析能力来自 Manager Server 托管面板。旧 CPA-Manager 通过 External Usage Service 接入用量服务的工作流不适用于 Plus。
+CPA Manager Plus provides full monitoring and analytics through the Manager Server-hosted panel. The old CPA-Manager workflow that attached an External Usage Service is not supported in Plus.
 
-CPAMP 统计和监控能力应从 Manager Server 托管面板进入：
-
-```text
-http://<host>:18317/management.html
-```
-
-## 应该选择哪种使用方式？
-
-| 目标                                         | 推荐模式                                     |
-| -------------------------------------------- | -------------------------------------------- |
-| 新部署，需要全部功能                         | CPAMP 完整模式（Docker，推荐）               |
-| 请求监控、历史统计、模型价格、别名、导入导出 | CPAMP 完整模式                               |
-| 不增加额外服务，用更清晰的界面替代官方 UI    | [CPAMP 轻量面板](../deployment/cpa-panel.md) |
-| 不使用 Docker，但需要全部功能                | CPAMP 完整模式（原生包）                     |
-
-CPAMP 轻量面板由 CPA 直接托管，是官方 Management Center 的增强替代 UI。它不配置 Manager Server，也不读取 Manager Server SQLite 数据。需要完整 CPAMP 能力时，使用 Docker 或原生包启动 Manager Server，并打开 `:18317/management.html`。
-
-## 打开面板后应该访问哪个地址？
-
-CPAMP 完整模式（Docker 或原生包）：
+Use the Manager Server-hosted panel for CPAMP analytics:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-CPAMP 轻量面板由 CPA 托管，通常从 CPA 端口访问：
+## Which Usage Option Should I Choose?
+
+| Goal                                                                            | Recommended mode                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| New deployment requiring all features                                           | CPAMP Full Mode (Docker, recommended)                 |
+| Request monitoring, historical statistics, model prices, aliases, import/export | CPAMP Full Mode                                       |
+| Replace the official UI with a clearer interface and no additional service      | [CPAMP Lightweight Panel](../deployment/cpa-panel.md) |
+| No Docker, but all features are required                                        | CPAMP Full Mode (native package)                      |
+
+The CPAMP Lightweight Panel is an enhanced alternative to the official Management Center and is hosted directly by CPA. It does not configure Manager Server or read Manager Server SQLite data. Use Docker or native packages and open `:18317/management.html` for the full CPAMP feature set.
+
+## Which Address Should I Open?
+
+CPAMP Full Mode through Docker or a native package:
+
+```text
+http://<host>:18317/management.html
+```
+
+The CPAMP Lightweight Panel is hosted by CPA and is normally accessed from the CPA port:
 
 ```text
 http://<cpa-host>:8317/management.html
 ```
 
-如果你看到登录页而不是 setup，说明 Manager Server 已经配置过。请使用 CPAMP 管理员密钥登录。
+If you see login instead of setup, Manager Server is already configured. Use the CPAMP Admin Key to log in.
 
-## 管理员密钥和 CPA Management Key 有什么区别？
+## What Is The Difference Between Admin Key And CPA Management Key?
 
-| 位置                                | 使用的密钥                                |
-| ----------------------------------- | ----------------------------------------- |
-| CPAMP Full Docker / 原生登录        | CPAMP 管理员密钥，通常以 `cpamp_...` 开头 |
-| CPAMP 首次 setup 连接 CPA           | CPA Management Key                        |
-| CPAMP 轻量面板登录                  | CPA Management Key                        |
-| 普通模型 API 请求                   | CPA API 密钥                              |
-| `GET /v1/models`                    | CPA API 密钥                              |
-| setup 后的 CPAMP Manager Server API | CPAMP 管理员密钥                          |
+| Place                                 | Key                                                |
+| ------------------------------------- | -------------------------------------------------- |
+| CPAMP Full Docker / native login      | CPAMP Admin Key, usually starting with `cpamp_...` |
+| CPAMP first setup CPA connection      | CPA Management Key                                 |
+| CPAMP Lightweight Panel login         | CPA Management Key                                 |
+| Normal model API calls                | CPA API Key                                        |
+| `GET /v1/models`                      | CPA API Key                                        |
+| CPAMP Manager Server APIs after setup | CPAMP Admin Key                                    |
 
-不要混用这些密钥。通过 setup 或面板保存的 CPA 连接会把 CPA Management Key 用 `data.key` 加密后写入 SQLite；一键安装器提供的 env/secret 只作为一次性导入输入，成功后也会写入 SQLite 并从最终运行配置移除。手工 env/secret 部署仍从部署环境读取密钥。CPAMP 轻量面板由浏览器持有 CPA Management Key。
+Do not mix these keys. CPA connections saved through setup or the panel are encrypted with `data.key` and written to SQLite. The one-click installer uses env/secret input only for a one-time import; after a successful import it is encrypted into SQLite and removed from the final runtime configuration. Manual env/secret deployments still read the key from their deployment environment. In the CPAMP Lightweight Panel, the browser holds the CPA Management Key.
 
-## Full Docker 打开的是登录页，不是 setup
+## Full Docker Opens Login Instead Of Setup
 
-说明 Manager Server 已经配置过。
+Manager Server is already configured.
 
-请使用 CPAMP 管理员密钥：
+Use the CPAMP Admin Key:
 
 ```text
 cpamp_...
 ```
 
-不要在 CPAMP 登录表单中使用 CPA Management Key。如果管理员密钥丢失，阅读 [重置管理员密钥](../operations/reset-admin-key.md)。
+Do not use the CPA Management Key on the CPAMP login form. If the admin key is lost, follow [Reset Admin Key](../operations/reset-admin-key.md).
 
-## 忘记管理员密钥怎么办？
+## What If I Forget The Admin Key?
 
-先停止 Manager Server 并备份数据目录，然后按 [重置管理员密钥](../operations/reset-admin-key.md) 执行。
+Stop Manager Server, back up the data directory, then follow [Reset Admin Key](../operations/reset-admin-key.md).
 
-## 启动或导入提示 CPA 连接记录冲突怎么办？
+## Startup Or Import Reports Conflicting CPA Connection Records
 
-该提示表示连接解析器无法从 SQLite 中的历史记录安全得出唯一连接，通常是没有完整 authority 的 partial 记录彼此冲突。完整的 `manager_config_v1` 始终优先；它与过期的旧 `setup` 不一致时会保留 manager 并 canonicalize setup，不需要修复；完整且兼容的旧 setup 也可以补全 partial manager。若确实收到无法解析的冲突错误，先停止 Manager Server，确认正确的 CPA URL 与 CPA Management Key，然后显式修复：
+The message means the connection resolver cannot safely derive one connection from the historical SQLite rows, usually because partial records without a complete authority conflict. A complete `manager_config_v1` always wins; if it differs from stale legacy `setup`, Manager keeps the manager connection and canonicalizes setup without repair. A complete compatible legacy setup can also complete a partial manager row. If the resolver reports an unresolvable conflict, stop Manager Server, confirm the correct CPA URL and CPA Management Key, then repair explicitly:
 
 ```bash
 cpa-manager-plus store-cpa-connection \
@@ -77,13 +77,13 @@ cpa-manager-plus store-cpa-connection \
   --data-key-path '<data.key>'
 ```
 
-修复会把两边记录统一为你提供的连接并加密存储，采集器设置与其他数据保持不变；随后正常启动即可。详见[备份与迁移](../operations/backup.md)。
+The repair canonicalizes both rows to the connection you provide, keeps it encrypted at rest, and preserves collector settings and other data; startup then proceeds normally. See [backup and migration](../operations/backup.md).
 
-## 只改了 CPA Panel Repository，为什么监控为空？
+## I Changed CPA Panel Repository, But Monitoring Is Empty
 
-修改 CPA panel repository 只会改变 CPA 托管的前端页面。
+Changing the CPA panel repository only changes the frontend served by CPA.
 
-请求监控和历史统计需要 Manager Server：
+Request monitoring and historical analytics require Manager Server:
 
 ```bash
 docker run -d \
@@ -94,72 +94,72 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-打开：
+Open:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-setup 填写：
+Complete setup with:
 
 ```text
-CPAMP 管理员密钥
+CPAMP Admin Key
 CPA URL
 CPA Management Key
 ```
 
-不要再寻找旧的 External Usage Service 配置项。
+Do not look for the old "External Usage Service" setting in Plus.
 
-## setup 默认 CPA 地址不符合环境
+## Setup Shows The Wrong Default CPA URL
 
-setup 表单中的默认 CPA 地址可能来自前端构建配置。
+The setup form can suggest a default CPA URL from the frontend build.
 
-修复方式：
+Fix options:
 
 ```text
-1. 手动填写正确的 CPA 地址。
-2. 使用 VITE_DEFAULT_CPA_BASE_URL=<your-cpa-url> 重新构建面板。
+1. Enter the correct CPA URL manually.
+2. Rebuild the panel with VITE_DEFAULT_CPA_BASE_URL=<your-cpa-url>.
 ```
 
-Docker Desktop 访问宿主机 CPA 常用：
+Docker Desktop host CPA commonly uses:
 
 ```text
 http://host.docker.internal:8317
 ```
 
-同一个 Compose 网络常用：
+Same Compose network commonly uses:
 
 ```text
 http://cli-proxy-api:8317
 ```
 
-Linux 宿主机 CPA + Docker CPAMP 需要加 `--add-host=host.docker.internal:host-gateway`。详情见 [Docker 部署](../deployment/docker.md)。
+Linux host CPA + Docker CPAMP needs `--add-host=host.docker.internal:host-gateway`. See [Docker Deployment](../deployment/docker.md).
 
-## 请求监控为空怎么办？
+## What If The Monitoring Page Is Empty?
 
-先按 [请求监控排障](../troubleshooting/request-monitoring.md) 检查 `/status`、采集器、用量队列和保留时间。
+Start with [Request Monitoring Troubleshooting](../troubleshooting/request-monitoring.md) to inspect `/status`, collector, usage queue, and retention.
 
-常见原因：
+Common causes:
 
 ```text
-1. CPA 用量发布没启用
-2. Manager Server 没配置完成
-3. CPA URL 从 Manager Server 所在网络看不可达
-4. CPA Management Key 错误
-5. CPA 版本过旧
-6. 采集模式和网络路径不匹配
-7. 多个 Manager Server 消费同一个 CPA 用量队列
-8. Manager Server 停机超过 CPA 队列保留时间
-9. 轮询间隔长于队列保留窗口
+1. CPA usage publishing is not enabled
+2. Manager Server is not configured
+3. CPA URL is wrong from the Manager Server network perspective
+4. CPA Management Key is wrong
+5. CPA version is too old
+6. Collector mode is incompatible with the network path
+7. Multiple Manager Servers consume the same CPA usage queue
+8. Manager Server was down longer than CPA queue retention
+9. Poll interval is longer than the queue retention window
 ```
 
-检查 CPA 用量发布：
+Check CPA usage publishing:
 
 ```yaml
 usage-statistics-enabled: true
 ```
 
-或通过 CPA Management API 启用：
+Or enable it through CPA Management API:
 
 ```bash
 curl -X PUT \
@@ -169,14 +169,14 @@ curl -X PUT \
   http://<cpa-address>:8317/v0/management/usage-statistics-enabled
 ```
 
-检查 Manager Server 状态：
+Check Manager Server status:
 
 ```bash
 curl -H "Authorization: Bearer <CPAMP_ADMIN_KEY>" \
   http://<cpamp-host>:18317/status
 ```
 
-重点字段：
+Important fields:
 
 ```text
 collector.lastError
@@ -185,37 +185,37 @@ lastInsertedAt
 eventCount
 ```
 
-如果 `lastConsumedAt` 为空，说明 Manager Server 没消费到事件。检查 CPA URL、Management API、CPA 版本、用量发布和采集器错误。
+If `lastConsumedAt` is empty, Manager Server is not consuming events. Check CPA URL, Management API, CPA version, queue publishing, and collector errors.
 
-如果 `lastConsumedAt` 变化但 `lastInsertedAt` 不变，说明 SQLite 写入失败。检查磁盘空间、权限和 `/data` 挂载。
+If `lastConsumedAt` changes but `lastInsertedAt` does not, SQLite writes are failing. Check disk space, permissions, and `/data` mount.
 
-如果两者都变化但页面为空，检查浏览器筛选条件、时间范围、硬刷新页面，并验证 `/v0/management/usage`。
+If both change but the page is empty, check browser filters, time range, hard-refresh the page, and verify `/v0/management/usage`.
 
-## `unsupported RESP prefix 'H'` 是什么？
+## What Is `unsupported RESP prefix 'H'`?
 
-通常表示 RESP 采集器连到了 HTTP 端点。
+This usually means a RESP collector connected to an HTTP endpoint.
 
-RESP 模式必须直连 CPA API 端口，不能穿过普通 HTTP 反代。推荐修复：
+RESP mode must directly reach the CPA API port. It cannot pass through a normal HTTP reverse proxy. Recommended fix:
 
 ```text
 USAGE_COLLECTOR_MODE=auto
 ```
 
-使用 CPA `v6.10.8+` 的 HTTP 用量队列，或使用当前推荐的 CPA `v7.1.39+`。
+Use CPA `v6.10.8+` for the HTTP usage queue, or CPA `v7.1.39+` for the current recommended metadata set.
 
-如果必须使用 RESP，CPA URL 应该是直连地址：
+If you must use RESP, set CPA URL to a direct address:
 
 ```text
 http://cli-proxy-api:8317
 ```
 
-不要使用公网 HTTPS 反代域名。
+Do not use a public HTTPS reverse proxy domain.
 
-## HTTP 反向代理能代理 RESP 吗？
+## Can An HTTP Reverse Proxy Proxy RESP?
 
-不能。RESP Pub/Sub 和 RESP pop 需要直接连接 CPA API 端口。HTTP queue 可以经过 HTTP proxy。
+No. RESP Pub/Sub and RESP pop must connect directly to the CPA API port. HTTP queue can go through an HTTP proxy.
 
-同域名部署时，阅读 [反向代理](../deployment/reverse-proxy.md)。核心规则：
+For same-domain deployment, read [Reverse Proxy](../deployment/reverse-proxy.md). Rule of thumb:
 
 ```text
 /management.html        -> CPAMP
@@ -229,13 +229,13 @@ OAuth callbacks         -> CPA
 Fallback routes          -> CPA
 ```
 
-CPAMP 管理路径使用 CPAMP 管理员密钥；`/v1/*` 使用普通 API 密钥。
+Use CPAMP Admin Key for CPAMP management paths and normal API keys for `/v1/*`.
 
-## 容器无法连接宿主机 CPA
+## Container Cannot Connect To Host CPA
 
-Docker 容器里的 `127.0.0.1` 指容器自身。
+Inside a Docker container, `127.0.0.1` means the container itself.
 
-如果 CPA 跑在 Linux 宿主机，CPAMP 跑在 Docker：
+If CPA runs on a Linux host and CPAMP runs in Docker:
 
 ```bash
 docker run -d \
@@ -247,47 +247,47 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-然后使用：
+Then use:
 
 ```text
 http://host.docker.internal:8317
 ```
 
-在容器内测试：
+Test from inside the container:
 
 ```bash
 docker exec -it cpa-manager-plus sh
 wget -qO- http://host.docker.internal:8317/healthz
 ```
 
-## Docker 重建后数据没了
+## Docker Rebuild Lost Data
 
-通常是 `/data` 没挂载，或 Plus 启动到了新的空 volume。
+Most likely `/data` was not mounted, or Plus started with a new empty volume.
 
-正确：
+Correct:
 
 ```bash
 -v cpa-manager-plus-data:/data
 ```
 
-错误：
+Wrong:
 
 ```bash
 docker run seakee/cpa-manager-plus:latest
 ```
 
-从旧 CPA-Manager 迁移时尤其要注意 volume 名：
+After migration from old CPA-Manager, be careful with volume names:
 
 ```text
-旧项目常见 volume: cpa-manager-data
-Plus 示例 volume:   cpa-manager-plus-data
+old common volume: cpa-manager-data
+Plus examples:     cpa-manager-plus-data
 ```
 
-如果期望看到旧数据，应挂载旧 volume 或复制旧数据。
+If you expect old data, mount the old volume or copy the old data.
 
-## 为什么备份需要 data.key？
+## Why Do Backups Need data.key?
 
-备份完整数据目录：
+Back up the full data directory:
 
 ```text
 usage.sqlite
@@ -296,19 +296,19 @@ usage.sqlite-shm
 data.key
 ```
 
-通过 setup 或面板保存的 CPA 连接会把 CPA Management Key 用 `data.key` 加密后写入 SQLite。丢失 `data.key` 后，已加密的 CPA Management Key 无法恢复，只能重新保存 CPA 连接。
+CPA connections saved through setup or the panel are encrypted with `data.key` before being written to SQLite. If `data.key` is lost, the encrypted CPA Management Key cannot be recovered and the CPA connection must be saved again.
 
-一键安装器成功导入后，CPA Management Key 位于 SQLite 的加密配置中，`data.key` 与 SQLite 必须成对备份；安装器临时的 `secrets/cpa-management-key` 通常会被删除，但升级失败或跳过执行时可能仍需保留以便重试。手工 env/secret 部署则仍需备份对应的 secret 文件和数据目录。
+After a successful one-click import, the CPA Management Key is stored in the encrypted SQLite configuration; back up `data.key` together with SQLite. The installer's temporary `secrets/cpa-management-key` is normally removed, but may remain after a failed upgrade or skipped execution for a retry. Manual env/secret deployments must still back up their matching secret files together with the data directory.
 
-## Manager Server 返回 401
+## 401 From Manager Server
 
-setup 后，Manager Server 接口需要：
+After setup, Manager Server endpoints require:
 
 ```text
 Authorization: Bearer <CPAMP_ADMIN_KEY>
 ```
 
-示例：
+Examples:
 
 ```bash
 curl -H "Authorization: Bearer <CPAMP_ADMIN_KEY>" \
@@ -320,73 +320,75 @@ curl -H "Authorization: Bearer <CPAMP_ADMIN_KEY>" \
   http://<cpamp-host>:18317/v0/management/config
 ```
 
-CPA Management Key 不能用于 CPAMP Manager Server-only API。
+The CPA Management Key is not accepted for CPAMP Manager Server-only APIs.
 
-## `/models` 返回 412
+## `/models` Returns 412
 
-说明 Manager Server 尚未完成 setup。
+Manager Server setup is not complete.
 
-打开：
+Open:
 
 ```text
 http://<cpamp-host>:18317/management.html
 ```
 
-先完成 setup。
+Finish setup first.
 
-## 停机期间的用量为什么无法恢复？
+## Usage From A Downtime Window Is Missing
 
-CPA 用量队列是内存队列，保留时间有限。
+CPA usage queue is memory-backed and has limited retention.
 
-默认：
+Default retention:
 
 ```text
 60 seconds
 ```
 
-最大：
+Maximum:
 
 ```text
 3600 seconds
 ```
 
-如果 Manager Server 停机超过保留窗口，通常无法从 CPA 恢复那段时间的数据。请保持 Manager Server 持续运行。
+If Manager Server is down longer than the retention window, that period usually cannot be recovered from CPA. Keep Manager Server running continuously.
 
-## CPAMP 轻量面板缺少监控或模型价格
+## CPAMP Lightweight Panel Is Missing Monitoring Or Model Prices
 
-这是预期行为。
+This is expected.
 
-CPAMP 轻量面板不使用 Manager Server 分析能力，也不能挂接独立 Manager Server。需要监控、仪表盘、模型价格、API 密钥别名、用量导入导出和服务端巡检时，请打开：
+The CPAMP Lightweight Panel does not use Manager Server analytics and cannot attach to a separate Manager Server. Open:
 
 ```text
 http://<cpamp-host>:18317/management.html
 ```
 
-## CPA 面板仍显示旧面板
+for monitoring, dashboard analytics, model prices, API key aliases, usage import/export, and server inspection.
 
-确认 CPA 配置指向本项目：
+## CPAMP Lightweight Panel Still Shows The Official Or An Older UI
+
+Check that CPA configuration points at this project:
 
 ```yaml
 remote-management:
   panel-github-repository: 'https://github.com/seakee/CPA-Manager-Plus'
 ```
 
-如果新面板仍未加载，清理 CPA 缓存的面板文件，然后重新载入或重启 CPA：
+If the new panel still does not load, clear CPA's cached panel file and reload or restart CPA:
 
 ```bash
 rm static/management.html
 ```
 
-如果开启了 `Disable Panel Auto Updates`，CPA 只有在缓存文件不存在时才会重新下载面板。
+If `Disable Panel Auto Updates` is enabled, CPA only downloads the panel again when the cached file is missing.
 
-## CPAMP 会上传数据吗？
+## Does CPAMP Upload Data?
 
-不会回传遥测。CPAMP 不包含分析 SDK，也不需要云账号。默认只连接你配置的 CPA 网关；模型价格同步、OAuth、提供商检查等可选功能只会在你明确配置或触发时访问对应外部服务。
+No telemetry is uploaded. CPAMP does not include analytics SDKs and does not require a cloud account. By default it connects only to the CPA Gateway you configure; optional features such as model price sync, OAuth, and provider checks call external services only when you explicitly configure or trigger them.
 
-## 在线演示站会连接真实后端吗？
+## Does The Demo Site Connect To A Real Backend?
 
-不会。在线演示使用前端 mock 数据，不需要 CPA、Manager Server、CPA Management Key、Token 或 SQLite。
+No. The live demo uses frontend mock data and does not need CPA, Manager Server, CPA Management Key, tokens, or SQLite.
 
-## release 里的 management.html 是什么？
+## What Is management.html In A Release?
 
-`management.html` 是 release 包中的单文件管理面板，可由 Manager Server 托管，也可作为 CPAMP 轻量面板由 CPA 加载。在线文档仍通过 GitHub Pages 访问，不随安装包分发。
+`management.html` is the single-file management panel shipped in release packages. Manager Server can host it, or CPA can load it as the CPAMP Lightweight Panel. The online documentation remains on GitHub Pages and is not distributed with install packages.

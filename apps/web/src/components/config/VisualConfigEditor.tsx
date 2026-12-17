@@ -555,7 +555,7 @@ export function VisualConfigEditor({
             <div
               ref={mobileNavScrollerRef}
               className={styles.mobileSectionNavScroller}
-              aria-label={t('config_management.visual.quick_jump', { defaultValue: '快速跳转' })}
+              aria-label={t('config_management.visual.quick_jump', { defaultValue: 'Quick jump' })}
             >
               {sections.map((section) => {
                 const Icon = section.icon;

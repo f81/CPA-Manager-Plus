@@ -744,7 +744,7 @@ describe('QuotaWindowCard', () => {
       makeWindow({
         kind: 'billing',
         windowMode: 'non_window',
-        amountLabel: '剩余 $140.00 / $1000.00',
+        amountLabel: 'Remaining $140.00 / $1000.00',
         usage: null,
         currentUsage: null,
         previousUsage: null,
@@ -753,7 +753,7 @@ describe('QuotaWindowCard', () => {
       })
     );
     const text = readText(renderer.root);
-    expect(text).toContain('剩余 $140.00 / $1000.00');
+    expect(text).toContain('Remaining $140.00 / $1000.00');
     expect(renderer.root.findAllByProps({ 'data-quota-usage-period': 'current' })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ 'data-quota-extra-toggle': 'true' })).toHaveLength(0);
     expect(renderer.root.findByProps({ 'data-quota-window-icon': 'billing' })).toBeTruthy();

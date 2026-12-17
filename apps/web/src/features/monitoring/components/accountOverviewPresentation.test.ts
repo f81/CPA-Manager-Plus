@@ -8,12 +8,12 @@ describe('accountOverviewPresentation reset display', () => {
 
     expect(
       formatAccountQuotaResetDisplay(resetAtMs, '08/20 03:40', {
-        locale: 'zh-CN',
+        locale: 'en-US',
         timeZone: 'Asia/Shanghai',
       })
-    ).toBe('08/20 11:40');
-    expect(formatQuotaResetTime(resetAtMs, { locale: 'zh-CN', timeZone: 'UTC' })).toBe(
-      '08/20 03:40'
+    ).toBe('08/20, 11:40');
+    expect(formatQuotaResetTime(resetAtMs, { locale: 'en-US', timeZone: 'UTC' })).toBe(
+      '08/20, 03:40'
     );
   });
 

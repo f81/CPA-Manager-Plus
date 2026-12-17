@@ -119,10 +119,8 @@ func (info ReleaseInfo) Validate(tag string) error {
 	if err != nil || v.Stage == "" || !strings.HasPrefix(tag, "v") || strings.Contains(tag, "+") || info.SchemaVersion != 1 || info.Release.Version != tag || info.Release.Stage != v.Stage || !regexp.MustCompile(`^[0-9a-f]{40}$`).MatchString(info.Release.SourceCommit) {
 		return errors.New("invalid release identity")
 	}
-	for _, lang := range []string{"zh", "en"} {
-		if strings.TrimSpace(info.Content.Summary[lang]) == "" || len(info.Content.Summary[lang]) > 4096 || info.Content.Notes[lang] != Repository+"/blob/"+tag+"/docs/release-notes/"+tag+"-"+lang+".md" {
-			return errors.New("invalid release content")
-		}
+	if strings.TrimSpace(info.Content.Summary["en"]) == "" || len(info.Content.Summary["en"]) > 4096 || info.Content.Notes["en"] != Repository+"/blob/"+tag+"/docs/release-notes/"+tag+"-en.md" {
+		return errors.New("invalid release content")
 	}
 	if info.Update.MinimumDirectUpgradeVersion != nil {
 		if _, e := ParseVersion(*info.Update.MinimumDirectUpgradeVersion); e != nil {

@@ -248,7 +248,7 @@ describe('UsageMaintenanceTransferView', () => {
             .props.onChange({ target: { files: [file], value: file.name } })
         );
         act(() => getImportConfirmation(renderer).onConfirm());
-        mocks.language = 'zh-CN';
+        mocks.language = 'en';
         await act(async () =>
           renderer.update(
             <TransferHarness serviceBase="http://manager.local" managementKey="manager-key" />

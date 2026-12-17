@@ -1,6 +1,6 @@
 /**
- * 主题状态管理
- * 从原项目 src/modules/theme.js 迁移
+ * Theme state management
+ * Migrated from src/modules/theme.js in the original project
  */
 
 import { create } from 'zustand';
@@ -88,10 +88,10 @@ export const useThemeStore = create<ThemeState>()(
       initializeTheme: () => {
         const { theme, setTheme } = get();
 
-        // 应用已保存的主题
+        // Apply the saved theme
         setTheme(isTheme(theme) ? theme : 'auto');
 
-        // 监听系统主题变化（仅在 auto 模式下生效）
+        // Listen for system theme changes (only effective in auto mode)
         if (!window.matchMedia) {
           return () => {};
         }

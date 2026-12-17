@@ -295,16 +295,16 @@ export const inferAccountQuotaWindowKind = ({
   if (durationKind) return durationKind;
 
   const text = `${key} ${label}`.toLowerCase();
-  if (/(pay-as-you-go|payg|on[-_\s]?demand|按量|按需)/.test(text)) return 'payg';
-  if (/(billing|账单|帳單)/.test(text)) return 'billing';
-  if (/(product|model|模型|产品|產品)/.test(text)) return 'product';
-  if (/(month|monthly|30d|31d|月)/.test(text)) return 'monthly';
-  if (/(week|weekly|7d|7 day|seven|周|週)/.test(text)) return 'weekly';
-  if (/(day|daily|24h|24 h|日)/.test(text)) return 'daily';
-  if (/(five|5h|5 h|5-hour|5_hour|five-hour|5小时|5 小时|五小时|primary)/.test(text)) {
+  if (/(pay-as-you-go|payg|on[-_\s]?demand)/.test(text)) return 'payg';
+  if (/(billing)/.test(text)) return 'billing';
+  if (/(product|model)/.test(text)) return 'product';
+  if (/(month|monthly|30d|31d)/.test(text)) return 'monthly';
+  if (/(week|weekly|7d|7 day|seven)/.test(text)) return 'weekly';
+  if (/(day|daily|24h|24 h)/.test(text)) return 'daily';
+  if (/(five|5h|5 h|5-hour|5_hour|five-hour|primary)/.test(text)) {
     return 'five_hour';
   }
-  if (/(summary|quota|额度|額度)/.test(text)) return 'summary';
+  if (/(summary|quota)/.test(text)) return 'summary';
   return null;
 };
 

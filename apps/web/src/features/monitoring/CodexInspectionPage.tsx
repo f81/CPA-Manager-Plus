@@ -696,10 +696,10 @@ export function CodexInspectionPage({
             const warnings = [failureSummary, refreshWarning, synchronizationWarning].filter(
               Boolean
             );
-            showNotification(warnings.join('；'), 'warning');
+            showNotification(warnings.join('; '), 'warning');
           } else if (refreshWarning || synchronizationWarning) {
             showNotification(
-              [refreshWarning, synchronizationWarning].filter(Boolean).join('；'),
+              [refreshWarning, synchronizationWarning].filter(Boolean).join('; '),
               'warning'
             );
           } else {
@@ -720,7 +720,7 @@ export function CodexInspectionPage({
           });
           const summaryMessage = [baseSummaryMessage, refreshWarning, synchronizationWarning]
             .filter(Boolean)
-            .join('；');
+            .join('; ');
           const hasExecutionWarning =
             failedCount > 0 ||
             outcomeSummary.needs_review > 0 ||

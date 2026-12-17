@@ -74,7 +74,7 @@ func markRawDeletedWithRetainedProjection(t *testing.T, db *sql.DB) {
 	}
 }
 
-// Test P1-1：没有 raw deletion，structure change 允许
+// Test P1-1: structure change is allowed without raw deletion
 func TestModelPriceStructureChangeAllowedWithoutRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	_, repo := openTestDB(t)
@@ -106,7 +106,7 @@ func TestModelPriceStructureChangeAllowedWithoutRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-2：archive metadata 存在但没有 raw deletion
+// Test P1-2: archive metadata exists but there is no raw deletion
 func TestModelPriceStructureChangeAllowedWhenArchiveRefsExistWithoutDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -142,7 +142,7 @@ func TestModelPriceStructureChangeAllowedWhenArchiveRefsExistWithoutDeletion(t *
 	}
 }
 
-// Test P1-3：raw deletion 后 rate-only manual ReplaceAll
+// Test P1-3: rate-only manual ReplaceAll after raw deletion
 func TestModelPriceRateOnlyUpdateAllowedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -178,7 +178,7 @@ func TestModelPriceRateOnlyUpdateAllowedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-4：raw deletion 后 service-tier price update
+// Test P1-4: service-tier price update after raw deletion
 func TestModelPriceServiceTierUpdateAllowedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -225,7 +225,7 @@ func TestModelPriceServiceTierUpdateAllowedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-5：raw deletion 后新增 model
+// Test P1-5: add a model after raw deletion
 func TestModelPriceAddModelRejectedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -260,7 +260,7 @@ func TestModelPriceAddModelRejectedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-6：raw deletion 后删除 model
+// Test P1-6: delete a model after raw deletion
 func TestModelPriceDeleteModelRejectedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -292,7 +292,7 @@ func TestModelPriceDeleteModelRejectedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-7：raw deletion 后修改 context threshold
+// Test P1-7: modify context threshold after raw deletion
 func TestModelPriceContextTierChangeRejectedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -335,7 +335,7 @@ func TestModelPriceContextTierChangeRejectedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-8：sync rate-only update
+// Test P1-8: sync rate-only update
 func TestModelPriceUpsertSyncedRateOnlyAllowedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -369,7 +369,7 @@ func TestModelPriceUpsertSyncedRateOnlyAllowedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-9：sync 新 model
+// Test P1-9: sync a new model
 func TestModelPriceUpsertSyncedNewModelRejectedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)
@@ -406,7 +406,7 @@ func TestModelPriceUpsertSyncedNewModelRejectedAfterRawDeletion(t *testing.T) {
 	}
 }
 
-// Test P1-10：sync context-tier structure change
+// Test P1-10: sync context-tier structure change
 func TestModelPriceUpsertSyncedContextTierStructureChangeRejectedAfterRawDeletion(t *testing.T) {
 	ctx := context.Background()
 	db, repo := openTestDB(t)

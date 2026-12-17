@@ -107,7 +107,7 @@ describe('credential health inspection demo fixtures', () => {
     const detail = getDemoCodexInspectionRun(baseNow);
     const accountLogs = detail.logs.filter(
       (item) =>
-        item.message === '账号探测完成' ||
+        item.message === 'Account probe completed' ||
         item.message === 'monitoring.xai_inspection_log_server_complete'
     );
 
@@ -115,7 +115,7 @@ describe('credential health inspection demo fixtures', () => {
     expect(detail.run.settings?.autoRecoverEnabled).toBe(false);
     expect(detail.logs[0]).toMatchObject({
       level: 'info',
-      message: '凭证健康巡检开始',
+      message: 'Credential health inspection started',
       detail: {
         triggerType: 'scheduled',
         triggerKey: `interval:45:${Math.floor((baseNow - 42 * 60 * 1000) / (45 * 60 * 1000))}`,
@@ -123,7 +123,7 @@ describe('credential health inspection demo fixtures', () => {
     });
     expect(detail.logs[1]).toMatchObject({
       level: 'info',
-      message: '凭证健康巡检集合已准备',
+      message: 'Credential health inspection set prepared',
       detail: { targetTypes: detail.run.settings?.targetTypes },
     });
     expect(accountLogs).toHaveLength(detail.results.length);
@@ -142,7 +142,7 @@ describe('credential health inspection demo fixtures', () => {
     });
     expect(detail.logs[detail.logs.length - 1]).toMatchObject({
       level: 'success',
-      message: '凭证健康巡检完成',
+      message: 'Credential health inspection completed',
       detail: {
         deleteCount: detail.run.deleteCount,
         disableCount: detail.run.disableCount,
@@ -220,13 +220,13 @@ describe('credential health inspection demo fixtures', () => {
 
   it('builds localized local logs for every demo inspection result', () => {
     const baseNow = Date.UTC(2026, 6, 23, 12, 0, 0);
-    const t = i18n.getFixedT('zh-CN');
+    const t = i18n.getFixedT('en');
     const detail = getDemoCodexInspectionRun();
     const logs = getDemoCodexInspectionLocalLogs(baseNow, t);
 
     expect(logs).toHaveLength(detail.results.length + 3);
-    expect(logs[0].message).toContain('正在加载认证文件');
-    expect(logs[1].message).toContain(`巡检集合 ${detail.run.probeSetCount} 个账号`);
+    expect(logs[0].message).toContain('Loading authentication files');
+    expect(logs[1].message).toContain(`Inspection set contains ${detail.run.probeSetCount} accounts`);
     detail.results.forEach((result) => {
       expect(logs.some((log) => log.message.includes(result.displayAccount))).toBe(true);
     });
@@ -235,17 +235,17 @@ describe('credential health inspection demo fixtures', () => {
     const limitedXai = logs.find((log) => log.message.includes('oc1demo02@yijihwjw.com'));
     const expiredXai = logs.find((log) => log.message.includes('expired.demo@example.com'));
     expect(healthyXai).toMatchObject({ level: 'info' });
-    expect(healthyXai?.message).toContain('真实推理健康');
+    expect(healthyXai?.message).toContain('real inference healthy');
     expect(limitedXai).toMatchObject({ level: 'warning' });
-    expect(limitedXai?.message).toContain('真实推理检查');
+    expect(limitedXai?.message).toContain('Real inference check');
     expect(expiredXai).toMatchObject({ level: 'error' });
-    expect(expiredXai?.message).toContain('真实推理检查');
-    expect(logs[logs.length - 1]?.message).toContain('巡检完成：');
+    expect(expiredXai?.message).toContain('Real inference check');
+    expect(logs[logs.length - 1]?.message).toContain('Inspection complete:');
   });
 
   it('uses the same concise summaries while preserving truthful local and server metadata', () => {
     const baseNow = Date.UTC(2026, 6, 23, 12, 0, 0);
-    const t = i18n.getFixedT('zh-CN');
+    const t = i18n.getFixedT('en');
     const detail = getDemoCodexInspectionRun(baseNow);
     const localLogs = getDemoCodexInspectionLocalLogs(baseNow, t);
     const localMessages = localLogs.map((log) => log.message);
@@ -522,17 +522,17 @@ describe('credential health inspection demo fixtures', () => {
     expect(response.detail.logs.slice(-3)).toEqual([
       expect.objectContaining({
         level: 'info',
-        message: '手动处理账号开始',
+        message: 'Manual account processing started',
         detail: { requestedCount: 1, actionCount: 1 },
       }),
       expect.objectContaining({
         level: 'success',
-        message: '手动处理账号成功',
+        message: 'Manual account action succeeded',
         detail: expect.objectContaining({ action: 'disable' }),
       }),
       expect.objectContaining({
         level: 'success',
-        message: '手动处理账号完成',
+        message: 'Manual account processing completed',
         detail: {
           successCount: 1,
           failedCount: 0,
@@ -575,7 +575,7 @@ describe('credential health inspection demo fixtures', () => {
       disabled: false,
       actionStatus: 'pending',
     });
-    expect(fresh.logs.some((item) => item.message === '手动处理账号完成')).toBe(false);
+    expect(fresh.logs.some((item) => item.message === 'Manual account processing completed')).toBe(false);
   });
 
   it('preserves earlier demo actions and logs across later actions and refreshes', async () => {
@@ -611,7 +611,7 @@ describe('credential health inspection demo fixtures', () => {
         executedAction: 'enable',
         disabled: false,
       });
-      expect(detail.logs.filter((item) => item.message === '手动处理账号完成')).toHaveLength(2);
+      expect(detail.logs.filter((item) => item.message === 'Manual account processing completed')).toHaveLength(2);
     }
   });
 
@@ -636,18 +636,18 @@ describe('credential health inspection demo fixtures', () => {
     ]);
     expect(nonExecutable.detail.results.find((item) => item.id === 500)).toMatchObject({
       actionStatus: 'skipped',
-      actionError: '该巡检结果不是可执行动作',
+      actionError: 'This inspection result is not an executable action',
     });
     expect(nonExecutable.detail.logs.slice(-4)).toEqual([
       expect.objectContaining({
-        message: '手动处理账号开始',
+        message: 'Manual account processing started',
         detail: { requestedCount: 2, actionCount: 0 },
       }),
-      expect.objectContaining({ message: '手动处理账号跳过' }),
-      expect.objectContaining({ message: '手动处理账号跳过' }),
+      expect.objectContaining({ message: 'Manual account action skipped' }),
+      expect.objectContaining({ message: 'Manual account action skipped' }),
       expect.objectContaining({
         level: 'success',
-        message: '手动处理账号完成',
+        message: 'Manual account processing completed',
         detail: expect.objectContaining({ successCount: 0, skippedCount: 2 }),
       }),
     ]);
@@ -726,7 +726,7 @@ describe('credential health inspection demo fixtures', () => {
     });
     const fixtureRun = getDemoCodexInspectionLocalRun();
     const actualLogs: Array<{ level: string; message: string }> = [];
-    const t = i18n.getFixedT('zh-CN');
+    const t = i18n.getFixedT('en');
     const result = await inspectCodexAccounts({
       config: normalizeConfigResponse(getDemoRawConfig()),
       apiBase: 'http://demo.local',

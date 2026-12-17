@@ -4,8 +4,6 @@ import i18next from 'i18next';
 import type { UsageServiceStatus } from '@/services/api/usageService';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 import { DatabaseMaintenanceBanner } from './DatabaseMaintenanceBanner';
 
 const mocks = vi.hoisted(() => ({ status: null as UsageServiceStatus | null }));
@@ -78,7 +76,7 @@ describe('DatabaseMaintenanceBanner', () => {
   });
 
   it('keeps the maintenance copy complete in every supported locale', () => {
-    for (const locale of [en, ru, zhCN, zhTW]) {
+    for (const locale of [en, ru]) {
       expect(locale.database_maintenance.title).toBeTypeOf('string');
       expect(locale.database_maintenance.body).toBeTypeOf('string');
       expect(locale.database_maintenance.data_safe).toBeTypeOf('string');
@@ -88,7 +86,7 @@ describe('DatabaseMaintenanceBanner', () => {
     }
   });
 
-  it('formats English and Chinese maintenance counts without singular/plural ambiguity', async () => {
+  it('formats English maintenance counts without singular/plural ambiguity', async () => {
     const english = i18next.createInstance();
     await english.init({ lng: 'en', resources: { en: { translation: en } } });
     expect(
@@ -100,14 +98,5 @@ describe('DatabaseMaintenanceBanner', () => {
     expect(
       english.t('database_maintenance.offline_job_count', { count: 2, formattedCount: '2' })
     ).toBe('2 offline cleanup jobs');
-
-    const chinese = i18next.createInstance();
-    await chinese.init({ lng: 'zh-CN', resources: { 'zh-CN': { translation: zhCN } } });
-    expect(
-      chinese.t('database_maintenance.query_index_count', { count: 10, formattedCount: '10' })
-    ).toBe('10 个查询索引');
-    expect(
-      chinese.t('database_maintenance.offline_job_count', { count: 1, formattedCount: '1' })
-    ).toBe('1 个离线清理任务');
   });
 });

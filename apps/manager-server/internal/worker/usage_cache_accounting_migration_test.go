@@ -102,7 +102,7 @@ func TestUsageCacheAccountingMigrationWorkerRediscoverSemanticsRevision(t *testi
 	st := store.New(rawDB)
 	t.Cleanup(func() { _ = st.Close() })
 
-	// 插入 Devin #838 历史错误数据
+	// Insert Devin #838 historical bad data
 	if _, err := rawDB.Exec(`insert into usage_events (
 		event_hash, timestamp_ms, timestamp, provider, executor_type, model, input_tokens,
 		cached_tokens, cache_read_tokens, cache_creation_tokens, total_tokens,
@@ -115,7 +115,7 @@ func TestUsageCacheAccountingMigrationWorkerRediscoverSemanticsRevision(t *testi
 		t.Fatalf("insert devin-838 event: %v", err)
 	}
 
-	// 模拟已处于 completed 状态，但 revision 为空
+	// Simulate already being in completed state with an empty revision
 	if _, err := rawDB.Exec(`update usage_data_migrations set
 		status = 'completed', last_event_id = 1, target_event_id = 1,
 		processed_rows = 1, changed_rows = 0, applied_rows = 0,

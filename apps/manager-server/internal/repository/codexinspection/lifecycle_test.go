@@ -220,7 +220,7 @@ func TestFinalizeRunDoesNotOverwriteCommittedCancellation(t *testing.T) {
 	if err := repository.FinalizeRun(context.Background(), stale, "owner-a", &model.CodexInspectionLog{
 		RunID:   acquired.Run.ID,
 		Level:   "success",
-		Message: "凭证健康巡检完成",
+		Message: "Credential health inspection completed",
 		Detail: map[string]any{
 			"status": model.CodexInspectionStatusCompleted,
 			"reason": "none",
@@ -245,7 +245,7 @@ func TestFinalizeRunDoesNotOverwriteCommittedCancellation(t *testing.T) {
 	if err != nil || len(logs) != 1 {
 		t.Fatalf("final lifecycle logs = %#v err=%v", logs, err)
 	}
-	if logs[0].Message != "凭证健康巡检已取消" || logs[0].Level != "warning" {
+	if logs[0].Message != "Credential health inspection cancelled" || logs[0].Level != "warning" {
 		t.Fatalf("normalized final lifecycle log = %#v", logs[0])
 	}
 	detail, ok := logs[0].Detail.(map[string]any)
@@ -348,7 +348,7 @@ func TestForceFinalizeRunRecoversExpiredLease(t *testing.T) {
 	}
 	run := acquired.Run
 	run.Status = model.CodexInspectionStatusInterrupted
-	run.Error = "租约丢失"
+	run.Error = "lease lost"
 	run.FinishedAtMS = time.Now().UnixMilli()
 	if err := repository.ForceFinalizeRun(context.Background(), run, "owner-a", &model.CodexInspectionLog{
 		RunID:   run.ID,
@@ -846,7 +846,7 @@ func TestRecoverStaleRunsPreservesValidLeaseAndHistoricalRuns(t *testing.T) {
 		t.Fatalf("acquire active: %v", err)
 	}
 
-	recovered, err := repository.RecoverStaleRuns(context.Background(), time.Now().UnixMilli(), "服务重启或任务租约过期，巡检已中断")
+	recovered, err := repository.RecoverStaleRuns(context.Background(), time.Now().UnixMilli(), "Service restarted or task lease expired; inspection interrupted")
 	if err != nil {
 		t.Fatalf("recover stale runs: %v", err)
 	}
@@ -880,7 +880,7 @@ func TestRecoverStaleRunsDoesNotRollBackWhenRecoveryLogFails(t *testing.T) {
 	if _, err := db.ExecContext(context.Background(), `create trigger fail_codex_inspection_recovery_log before insert on codex_inspection_logs begin select raise(abort, 'forced recovery log failure'); end`); err != nil {
 		t.Fatalf("create log failure trigger: %v", err)
 	}
-	_, err = repository.RecoverStaleRuns(context.Background(), time.Now().UnixMilli(), "服务重启或任务租约过期，巡检已中断")
+	_, err = repository.RecoverStaleRuns(context.Background(), time.Now().UnixMilli(), "Service restarted or task lease expired; inspection interrupted")
 	if err == nil {
 		t.Fatal("recover stale runs unexpectedly succeeded")
 	}

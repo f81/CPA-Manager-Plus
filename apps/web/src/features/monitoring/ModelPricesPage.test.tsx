@@ -16,10 +16,10 @@ vi.mock('react-i18next', async (importOriginal) => {
     ...actual,
     useTranslation: () => ({
       t: (key: string, options?: { count?: number; defaultValue?: string }) => {
-        if (key === 'usage_stats.model_price_sync') return '同步价格';
-        if (key === 'model_prices.pending_sync_badge') return '待同步';
-        if (key === 'model_prices.filter_missing') return '缺价格';
-        if (key === 'model_prices.filter_all') return '全部';
+        if (key === 'usage_stats.model_price_sync') return 'Sync Prices';
+        if (key === 'model_prices.pending_sync_badge') return 'New';
+        if (key === 'model_prices.filter_missing') return 'Missing price';
+        if (key === 'model_prices.filter_all') return 'All';
         return options?.defaultValue || key;
       },
     }),
@@ -161,7 +161,7 @@ describe('ModelPricesPage Attention UI', () => {
       'data-testid': 'pending-badge-runtime-new-model',
     });
     expect(modelBadge).toBeDefined();
-    expect(modelBadge.props.children).toBe('待同步');
+    expect(modelBadge.props.children).toBe('New');
   });
 
   it('activates filter=missing initially from URL query, and allows switching to other tabs without being locked', async () => {

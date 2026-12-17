@@ -590,7 +590,7 @@ export const saveCodexInspectionLastRun = (
       localStorage.setItem(CODEX_INSPECTION_LAST_RUN_STORAGE_KEY, JSON.stringify(payload));
     }
   } catch {
-    console.warn('保存 Codex 巡检记录失败');
+    console.warn('Failed to save Codex inspection record');
   }
   return hydrateCodexInspectionLastRun(payload);
 };
@@ -601,6 +601,6 @@ export const clearCodexInspectionLastRun = () => {
       localStorage.removeItem(CODEX_INSPECTION_LAST_RUN_STORAGE_KEY);
     }
   } catch {
-    console.warn('清除 Codex 巡检记录失败');
+    console.warn('Failed to clear Codex inspection record');
   }
 };

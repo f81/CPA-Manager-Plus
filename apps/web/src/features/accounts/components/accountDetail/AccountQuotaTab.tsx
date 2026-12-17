@@ -200,13 +200,13 @@ export function AccountQuotaTab({
 
       <section className={styles.quotaSummaryPanel} data-account-quota-usage-summary="true">
         <div className={styles.quotaSummaryHeading}>
-          <h3>{t('accounts.detail_total_usage', { defaultValue: '凭证总体用量' })}</h3>
+          <h3>{t('accounts.detail_total_usage', { defaultValue: 'Credential total usage' })}</h3>
           <div className={styles.quotaSummaryMeta}>
-            <span>{t('accounts.detail_usage_time_range', { defaultValue: '统计时间范围' })}</span>
+            <span>{t('accounts.detail_usage_time_range', { defaultValue: 'Usage time range' })}</span>
             <strong>
               {history
                 ? `${formatTime(history.firstSeenMs)} — ${formatTime(history.lastSeenMs)}`
-                : t('accounts.detail_usage_time_empty', { defaultValue: '暂无使用时间范围' })}
+                : t('accounts.detail_usage_time_empty', { defaultValue: 'No usage time range yet' })}
             </strong>
           </div>
         </div>
@@ -247,10 +247,10 @@ export function AccountQuotaTab({
       {standardWindows.length > 0 || allWindows.length === 0 ? (
         <section className={styles.quotaSection} data-quota-window-group="standard">
           <div className={styles.quotaSectionHeading}>
-            <h3>{t('accounts.detail_quota_standard_title', { defaultValue: '标准额度' })}</h3>
+            <h3>{t('accounts.detail_quota_standard_title', { defaultValue: 'Standard quota' })}</h3>
             <span>
               {t('accounts.detail_quota_standard_desc', {
-                defaultValue: '账号级配额；窗口边界可用时提供区间统计。',
+                defaultValue: 'Account-level quota; provides interval statistics when window boundaries are available.',
               })}
             </span>
           </div>
@@ -274,10 +274,10 @@ export function AccountQuotaTab({
       {modelWindows.length > 0 ? (
         <section className={styles.quotaSection} data-quota-window-group="model">
           <div className={styles.quotaSectionHeading}>
-            <h3>{t('accounts.detail_quota_model_title', { defaultValue: '模型额度' })}</h3>
+            <h3>{t('accounts.detail_quota_model_title', { defaultValue: 'Model quota' })}</h3>
             <span>
               {t('accounts.detail_quota_model_desc', {
-                defaultValue: '模型范围配额；窗口边界可用时提供区间统计。',
+                defaultValue: 'Model-scoped quota; provides interval statistics when window boundaries are available.',
               })}
             </span>
           </div>
@@ -297,10 +297,10 @@ export function AccountQuotaTab({
       {otherQuotaItems.length > 0 ? (
         <section className={styles.quotaSection} data-quota-window-group="other">
           <div className={styles.quotaSectionHeading}>
-            <h3>{t('accounts.detail_quota_other_items', { defaultValue: '其他额度项' })}</h3>
+            <h3>{t('accounts.detail_quota_other_items', { defaultValue: 'Other quota items' })}</h3>
             <span>
               {t('accounts.detail_quota_other_items_desc', {
-                defaultValue: '金额、产品及其他不属于已识别标准或模型窗口的额度。',
+                defaultValue: 'Monetary, product, and other quotas not belonging to recognized standard or model windows.',
               })}
             </span>
           </div>
@@ -335,7 +335,7 @@ export function AccountQuotaTab({
                   <IconRefreshCw size={16} />
                 </span>
                 <div className={styles.quotaResetTitle}>
-                  <h3>{t('accounts.detail_quota_reset_records', { defaultValue: '重置记录' })}</h3>
+                  <h3>{t('accounts.detail_quota_reset_records', { defaultValue: 'Reset history' })}</h3>
                   <span>{t('codex_quota.reset_credits_card_subtitle')}</span>
                 </div>
               </div>

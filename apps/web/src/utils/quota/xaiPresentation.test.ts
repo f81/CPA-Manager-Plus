@@ -2,8 +2,6 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 import {
   formatXaiBillingDiagnostics,
   formatXaiProbeIssue,
@@ -11,7 +9,7 @@ import {
   XAI_PROBE_ISSUE_CLASSIFICATIONS,
 } from './xaiPresentation';
 
-const locales = { en, ru, zhCN, zhTW };
+const locales = { en, ru };
 
 const getPath = (value: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((current, segment) => {

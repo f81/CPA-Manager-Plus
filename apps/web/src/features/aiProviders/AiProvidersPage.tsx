@@ -105,7 +105,7 @@ export function AiProvidersPage() {
     setConfigSwitchingKey(null);
   }, []);
 
-  // 表格筛选 / 排序 / 详情状态
+  // Table filters / sorting / detail state
   const [kindFilter, setKindFilter] = useState<ProviderKindFilter>('all');
   const [searchText, setSearchText] = useState('');
   const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set());
@@ -248,7 +248,7 @@ export function AiProvidersPage() {
     void loadConfigs();
   }, [loadConfigs]);
 
-  // 统一行集合与派生数据
+  // Unified row set and derived data
   const rows = useMemo(
     () =>
       buildProviderRows({
@@ -284,7 +284,7 @@ export function AiProvidersPage() {
   }, [rows]);
 
   useEffect(() => {
-    // 配置变更后清理已不存在的模型筛选项，避免筛选结果一直为空。
+    // Clear removed model filter options after config changes so filtered results do not stay empty.
     setSelectedModels((prev) => {
       if (prev.size === 0) return prev;
 
@@ -626,7 +626,7 @@ export function AiProvidersPage() {
     await applyProviderEnabledActions(new Map([[providerKey, enabled ? 'enable' : 'disable']]));
   };
 
-  // 启停（key-based providers 走 excludedModels 规则）
+  // Enable/disable (key-based providers follow excludedModels rules)
   const setConfigEnabled = async (
     provider: Exclude<ProviderKind, 'openai'>,
     index: number,
@@ -1123,7 +1123,7 @@ export function AiProvidersPage() {
     const nextPriority = Math.trunc(priority);
     const switchingKey = `${row.key}:priority`;
 
-    // 复用页面级切换锁，避免外层快捷优先级与抽屉保存、开关切换并发写入。
+    // Reuse the page-level mutation lock to avoid concurrent writes between quick priority edits, drawer saves, and toggle switches.
     if (row.kind === 'gemini' || row.kind === 'interactions') {
       const source = row.kind === 'gemini' ? geminiKeys : interactionsKeys;
       const current = source[row.originalIndex];
@@ -1303,7 +1303,7 @@ export function AiProvidersPage() {
     }
   };
 
-  // 删除（按 provider 分派，沿用既有 API 契约）
+  // Delete (dispatched by provider, keeping the existing API contract)
   const deleteGemini = (index: number, target: string) => {
     const entry = geminiKeys[index];
     if (!entry) return;
@@ -1488,7 +1488,7 @@ export function AiProvidersPage() {
     });
   };
 
-  // 行级回调分派
+  // Row-level callback dispatch
   const handleRowToggle = (row: ProviderRow, enabled: boolean) => {
     if (row.kind === 'openai') {
       void setOpenAIProviderEnabled(row.originalIndex, enabled);
@@ -1566,7 +1566,7 @@ export function AiProvidersPage() {
 
   const emptyState =
     rows.length > 0 && kindFilter !== 'all' && kindCounts[kindFilter] === 0 ? (
-      // 当前类型尚无配置：直接给“添加该类型配置”入口，避免“清除筛选”死胡同
+      // No config exists for this type yet: provide an "add this provider type" entry directly to avoid a "clear filter" dead end
       <EmptyState
         title={t('ai_providers.kind_empty_title', { name: PROVIDER_KIND_LABELS[kindFilter] })}
         action={

@@ -1,47 +1,47 @@
-# 系统信息
+# System
 
-系统信息页面用于确认当前面板连接到什么运行时、可用哪些模型，以及排障时应提供哪些基础信息。
+System shows what runtime the panel is connected to, which models are visible, and which basic details to collect before troubleshooting.
 
-日志内容请看 [日志查看](./logs.md)。请求、成本和账号状态请分别看 [请求监控](./monitoring.md)、[用量分析](./usage-analytics.md) 和 [凭证管理](./accounts.md)。
+Use [Logs](./logs.md) for log content. Use [Monitoring](./monitoring.md), [Usage Analytics](./usage-analytics.md), and [Accounts](./accounts.md) for requests, cost, and account state.
 
-## 主要内容
+## Main Content
 
-- **快速链接**：打开主仓库、Web UI 仓库和文档入口。
-- **模型列表**：从当前连接读取可用模型，并按来源分组展示。
-- **登录存储清理**：清除浏览器里保存的登录连接信息。
-- **连接状态**：用于判断当前是否已经连接到可用 CPA 或 Manager Server。
+- **Quick links**: main repository, Web UI repository, and documentation.
+- **Model list**: available models from the current connection, grouped by source.
+- **Clear login storage**: remove saved panel connection state from the browser.
+- **Connection state**: confirm whether the panel is connected to a usable CPA or Manager Server.
 
-实际显示内容会随使用方式变化。CPAMP 轻量面板连接 CPA，完整模式连接 Manager Server；完整模式可以通过 Docker 或原生包安装。在线演示只显示虚构数据，不属于可连接真实服务的运行模式。
+The exact content depends on the usage option. The CPAMP Lightweight Panel connects to CPA, while Full Mode connects to Manager Server; Full Mode can be installed with Docker or a native package. The Live Demo only displays fictional data and is not a runtime mode that can connect to real services.
 
-## 模型列表怎么用
+## Model List
 
-模型列表适合回答两个问题：
+Use the model list to answer:
 
-1. 当前运行时能看到哪些模型。
-2. 模型是来自哪个提供商或配置。
+1. Which models the runtime currently exposes.
+2. Which provider or configuration a model comes from.
 
-如果客户端请求某个模型失败，先在这里确认模型是否可见；如果不可见，再去 [AI 提供商](./ai-providers.md) 检查配置和模型规则。
+If a client fails to request a model, first check whether the model is visible here. If it is not, inspect [AI Providers](./ai-providers.md) and model rules.
 
-模型可见不代表请求一定成功。认证、配额、上游状态和路由规则仍然可能导致请求失败。
+A visible model does not guarantee requests will succeed. Auth, quota, upstream state, and routing rules can still fail.
 
-## 清除登录存储
+## Clear Login Storage
 
-清除登录存储会删除浏览器里保存的面板连接信息，适合这些情况：
+Clear login storage removes saved panel connection information from the current browser. Use it when:
 
-- 切换到另一个 CPAMP 或 CPA 地址。
-- 管理员密钥变更后，浏览器一直使用旧连接。
-- 本地开发或演示环境之间来回切换。
+- Switching to another CPAMP or CPA address.
+- Admin credentials changed but the browser keeps using the old connection.
+- Moving between local development, demo, and production environments.
 
-这不会删除服务器上的配置、认证文件、SQLite 数据或 CPA 配置。它只影响当前浏览器。
+This does not delete server configuration, auth files, SQLite data, or CPA configuration. It only affects the current browser.
 
-## 排障时建议提供
+## What To Collect For Troubleshooting
 
-反馈问题前，先在系统信息页确认并记录：
+Before reporting a problem, record:
 
-- CPAMP 版本和运行模式。
-- CPA 版本。
-- 当前连接目标：CPA、Manager Server 或本地开发服务。
-- 模型列表是否能正常加载。
-- 是否刚清理过登录存储或更换过地址。
+- CPAMP version and runtime mode.
+- CPA version.
+- Connection target: CPA, Manager Server, or a local development service.
+- Whether the model list loads.
+- Whether login storage was recently cleared or the address changed.
 
-再结合 [日志查看](./logs.md) 和 [请求监控](./monitoring.md) 提供同一时间段的脱敏证据。
+Then combine it with sanitized evidence from [Logs](./logs.md) and [Monitoring](./monitoring.md) for the same time window.

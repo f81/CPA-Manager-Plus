@@ -48,7 +48,7 @@ interface ErrorLogItem {
   modified?: number;
 }
 
-// 初始只渲染最近 100 行，滚动到顶部再逐步加载更多（避免一次性渲染过多导致卡顿）
+// Initially render only the latest 100 lines; load more progressively when scrolling to the top (avoids rendering too many lines at once)
 const INITIAL_DISPLAY_LINES = 100;
 const MAX_BUFFER_LINES = 10000;
 const LONG_PRESS_MS = 650;
@@ -150,7 +150,7 @@ function LogsPageContent() {
     []
   );
 
-  // 新版 CPA 优先使用 cursor，旧版接口继续使用 after 时间戳。
+  // Newer CPA versions prefer cursor; legacy APIs continue to use the after timestamp.
   const logPositionRef = useRef<LogPosition>({});
 
   const resetLogPosition = () => {
@@ -237,7 +237,7 @@ function LogsPageContent() {
             : Math.max(buffer.length - (previous.buffer.length - previous.visibleFrom), 0),
         }));
       } else if (incremental && newLines.length > 0) {
-        // 增量更新：追加新日志并限制缓冲区大小（避免内存与渲染膨胀）
+        // Incremental update: append new logs and cap the buffer size (avoids memory and rendering growth)
         setLogState((prev) => {
           const prevRenderedCount = prev.buffer.length - prev.visibleFrom;
           const combined = [...prev.buffer, ...newLines];
@@ -245,7 +245,7 @@ function LogsPageContent() {
           const buffer = dropCount > 0 ? combined.slice(dropCount) : combined;
           let visibleFrom = Math.max(prev.visibleFrom - dropCount, 0);
 
-          // 若用户停留在底部（跟随最新日志），则保持“渲染窗口”大小不变，避免无限增长
+          // If the user stays at the bottom (following the latest logs), keep the render window size fixed to avoid unbounded growth
           if (stickToBottom) {
             visibleFrom = Math.max(buffer.length - prevRenderedCount, 0);
           }
@@ -253,7 +253,7 @@ function LogsPageContent() {
           return { buffer, visibleFrom };
         });
       } else if (!incremental) {
-        // 全量加载：默认只渲染最后 100 行，向上滚动再展开更多
+        // Full load: render only the last 100 lines by default and reveal more when scrolling up
         const buffer = newLines.slice(-MAX_BUFFER_LINES);
         const visibleFrom = Math.max(buffer.length - INITIAL_DISPLAY_LINES, 0);
         setLogState((previous) => ({
@@ -326,7 +326,7 @@ function LogsPageContent() {
     try {
       const res = await logsApi.fetchErrorLogs();
       if (requestId !== errorLogRequestRef.current) return;
-      // API 返回 { files: [...] }
+      // API returns { files: [...] }
       setErrorLogs(Array.isArray(res.files) ? res.files : []);
       setErrorLogsLoaded(true);
     } catch (err: unknown) {

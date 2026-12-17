@@ -1,56 +1,56 @@
-# 请求监控没有数据
+# Monitoring Has No Data
 
-先确认你打开的是 CPAMP 完整模式：
+First confirm that you opened CPAMP Full Mode:
 
 ```text
 http://<cpamp-host>:18317/management.html
 ```
 
-CPA `:8317/management.html` 上的轻量面板不保存请求历史，因此看不到请求监控属于正常现象。
+The Lightweight Panel on CPA `:8317/management.html` does not store request history, so Monitoring is unavailable there by design.
 
-## 按顺序检查
+## Check In This Order
 
-1. **发送一条真实请求**：确认 Codex、Claude Code 或其他客户端确实通过 CPA 请求了模型。
-2. **检查 CPA 连接**：仪表盘应显示 CPA 已连接，没有认证错误。
-3. **开启请求监控**：在配置中心的 Manager Server 配置中确认请求监控已启用。
-4. **等待新的请求**：请求监控只能显示启用并采集之后的新事件，已经过期的数据不能补回。
-5. **确认只有一个完整模式实例**：不要让多个 Manager Server 同时读取同一个 CPA 请求队列。
+1. **Send a real request**: confirm that Codex, Claude Code, or another client actually requested a model through CPA.
+2. **Check the CPA connection**: Dashboard should show CPA as connected with no authentication error.
+3. **Enable Monitoring**: in Manager Server configuration, confirm that request monitoring is enabled.
+4. **Wait for a new request**: Monitoring only shows events collected after it is enabled; expired events cannot be recovered.
+5. **Use one Full Mode instance**: do not let multiple Manager Servers read the same CPA request queue.
 
-## 根据现象处理
+## Troubleshoot By Symptom
 
-| 现象                       | 优先检查                                         |
-| -------------------------- | ------------------------------------------------ |
-| 仪表盘显示 CPA 未连接      | CPA 地址、CPA Management Key、网络和远程管理配置 |
-| CPA 已连接，但一直没有请求 | 客户端 Base URL、CPA 用量发布、请求监控开关      |
-| 偶尔有数据、偶尔缺失       | Manager Server 重启、队列保留时间、重复采集实例  |
-| 使用反向代理后没有数据     | 先改为 Manager Server 直连 CPA `:8317`           |
-| 更新后暂时没有新数据       | 发送新请求并检查当前连接                         |
+| Symptom                                 | Check first                                                    |
+| --------------------------------------- | -------------------------------------------------------------- |
+| Dashboard says CPA is disconnected      | CPA URL, CPA Management Key, network, and remote management    |
+| CPA is connected but no requests appear | Client base URL, CPA usage publishing, Monitoring switch       |
+| Data appears intermittently             | Manager Server restarts, queue retention, duplicate collectors |
+| Data stopped after adding a proxy       | Let Manager Server connect directly to CPA `:8317` first       |
+| No new data immediately after upgrade   | Send a new request and check the current connection            |
 
-## 最常见的修复方法
+## Most Common Fix
 
-1. 确认客户端 Base URL 指向 CPA，而不是 CPAMP。
-2. 在 CPA 配置中启用 `usage-statistics-enabled`。
-3. 在 CPAMP 配置中心启用请求监控，并保持自动采集模式。
-4. 让 Manager Server 直接访问 CPA API 端口。
-5. 重启后发送一条新请求，再刷新请求监控。
+1. Confirm that client base URLs point to CPA, not CPAMP.
+2. Enable `usage-statistics-enabled` in CPA configuration.
+3. Enable Monitoring in CPAMP and keep automatic collection mode.
+4. Let Manager Server reach the CPA API port directly.
+5. After restarting, send a new request and refresh Monitoring.
 
-仍然没有数据时，保存同一时间段的 CPA 日志、Manager Server 日志和系统信息页版本信息。不要分享真实 API Key、Management Key 或认证文件。
+If data is still missing, save CPA logs, Manager Server logs, and System version information for the same time window. Do not share real API keys, Management Keys, or auth files.
 
-::: details 高级诊断：状态字段和采集协议
+::: details Advanced diagnostics: status fields and collection protocols
 
-打开经过认证的 Manager Server `/status`，重点查看：
+Open the authenticated Manager Server `/status` endpoint and check:
 
-| 字段             | 含义                                |
-| ---------------- | ----------------------------------- |
-| `lastConsumedAt` | 最近一次从 CPA 读取到请求事件的时间 |
-| `lastInsertedAt` | 最近一次写入本地请求历史的时间      |
-| `lastError`      | 最近的网络、认证或数据处理错误      |
-| `totalInserted`  | 已保存的请求事件总数                |
+| Field            | Meaning                                            |
+| ---------------- | -------------------------------------------------- |
+| `lastConsumedAt` | Last time an event was read from CPA               |
+| `lastInsertedAt` | Last time an event was saved to local history      |
+| `lastError`      | Most recent network, authentication, or data error |
+| `totalInserted`  | Total request events saved                         |
 
-如果 `lastConsumedAt` 为空，优先检查 CPA 用量发布、地址和采集网络。如果有读取时间但没有写入时间，检查 `lastError` 和数据目录权限。
+If `lastConsumedAt` is empty, check CPA usage publishing, address, and collection networking. If events are consumed but not inserted, check `lastError` and data directory permissions.
 
-自动采集模式会选择可用路径。RESP 模式必须直连 CPA API 端口，普通 HTTP 反向代理无法代理 RESP；HTTP 队列可以经过 HTTP 代理。
+Automatic collection selects an available path. RESP mode must connect directly to the CPA API port; a normal HTTP reverse proxy cannot proxy RESP. The HTTP queue can use an HTTP proxy.
 
-CPA 队列保留时间默认较短。Manager Server 停止时间超过保留时间后，旧事件无法补回。轮询间隔不能大于队列保留时间。
+CPA queue retention is intentionally short. Events cannot be recovered after Manager Server stays offline longer than retention. The poll interval must not exceed queue retention.
 
 :::

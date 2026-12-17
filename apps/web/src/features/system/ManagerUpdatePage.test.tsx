@@ -32,7 +32,7 @@ let renderer: ReactTestRenderer | undefined;
 const release = (version = 'v1.12.11'): ReleaseInfo => ({
   schema_version: 1,
   release: { version, stage: 'stable', source_commit: 'a'.repeat(40) },
-  content: { summary: { en: 'A concise release summary.', zh: '更新摘要。' }, notes: {} },
+  content: { summary: { en: 'A concise release summary.' }, notes: {} },
   update: {
     breaking: false,
     migration_required: false,

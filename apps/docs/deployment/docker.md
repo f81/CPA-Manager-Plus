@@ -1,71 +1,71 @@
-# Docker 部署
+# Docker Deployment
 
-Docker 是新部署最省心的方式。CPAMP 镜像包含 Manager Server 和内置 `management.html` 面板；CPA / CLI Proxy API 仍是单独服务，可以和 CPAMP 放在同一个 Compose 文件里。
+Docker is the simplest path for a new deployment. The CPAMP image contains Manager Server and the embedded `management.html` panel. CPA / CLI Proxy API is still a separate service, and can run in the same Compose stack.
 
-想让脚本检查环境并生成 Compose 文件，可以先看 [一键安装脚本](./installer.md)。下面的内容适合手动维护 Compose 或把 CPAMP 合入已有部署。
+If you want the script to check the environment and generate Compose files for you, start with [One-Click Installer](./installer.md). The rest of this page is for manual Compose maintenance or merging CPAMP into an existing deployment.
 
-新部署建议使用 Manager Server 托管面板：
+For new deployments, use the Manager Server-hosted panel:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-不要沿用旧 CPA-Manager 的“CPA 面板 + External Usage Service URL”思路。Plus 的完整能力来自 Manager Server；CPAMP 轻量面板是由 CPA 托管的独立 UI 选择，不连接或读取 Manager Server 的 SQLite 监控数据。
+Do not carry over the old CPA-Manager "CPA panel + External Usage Service URL" workflow. In Plus, the full feature set comes from Manager Server. The CPAMP Lightweight Panel is an independent UI choice hosted by CPA and does not connect to or read Manager Server SQLite monitoring data.
 
-## 先选场景
+## Choose Your Scenario
 
-| 你的环境                  | 建议做法                              |
-| ------------------------- | ------------------------------------- |
-| CPA 和 CPAMP 都没有安装   | 使用 [一键安装脚本](./installer.md)   |
-| 已有 CPA，只需要完整模式  | 直接看[仅部署 CPAMP](#仅部署-cpamp)   |
-| 需要自己维护 Compose 文件 | 使用本页的 CPA + CPAMP 示例           |
-| 只想替换 CPA 官方管理界面 | 改用 [CPAMP 轻量面板](./cpa-panel.md) |
+| Your environment                         | Recommended action                                |
+| ---------------------------------------- | ------------------------------------------------- |
+| Neither CPA nor CPAMP is installed       | Use the [One-Click Installer](./installer.md)     |
+| CPA already runs and you need Full Mode  | Jump to [Deploy CPAMP Only](#deploy-cpamp-only)   |
+| You maintain your own Compose file       | Use the CPA + CPAMP example on this page          |
+| You only want to replace the official UI | Use the [CPAMP Lightweight Panel](./cpa-panel.md) |
 
-如果没有定制网络、镜像或 Compose 的需求，优先使用安装脚本，不必阅读本页全部高级配置。
+If you do not need custom networking, images, or Compose integration, use the installer and skip the advanced sections on this page.
 
-## 前置要求
+## Requirements
 
-部署前先确认：
+Before deployment, confirm:
 
-- 已运行的 CPA / CLI Proxy API，或准备在同一个 Compose 中启动 CPA。
-- CPA Management API 已启用。
-- CPA Management Key。
-- 挂载并备份持久化 `/data`。
-- 同一个 CPA 用量队列只由一个 CPAMP Manager Server 消费。
+- A running CPA / CLI Proxy API instance, or a plan to start CPA in the same Compose stack.
+- CPA Management API enabled.
+- A CPA Management Key.
+- Persistent `/data` storage mounted and backed up.
+- Exactly one CPAMP Manager Server consuming one CPA usage queue.
 
-推荐 CPA 版本：
+Recommended CPA version:
 
 ```text
 v7.1.39+
 ```
 
-HTTP 用量队列最低要求：
+Minimum for HTTP usage queue:
 
 ```text
 v6.10.8+
 ```
 
-CPA 需要允许 Manager Server 访问 Management API：
+CPA must allow Manager Server to access the Management API:
 
 ```yaml
 remote-management:
-  secret-key: '你的 CPA Management Key'
+  secret-key: 'your CPA Management Key'
   allow-remote: true
 ```
 
-请求监控依赖 CPA 用量发布：
+Request monitoring depends on CPA usage publishing:
 
 ```yaml
 usage-statistics-enabled: true
 ```
 
-也可以由 CPAMP 在首次 setup 或保存配置时启用。
+CPAMP can also enable this during first setup or config save.
 
-本页的环境变量示例属于手动 Docker 部署和旧版本兼容路径。一键安装脚本不会把 CPA URL 或 CPA Management Key 留在最终 Compose 环境中，而是先执行一次 `store-cpa-connection`，使用 `/data/data.key` 加密写入 SQLite。配置 API 也只返回 `managementKeyConfigured`，不会把已保存的 CPA Key 回传浏览器。
+The environment-variable examples on this page are for manual Docker deployments and legacy compatibility. The one-click installer does not leave the CPA URL or CPA Management Key in the final Compose environment; it runs `store-cpa-connection` once and encrypts the connection into SQLite with `/data/data.key`. The configuration API also returns only `managementKeyConfigured`, never the saved CPA Key.
 
-## CPA + CPAMP 一起部署
+## Deploy CPA And CPAMP Together
 
-如果还没有运行 CPA，用下面的 Compose 文件同时启动 CPA 和 CPAMP：
+If CPA is not running yet, start CPA and CPAMP with this Compose file:
 
 ```yaml
 services:
@@ -88,7 +88,7 @@ services:
       HTTP_ADDR: '0.0.0.0:18317'
       USAGE_DB_PATH: '/data/usage.sqlite'
       CPA_MANAGER_DATA_KEY_PATH: '/data/data.key'
-      # 托管部署建议显式设置：
+      # Recommended for managed deployments:
       # CPA_MANAGER_ADMIN_KEY: "replace-with-a-long-random-admin-key"
       USAGE_COLLECTOR_MODE: 'auto'
       USAGE_BATCH_SIZE: '100'
@@ -113,31 +113,31 @@ volumes:
 docker compose up -d
 ```
 
-打开：
+Open:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-首次 setup 填写：
+On first setup, enter:
 
 ```text
-管理员密钥:         启动日志或 secret 文件中的 cpamp_...
+Admin Key:          cpamp_... from startup logs or the secret file
 CPA URL:            http://cli-proxy-api:8317
 CPA Management Key: CPA remote-management.secret-key
 ```
 
-如果没有设置 `CPA_MANAGER_ADMIN_KEY`，CPAMP 会生成管理员密钥，并只在启动日志输出一次：
+If `CPA_MANAGER_ADMIN_KEY` is not set, CPAMP generates an admin key and prints it once in the startup log:
 
 ```bash
 docker compose logs cpa-manager-plus
 ```
 
-setup 完成后，新浏览器登录只需要 CPAMP 管理员密钥。CPA Management Key 会在服务端加密保存。
+After setup, new browsers log in with the CPAMP Admin Key. The CPA Management Key is encrypted and stored server-side.
 
-## 仅部署 CPAMP
+## Deploy CPAMP Only
 
-如果 CPA 已经在运行，只启动 CPAMP：
+If CPA is already running, start only CPAMP:
 
 ```bash
 docker run -d \
@@ -148,22 +148,22 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-也可以使用 GHCR 镜像：
+You can also use the GHCR image:
 
 ```text
 ghcr.io/seakee/cpa-manager-plus:latest
 ```
 
-## CPA URL 怎么填
+## CPA URL Examples
 
-| 场景                                     | CPAMP setup 中填写的 CPA URL                                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| CPA 和 CPAMP 在同一个 Compose network    | `http://cli-proxy-api:8317`                                                             |
-| CPA 跑在 Docker Desktop 宿主机           | `http://host.docker.internal:8317`                                                      |
-| CPA 跑在 Linux 宿主机，CPAMP 跑在 Docker | `http://host.docker.internal:8317`，并加 `--add-host=host.docker.internal:host-gateway` |
-| CPA 是远程服务且只适合 HTTP queue        | `https://your-cpa.example.com`                                                          |
+| Scenario                                       | CPA URL to enter during CPAMP setup                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| CPA and CPAMP in the same Compose network      | `http://cli-proxy-api:8317`                                                            |
+| CPA runs on Docker Desktop host                | `http://host.docker.internal:8317`                                                     |
+| CPA runs on Linux host, CPAMP in Docker        | `http://host.docker.internal:8317` plus `--add-host=host.docker.internal:host-gateway` |
+| CPA is remote and only suitable for HTTP queue | `https://your-cpa.example.com`                                                         |
 
-Linux 宿主机 CPA 示例：
+Linux host CPA example:
 
 ```bash
 docker run -d \
@@ -175,43 +175,43 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-然后填写：
+Then use:
 
 ```text
 http://host.docker.internal:8317
 ```
 
-不要在容器里用 `127.0.0.1` 访问宿主机 CPA。容器里的 `127.0.0.1` 是容器自身。
+Do not use `127.0.0.1` from inside a container to reach CPA on the host. Inside the container, `127.0.0.1` means the container itself.
 
-::: details 高级：常用环境变量
+::: details Advanced: common environment variables
 
-## 常用环境变量
+## Common Environment Variables
 
-| 变量                         | 默认值                            | 说明                                    |
-| ---------------------------- | --------------------------------- | --------------------------------------- |
-| `HTTP_ADDR`                  | `0.0.0.0:18317`                   | Manager Server 监听地址。               |
-| `USAGE_DATA_DIR`             | `/data`                           | 数据目录。                              |
-| `USAGE_DB_PATH`              | `/data/usage.sqlite`              | SQLite 数据库路径。                     |
-| `CPA_MANAGER_DATA_KEY_PATH`  | `/data/data.key`                  | 数据密钥路径。                          |
-| `CPA_MANAGER_ADMIN_KEY`      | 空                                | 显式设置 Manager Server 管理员密钥。    |
-| `CPA_MANAGER_ADMIN_KEY_FILE` | `/run/secrets/cpa_admin_key`      | 从文件读取管理员密钥。                  |
-| `CPA_MANAGER_DATA_KEY`       | 空                                | 显式设置数据加密 key。                  |
-| `CPA_MANAGER_DATA_KEY_FILE`  | `/run/secrets/cpa_data_key`       | 从文件读取数据加密 key。                |
-| `CPA_UPSTREAM_URL`           | 空                                | 可选环境变量管理的 CPA URL。            |
-| `CPA_MANAGEMENT_KEY`         | 空                                | 可选环境变量管理的 CPA Management Key。 |
-| `CPA_MANAGEMENT_KEY_FILE`    | `/run/secrets/cpa_management_key` | 从文件读取 CPA Management Key。         |
-| `USAGE_COLLECTOR_MODE`       | `auto`                            | `auto`、`subscribe`、`http` 或 `resp`。 |
-| `USAGE_BATCH_SIZE`           | `100`                             | 单批最大采集记录数。                    |
-| `USAGE_POLL_INTERVAL_MS`     | `500`                             | 空闲轮询间隔。                          |
-| `USAGE_QUERY_LIMIT`          | `50000`                           | 最近用量事件返回上限。                  |
+| Variable                     | Default                           | Description                                      |
+| ---------------------------- | --------------------------------- | ------------------------------------------------ |
+| `HTTP_ADDR`                  | `0.0.0.0:18317`                   | Manager Server listen address.                   |
+| `USAGE_DATA_DIR`             | `/data`                           | Data directory.                                  |
+| `USAGE_DB_PATH`              | `/data/usage.sqlite`              | SQLite database path.                            |
+| `CPA_MANAGER_DATA_KEY_PATH`  | `/data/data.key`                  | Data key path.                                   |
+| `CPA_MANAGER_ADMIN_KEY`      | empty                             | Explicit Manager Server admin key.               |
+| `CPA_MANAGER_ADMIN_KEY_FILE` | `/run/secrets/cpa_admin_key`      | Read the admin key from a file.                  |
+| `CPA_MANAGER_DATA_KEY`       | empty                             | Explicit data encryption key.                    |
+| `CPA_MANAGER_DATA_KEY_FILE`  | `/run/secrets/cpa_data_key`       | Read the data encryption key from a file.        |
+| `CPA_UPSTREAM_URL`           | empty                             | Optional environment-managed CPA URL.            |
+| `CPA_MANAGEMENT_KEY`         | empty                             | Optional environment-managed CPA Management Key. |
+| `CPA_MANAGEMENT_KEY_FILE`    | `/run/secrets/cpa_management_key` | Read the CPA Management Key from a file.         |
+| `USAGE_COLLECTOR_MODE`       | `auto`                            | `auto`, `subscribe`, `http`, or `resp`.          |
+| `USAGE_BATCH_SIZE`           | `100`                             | Max collected records per batch.                 |
+| `USAGE_POLL_INTERVAL_MS`     | `500`                             | Idle poll interval.                              |
+| `USAGE_QUERY_LIMIT`          | `50000`                           | Max recent usage events returned.                |
 
-更多运行时配置见 [Manager Server 指南](../operations/manager-server.md)。
+For the full runtime reference, see [Manager Server Guide](../operations/manager-server.md).
 
 :::
 
-## 数据持久化和备份
+## Data Persistence And Backup
 
-必须挂载 `/data`。Docker 默认数据：
+Always mount `/data`. Docker defaults:
 
 ```text
 /data/usage.sqlite
@@ -220,7 +220,7 @@ http://host.docker.internal:8317
 /data/data.key
 ```
 
-备份必须包含 SQLite 文件和 `data.key`：
+Backups must include both SQLite files and `data.key`:
 
 ```bash
 docker run --rm \
@@ -230,18 +230,18 @@ docker run --rm \
   tar czf /backup/cpa-manager-plus-data-backup.tar.gz -C /data .
 ```
 
-`data.key` 很重要：
+Why `data.key` matters:
 
-- `usage.sqlite` 保存用量数据和加密后的 CPAMP 配置。
-- `data.key` 用来解密通过 setup / 面板保存到 SQLite 的 CPA Management Key。
-- 如果 `data.key` 丢失，保存到 SQLite 的 CPA Management Key 无法恢复，只能重新保存 CPA 连接。
-- 如果是手动 env/secret 部署，或安装器尚未完成/跳过 CPA 连接导入，同时备份安装目录里的 `secrets/`。
+- `usage.sqlite` stores usage data and encrypted CPAMP configuration.
+- `data.key` decrypts CPA Management Keys saved to SQLite through setup or the panel.
+- If `data.key` is lost, CPA Management Keys saved to SQLite cannot be recovered; save the CPA connection again.
+- If this is a manual env/secret deployment, or the installer has not completed/skipped the CPA connection import, also back up `secrets/` in the install directory.
 
-## 只读根文件系统
+## Read-Only Root Filesystem
 
-标准 CPAMP Docker/Compose 部署的根文件系统默认可写，不需要额外的临时卷配置。
+Standard CPAMP Docker/Compose deployments use a writable root filesystem and require no additional temporary-volume configuration.
 
-如果给 Manager Server 容器启用 `readOnlyRootFilesystem: true` 等加固配置，SQLite 仍需要一个可写的临时目录。Kubernetes 可以在 `/tmp` 挂载可写临时卷：
+If you harden the Manager Server container with `readOnlyRootFilesystem: true`, SQLite still needs a writable temporary directory. For Kubernetes, mount a writable ephemeral volume at `/tmp`:
 
 ```yaml
 volumeMounts:
@@ -253,38 +253,38 @@ volumes:
     emptyDir: {}
 ```
 
-如果自行设置 `emptyDir.sizeLimit`，应根据数据库规模和实际工作负载评估容量。Unix 类环境也可以通过 `SQLITE_TMPDIR` 指向其他可写临时路径。
+If you set an `emptyDir.sizeLimit`, size it for your database size and workload. On Unix-like environments you can alternatively point `SQLITE_TMPDIR` at a writable ephemeral path.
 
-同时要确保数据库文件及 WAL/SHM 伴生文件对 Manager Server 运行用户可写。CPAMP 不会自动修改文件属主或权限，也不会迁移 SQLite 临时文件。
+The database file and its WAL/SHM sidecars must also be writable by the Manager Server process. CPAMP does not automatically change file ownership or permissions, and does not relocate SQLite temporary files.
 
-::: details 高级：采集协议和网络要求
+::: details Advanced: collection protocols and network requirements
 
-## 采集路径
+## Collection Paths
 
-`USAGE_COLLECTOR_MODE=auto` 时，Manager Server 会按顺序尝试：
+When `USAGE_COLLECTOR_MODE=auto`, Manager Server tries these paths in order:
 
-1. RESP Pub/Sub。
-2. HTTP 用量队列。
-3. RESP pop fallback。
+1. RESP Pub/Sub.
+2. HTTP usage queue.
+3. RESP pop fallback.
 
-RESP Pub/Sub 和 RESP pop 需要直接连接 CPA API 端口，通常是 `8317`。普通 HTTP 反向代理不适用于 RESP。HTTP 用量队列可以经过 HTTP proxy。
+RESP Pub/Sub and RESP pop must connect directly to the CPA API port, usually `8317`. Normal HTTP reverse proxies do not work for RESP. HTTP usage queue can go through an HTTP proxy.
 
-如果看到 `unsupported RESP prefix 'H'`，通常表示 RESP 采集器连到了 HTTP 地址。优先改用 `auto` 或 `http`，并确认 CPA 版本至少为 `v6.10.8+`。
+If you see `unsupported RESP prefix 'H'`, the RESP collector is probably connected to an HTTP address. Prefer `auto` or `http`, and confirm CPA is at least `v6.10.8+`.
 
 :::
 
-## 升级
+## Upgrade
 
-升级前先备份 `/data`。
+Back up `/data` first.
 
-Compose：
+Compose:
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
-`docker run`：
+`docker run`:
 
 ```bash
 docker pull seakee/cpa-manager-plus:latest
@@ -298,11 +298,11 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-### 升级后显示数据库维护未完成
+### Database Maintenance Is Pending After Upgrade
 
-为避免大型历史数据库在升级时因无界 `CREATE INDEX` 或派生清理而阻塞 HTTP 监听，Manager Server 只会在启动阶段处理有界 schema/metadata 工作。若全局 Warning、系统信息页或 `/status.databaseMaintenance.required` 表示仍需维护，服务可以继续采集和响应，但历史请求查询可能明显变慢或超时。
+To keep HTTP startup bounded on large historical databases, Manager Server does not run unbounded `CREATE INDEX` or derived cleanup before listening. If the global warning, System Info, or `/status.databaseMaintenance.required` reports pending maintenance, collection and HTTP remain available, but historical request queries can become noticeably slower or time out.
 
-在 Compose 文件所在目录执行：
+Run these commands from the Compose directory:
 
 ```bash
 docker compose stop cpa-manager-plus
@@ -314,27 +314,27 @@ docker compose run --rm --no-deps \
 docker compose start cpa-manager-plus
 ```
 
-如果 Compose 服务名不是 `cpa-manager-plus`，请替换为实际服务名。不要在 Manager Server 仍运行时执行，也不要从 Web UI 在线触发清理；该命令需要独占 SQLite 进程锁。完成后重新启动，维护状态会从数据库 metadata 自动恢复为 clean，UI Warning 也会自动消失。
+Replace `cpa-manager-plus` if your Compose service uses another name. Do not run cleanup while Manager Server is still active, and do not trigger it from the web UI; the command requires the exclusive SQLite process lock. After restart, Manager Server derives the state from database metadata again, so the warning disappears automatically when maintenance is clean.
 
-`cleanup-derived` 只处理派生清理、延后索引和旧索引替换，不会删除、重建或改写 authoritative `usage_events`。执行前仍应备份 `/data` 和 `data.key`。
+`cleanup-derived` handles derived cleanup, deferred indexes, and legacy index replacement only. It never deletes, rebuilds, or rewrites authoritative `usage_events`. Back up `/data` and `data.key` first.
 
-## 验证
+## Verification
 
-基础健康检查：
+Basic health checks:
 
 ```bash
 curl http://127.0.0.1:18317/health
 curl http://127.0.0.1:18317/usage-service/info
 ```
 
-setup 后检查采集器状态：
+After setup, check collector status:
 
 ```bash
 curl -H "Authorization: Bearer <CPAMP_ADMIN_KEY>" \
   http://127.0.0.1:18317/status
 ```
 
-重点检查：
+Important fields:
 
 ```text
 configured
@@ -347,16 +347,16 @@ databaseMaintenance.deferredIndexes
 databaseMaintenance.offlineJobs
 ```
 
-`databaseMaintenance.required=true` 表示服务可运行但查询性能可能降级；按上面的离线步骤处理。维护完成并重启后，应为 `false`，两个计数应为 `0`。
+`databaseMaintenance.required=true` means the service is running but query performance may be degraded. Follow the offline steps above. After maintenance and restart, it should be `false`, with both counts at `0`.
 
-如果监控页面为空，继续按 [请求监控排障](../troubleshooting/request-monitoring.md) 检查。
+If the monitoring page is empty, continue with [Request Monitoring Troubleshooting](../troubleshooting/request-monitoring.md).
 
-## 相比旧 CPA-Manager 的变化
+## What Changed From CPA-Manager
 
-旧 CPA-Manager Docker 文档使用 `seakee/cpa-manager`，并描述了 CPA 面板外接 Usage Service。CPA Manager Plus 中：
+Old CPA-Manager Docker docs used `seakee/cpa-manager` and described an external Usage Service for a CPA-hosted panel. In CPA Manager Plus:
 
-- 镜像变为 `seakee/cpa-manager-plus`。
-- 容器通常命名为 `cpa-manager-plus`。
-- Full Docker / Manager Server 模式登录使用 CPAMP 管理员密钥，不使用 CPA Management Key。
-- setup / 面板保存的 CPA Management Key 使用 `/data/data.key` 加密保存；安装器提供的 env/secret 输入只用于一次性导入，成功后从最终运行配置移除。
-- CPAMP 轻量面板不会配置或挂接外部 Manager Server 统计。
+- Image is `seakee/cpa-manager-plus`.
+- Container is usually named `cpa-manager-plus`.
+- Full Docker / Manager Server mode login uses the CPAMP Admin Key, not the CPA Management Key.
+- Setup/panel-saved CPA Management Keys are encrypted with `/data/data.key`; installer env/secret input is one-time import data and is removed from the final runtime configuration after success.
+- The CPAMP Lightweight Panel does not configure or attach external Manager Server analytics.

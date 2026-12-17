@@ -1,5 +1,5 @@
 /**
- * 模型列表状态管理（带缓存）
+ * Model list state management (with caching)
  */
 
 import { create } from 'zustand';
@@ -38,7 +38,7 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
     const { cache, isCacheValid } = get();
     const apiKeyScope = apiKey?.trim() || '';
 
-    // 检查缓存
+    // Check the cache
     if (!forceRefresh && isCacheValid(apiBase, apiKeyScope) && cache) {
       set({ models: cache.data, error: null, loading: false });
       return cache.data;

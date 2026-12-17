@@ -1,5 +1,5 @@
 /**
- * 防抖 Hook
+ * Debounce hook
  */
 
 import { useEffect, useState } from 'react';

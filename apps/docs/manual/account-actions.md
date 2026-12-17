@@ -1,65 +1,65 @@
 ---
-title: 账号处理队列与安全自动禁用
-description: 使用 CPA Manager Plus 根据脱敏认证证据集中复核、禁用、重新启用、解决或删除问题账号，并避免按 401/403 误伤。
+title: Account Action Queue And Safe Auto-Disable
+description: Review, disable, re-enable, resolve, or delete problem accounts from sanitized credential evidence without treating every 401/403 as invalid credentials.
 ---
 
-# 账号处理队列与安全自动禁用
+# Account Action Queue And Safe Auto-Disable
 
-账号处理队列用于集中处理 CPAMP 从请求监控中识别出的认证问题。它不是请求明细页，而是把“可能需要人工处理的账号”整理成候选项。
+Account Action Queue centralizes auth-related candidates detected from Monitoring. It is not a request-details page. It lists accounts that may need human action.
 
-如果你要看失败请求本身，请先去 [请求监控](./monitoring.md)。
+If you need the failed request itself, start with [Monitoring](./monitoring.md).
 
-打开[账号处理队列演示](https://seakee.github.io/CPA-Manager-Plus/#/demo/monitoring/account-actions)可以查看虚构候选项和处理动作。
+Open the [Account Action Queue Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/monitoring/account-actions) to inspect fictional candidates and actions.
 
-## 什么时候会出现候选项
+## When Candidates Appear
 
-当请求监控捕获到 token 失效、OAuth 被撤销、认证文件异常或类似失败信号时，CPAMP 会把账号加入候选队列。实时请求响应和 Codex 巡检使用同一套凭证故障判定规则，避免同一种错误在两个入口得到相反结论。
+When Monitoring captures revoked tokens, invalid OAuth, auth-file failures, or similar signals, CPAMP can add the account to the candidate queue. Realtime request responses and Codex Inspection use the same credential-failure policy so the same error does not produce conflicting actions.
 
-队列是否启用由 `USAGE_ACCOUNT_ACTIONS_ENABLED` 或配置中心开关控制。自动禁用还需要 `USAGE_ACCOUNT_ACTIONS_AUTO_DISABLE`，并依赖队列启用。
+The queue is controlled by `USAGE_ACCOUNT_ACTIONS_ENABLED` or the Configuration switch. Automatic disable also requires `USAGE_ACCOUNT_ACTIONS_AUTO_DISABLE`, and depends on the queue being enabled.
 
-## 自动化判定边界
+## Automation Boundaries
 
-CPAMP 不会因为 HTTP 状态码本身自动禁用账号。`401`、`403` 只是判定输入，还必须从错误码、响应正文和安全响应 Header 中识别出足够明确的凭证语义：
+CPAMP never auto-disables an account from the HTTP status alone. `401` and `403` are inputs, but the error code, response body, and safe response headers must provide a sufficiently explicit credential signal:
 
-- 明确的无效、过期或被撤销凭证，例如 `invalid_token`、`Invalid or expired credentials`、`no auth context`：建议重新授权，并可自动禁用。
-- xAI 明确拒绝当前凭证访问 chat endpoint，并提供精确的凭证/权限提示；`X-Should-Retry: false` 可进一步确认：建议人工复核，并可自动禁用。
-- 地区限制、模型权限或含义不明确的 `permission-denied`：只进入人工复核，不自动禁用。
-- 账号或工作区明确停用：建议删除失效认证文件，并可自动禁用等待人工处理。
+- Explicit invalid, expired, or revoked credentials, such as `invalid_token`, `Invalid or expired credentials`, or `no auth context`: suggest reauthorization and allow auto-disable.
+- An xAI response that explicitly rejects the current credential for the chat endpoint with exact credential or permission guidance; `X-Should-Retry: false` strengthens the signal: suggest review and allow auto-disable.
+- Region restrictions, model permissions, or ambiguous `permission-denied`: review only, without auto-disable.
+- An explicitly deactivated account or workspace: suggest deleting the stale auth file and allow auto-disable while it awaits handling.
 
-因此，不能把所有 `401/403` 统一加入自动禁用规则；Codex 和 xAI 都按响应语义判定，而不是只按状态码判定。
+Do not treat every `401/403` as an auto-disable rule. Codex and xAI are both classified by response semantics, not status code alone.
 
-## 页面字段
+## Fields
 
-- **账号**：从请求事件、认证文件或 `auth_index` 解析出的账号标识。
-- **认证文件**：候选项关联的文件名。
-- **建议动作**：重新授权、人工复核或删除失效认证文件。
-- **原因代码**：稳定的机器判定结果，用于区分无效凭证、权限复核、账号停用等情况。
-- **自动禁用状态**：显示该候选项是否允许自动禁用，以及 CPAMP 是否已经执行禁用。
-- **原因**：CPAMP 判断问题的摘要。
-- **首次/最近发现时间**：判断问题是否持续出现。
-- **命中次数**：同类问题出现的频率。
-- **状态**：待处理、已忽略、已处理或执行失败。
-- **证据**：脱敏后的失败摘要和关联请求线索。
+- **Account**: account identity resolved from request events, auth files, or `auth_index`.
+- **Auth file**: related file name.
+- **Suggested action**: reauthorize, review, or delete a stale auth file.
+- **Reason code**: stable machine classification for invalid credentials, permission review, deactivation, and related cases.
+- **Auto-disable state**: whether the candidate is eligible for auto-disable and whether CPAMP already disabled it.
+- **Reason**: CPAMP's summary of why the candidate exists.
+- **First seen / last seen**: whether the issue is persistent.
+- **Hits**: how often the signal appeared.
+- **Status**: pending, ignored, resolved, or failed.
+- **Evidence**: sanitized failure summary and related request context.
 
-## 怎么处理
+## Handling Candidates
 
-1. 先点开证据，确认问题不是偶发的上游错误。
-2. 如果账号已经重新授权或人工处理，选择标记已处理。
-3. 如果账号被误判或暂时不需要处理，选择忽略。
-4. 如果认证文件被手动禁用但已经恢复可用，可以选择启用。
-5. 只有确认账号失效且不再使用时，才删除认证文件。
+1. Open evidence first and confirm the issue is not a one-off upstream error.
+2. If the account was already reauthorized or handled manually, mark it resolved.
+3. If the candidate is a false positive or not worth action, ignore it.
+4. If an auth file was disabled but is now safe to use, enable it.
+5. Delete an auth file only after confirming the account is invalid and no longer used.
 
-删除前先确认该认证文件没有被其他模型或项目使用。删除会影响历史关联和后续追踪。
+Before deleting, confirm that the same auth file is not used by another model or project. Delete affects history and future tracking.
 
-## 与其他页面的关系
+## Related Pages
 
-- 需要看失败详情：去 [请求监控](./monitoring.md)。
-- 需要重新授权：去 [OAuth 登录](./oauth.md)。
-- 需要禁用或恢复账号：去 [凭证管理](./accounts.md)。
-- 需要判断 Codex/xAI 配额和状态：去 [账号巡检](./codex-inspection.md)。
+- Need failure details: [Monitoring](./monitoring.md).
+- Need reauth: [OAuth Login](./oauth.md).
+- Need account enable/disable: [Accounts](./accounts.md).
+- Need Codex/xAI quota or state: [Account Inspection](./codex-inspection.md).
 
-## 使用建议
+## Usage Advice
 
-账号处理队列适合处理反复出现的认证类问题，不适合处理一次性的网络错误、上游 5xx 或模型不存在。遇到不确定项，先忽略或标记观察，不要直接删除。
+Use this queue for recurring auth-class problems. It is not meant for one-off network errors, upstream 5xx, or missing model names. If unsure, ignore or observe first; do not delete immediately.
 
-自动恢复遵循“谁禁用、谁恢复”：配额冷却只恢复配额冷却自己禁用的凭证；巡检只恢复巡检自己禁用的凭证；无效凭证或权限故障产生的自动禁用不会被配额冷却或巡检越权恢复，需要重新授权或人工处理。
+Recovery follows an ownership rule: quota cooldown restores only credentials it disabled; inspection restores only inspection-owned disables; auth-failure disables are not restored by either worker and require reauthorization or manual handling.

@@ -1,51 +1,51 @@
-# 客户端接入
+# Client Configuration
 
-客户端只需要知道 CPA 的地址和普通 API 密钥。不要把 Codex、Claude Code、OpenCode 或 OpenAI SDK 指向 CPAMP；CPAMP 负责观测和管理，不承接普通模型请求。
+Clients need the CPA address and a normal CPA API Key. Do not point Codex, Claude Code, OpenCode, or OpenAI SDKs at CPAMP; CPAMP observes and manages, but it does not serve normal model traffic.
 
-## 通用规则
+## General Rules
 
-| 项目     | 建议                                                                          |
-| -------- | ----------------------------------------------------------------------------- |
-| Base URL | CPA 对外地址，例如 `https://gateway.example.com` 或 `http://localhost:8317`。 |
-| API 密钥 | 使用 CPA 的普通 API 密钥，不要使用 CPAMP 管理员密钥或 CPA Management Key。    |
-| 模型     | 使用 CPA 提供商暴露的模型名或别名。                                           |
-| 监控     | 请求通过 CPA 后，CPAMP 才能采集用量队列并展示在请求监控 / 用量分析中。        |
+| Item       | Recommendation                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Base URL   | The public CPA address, such as `https://gateway.example.com` or `http://localhost:8317`. |
+| API Key    | Use a normal CPA API Key. Do not use the CPAMP Admin Key or CPA Management Key.           |
+| Model      | Use the model name or alias exposed by CPA providers.                                     |
+| Monitoring | CPAMP can collect and display events only when requests pass through CPA.                 |
 
-同域名反向代理时，`/v1/*`、`/v1beta/*`、`/backend-api/codex/*` 这些客户端请求应转发到 CPA。普通模型请求转给 CPAMP 只会增加 401、404 或 412 的排障成本。
+With a same-domain reverse proxy, client requests to `/v1/*`, `/v1beta/*`, and `/backend-api/codex/*` should go to CPA. Sending normal model requests to CPAMP only creates extra 401, 404, or 412 troubleshooting.
 
 ## Codex
 
-Codex 接入前先准备好：
+Before connecting Codex, prepare:
 
-- Base URL 指向 CPA 的 Codex 兼容入口。
-- API 密钥使用 CPA 普通 API 密钥。
-- Codex 提供商或认证文件已在 CPA 中配置。
-- 如果要做账号巡检，认证文件中需要稳定的 `auth_index` 和可识别账号信息。
+- Base URL pointing to CPA's Codex-compatible entry.
+- A normal CPA API Key.
+- A Codex provider or auth file configured in CPA.
+- Stable `auth_index` and recognizable account metadata if you want account inspection.
 
-Codex 请求失败时，先看 [请求监控](../manual/monitoring.md) 的失败摘要；如果像账号或配额问题，再看 [Codex 账号巡检](../manual/codex-inspection.md)。
+When Codex requests fail, start with the failure summary in [Monitoring](../manual/monitoring.md). If it looks like an account or quota issue, continue with [Codex Inspection](../manual/codex-inspection.md).
 
 ## Claude Code
 
-Claude Code 接入前检查：
+Before connecting Claude Code:
 
-- CPA 中已有 Claude Code 提供商或兼容提供商。
-- OAuth 或认证文件已完成。
-- 客户端使用 CPA 对外地址和普通 API 密钥。
+- CPA has a Claude Code provider or compatible provider.
+- OAuth or auth file setup is complete.
+- The client uses the CPA public address and a normal API Key.
 
-OAuth 成功只能说明认证流程完成，不代表账号一定能服务请求。请求失败时，先在凭证管理中检查账号状态，再看请求监控的失败摘要。
+OAuth success only means authentication completed. If requests still fail, check account state in Accounts first, then read the Monitoring failure summary.
 
-## OpenCode 与通用 OpenAI 客户端
+## OpenCode And General OpenAI Clients
 
-OpenCode、OpenAI SDK 和多数中转客户端使用 OpenAI 兼容的 `/v1/...`：
+OpenCode, OpenAI SDKs, and most relay clients use the OpenAI-compatible `/v1/...` API:
 
 ```text
 Base URL: https://gateway.example.com/v1
-API 密钥: CPA 普通 API 密钥
-模型:     CPA 暴露的模型名或别名
+API Key:  normal CPA API Key
+Model:    model name or alias exposed by CPA
 ```
 
-经过反向代理时，`/v1/models` 返回 401 通常是 CPA API 密钥问题；`/v0/management/config` 返回 401 才是 CPAMP 管理登录问题。
+Behind a reverse proxy, a 401 from `/v1/models` is usually a CPA API Key problem. A 401 from `/v0/management/config` is a CPAMP management login problem.
 
-## Factory Droid / 其他工具
+## Factory Droid And Other Tools
 
-其他工具只要能填写 OpenAI 兼容或 Gemini 兼容端点，就按 CPA 暴露的接口配置。关键是让请求经过 CPA；只有这样，CPAMP 才能看到请求事件、成本和账号健康信息。
+Any tool that accepts an OpenAI-compatible or Gemini-compatible endpoint can use the API exposed by CPA. The important part is that traffic passes through CPA; only then can CPAMP observe request events, cost, and account health.

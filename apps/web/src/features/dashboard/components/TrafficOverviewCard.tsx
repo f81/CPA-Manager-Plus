@@ -290,7 +290,7 @@ export function TrafficOverviewCard({
 
   return (
     <div className={styles.chartsGrid}>
-      {/* 1. 流量趋势 */}
+      {/* 1. Traffic trend */}
       <section className={`${styles.chartCard} ${styles.activityCard}`}>
         <div className={styles.cardHeader}>
           <h3>{t('dashboard.traffic_trend_today')}</h3>
@@ -322,7 +322,7 @@ export function TrafficOverviewCard({
         </div>
       </section>
 
-      {/* 2. 请求健康时间线 */}
+      {/* 2. Request health timeline */}
       <section className={`${styles.chartCard} ${styles.healthTimelineCard}`}>
         <div className={`${styles.cardHeader} ${styles.healthHeader}`}>
           <div className={styles.healthTitle}>
@@ -396,7 +396,7 @@ export function TrafficOverviewCard({
         </div>
       </section>
 
-      {/* 3. Token 构成 */}
+      {/* 3. Token composition */}
       <section className={`${styles.chartCard} ${styles.tokenCard}`}>
         <div className={styles.cardHeader}>
           <h3>{t('dashboard.token_mix_today')}</h3>

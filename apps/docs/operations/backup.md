@@ -1,36 +1,36 @@
-# 备份与恢复
+# Backup And Restore
 
-CPAMP 的请求历史、配置和加密凭证都在本机。备份时最容易犯的错，是只复制 `usage.sqlite`，漏掉 WAL/SHM、`data.key` 或安装目录里的 secret 文件。
+CPAMP keeps request history, configuration, and encrypted credentials on the host. The common mistake is backing up only `usage.sqlite` and missing WAL/SHM files, `data.key`, or secret files in the install directory.
 
-## 必备备份文件
+## Required Backup Files
 
-至少把这些文件作为一组备份：
+Back up these files as a set:
 
 - `usage.sqlite`
 - `usage.sqlite-wal`
 - `usage.sqlite-shm`
 - `data.key`
-- `usage-archives/`（使用过历史归档时）
+- `usage-archives/` when historical archiving has been used
 
-如果部署目录还有自定义配置文件，也应一起备份。使用一键安装脚本时，至少额外备份安装目录中的 `secrets/` 和 `data/`；成功导入后通常不会再有 `secrets/cpa-management-key`，但升级失败或 `CPAMP_SKIP_EXECUTE=1` 时该临时文件可能仍需保留以便重试。手动 env/secret 部署仍应备份对应 secret 文件。
+If your deployment directory contains custom configuration files, back them up too. With the one-click installer, also back up `secrets/` and `data/` under the install directory; after a successful import, `secrets/cpa-management-key` is normally gone, but it may remain after a failed upgrade or with `CPAMP_SKIP_EXECUTE=1` for retry. Manual env/secret deployments should back up their matching secret files.
 
-## 为什么必须备份 data.key
+## Why data.key Is Required
 
-通过 setup 或面板保存的 CPA 连接，会把 CPA Management Key 使用 `data.key` 加密后保存到 SQLite。
+CPA connections saved through setup or the panel encrypt the CPA Management Key with `data.key` before saving it to SQLite.
 
-- 只有 `usage.sqlite` 泄露时，攻击者不能直接读出 CPA Management Key。
-- `usage.sqlite` 和 `data.key` 同时泄露时，CPA Management Key 可被解密。
-- 丢失 `data.key` 时，已经保存的 CPA Management Key 无法恢复，只能重新保存 CPA 连接配置。
+- If only `usage.sqlite` leaks, an attacker cannot directly read the CPA Management Key.
+- If both `usage.sqlite` and `data.key` leak, the CPA Management Key can be decrypted.
+- If `data.key` is lost, the saved CPA Management Key cannot be recovered. You must save the CPA connection configuration again.
 
-如果 CPA 连接由手动环境变量或 secret 文件管理，CPA Management Key 可能不写入 SQLite；请把对应的 secret 文件和数据目录作为一组备份。一键安装器的 env 输入会在成功后迁移到 SQLite，不应只备份一次性输入文件。
+If a CPA connection is managed by manual environment variables or secret files, the CPA Management Key may not be written to SQLite. Back up the related secret files together with the data directory. The installer's env input is migrated into SQLite after success, so do not rely on the one-time input file alone.
 
-归档文件可能包含事件级 `fail_body` 和 `raw_json`，应按敏感数据保护。备份或恢复时必须让 SQLite、WAL/SHM、`data.key` 和 `usage-archives/` 来自同一个一致时间点。使用自定义 `dataDir` 或 `dbPath` 时，应按 [Manager Server 指南](./manager-server.md) 确认归档实际位置；它可能与 SQLite 不在同一目录。不要单独删除 WAL，也不要只恢复归档目录中的部分 run。
+Archive files may contain event-level `fail_body` and `raw_json`, so protect them as sensitive data. SQLite, WAL/SHM, `data.key`, and `usage-archives/` must come from the same consistent backup point. With custom `dataDir` or `dbPath` settings, confirm the resolved archive location in the [Manager Server Guide](./manager-server.md); it can be separate from the SQLite directory. Never delete WAL manually or restore only selected archive runs.
 
-Usage Maintenance 的“导出用量”是当前 raw `usage_events` 的完整 JSONL snapshot：它不受 `USAGE_QUERY_LIMIT` 影响，按稳定的 snapshot boundary 分批流式导出，导出开始后新写入的事件不会混入。它不是完整 CPAMP 备份，也不会自动把已经删除的 raw events 从 `usage-archives/` segment 合并回 JSONL；需要迁移或灾备时仍应备份上面的完整数据组。
+The Usage Maintenance “Export usage” action is a complete JSONL snapshot of the current raw `usage_events`. It is independent of `USAGE_QUERY_LIMIT`, streams bounded batches from a stable snapshot boundary, and excludes events written after the export began. It is not a complete CPAMP backup and does not automatically merge raw events already deleted from SQLite back out of `usage-archives/` segments; back up the complete data set above for migration or disaster recovery.
 
-## Docker 备份示例
+## Docker Backup Example
 
-如果使用 named volume，可以先停止容器，再用临时容器导出：
+If you use a named volume, stop the container first, then export through a temporary container:
 
 ```bash
 docker stop cpa-manager-plus
@@ -42,7 +42,7 @@ docker run --rm \
 docker start cpa-manager-plus
 ```
 
-如果使用宿主机目录挂载：
+If you use a host directory mount:
 
 ```bash
 docker stop cpa-manager-plus
@@ -50,41 +50,41 @@ cp -a /srv/cpa-manager-plus-data /srv/cpa-manager-plus-data.backup
 docker start cpa-manager-plus
 ```
 
-## 原生包备份
+## Native Package Backup
 
-停止进程后复制数据目录：
+Stop the process, then copy the data directory:
 
 ```bash
 cp -a ./data ./data.backup
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 Copy-Item -Recurse .\data .\data.backup
 ```
 
-## 恢复
+## Restore
 
-1. 停止 CPAMP。
-2. 恢复完整数据目录。
-3. 确认 `usage.sqlite` 和 `data.key` 来自同一次备份。
-4. 使用过历史归档时，同时恢复对应的 `usage-archives/`。
-5. 如果使用 env/secret 管理 CPA 连接，同时恢复安装目录里的 `secrets/`。
-6. 启动 CPAMP。
-7. 登录后检查配置、监控数据、用量维护状态和采集器状态。
+1. Stop CPAMP.
+2. Restore the full data directory.
+3. Confirm that `usage.sqlite` and `data.key` come from the same backup.
+4. When historical archiving has been used, restore the matching `usage-archives/` directory.
+5. If the CPA connection is env/secret-managed, also restore `secrets/` from the install directory.
+6. Start CPAMP.
+7. Log in and check configuration, monitoring data, Usage Maintenance status, and collector status.
 
-如果恢复后出现解密失败，优先检查 `data.key` 是否和 SQLite 匹配。
+If restore produces decryption errors, first check whether `data.key` matches the SQLite database.
 
-## 从已验证归档恢复 raw 请求历史
+## Restore Raw Request History From A Verified Archive
 
-完整恢复应优先使用同一时间点的 SQLite、WAL/SHM、`data.key` 和 `usage-archives/` 备份。下面的 segment 导入流程用于原数据库不可用、需要在隔离环境恢复归档请求历史的情况；它不是对运行中生产数据库的表级合并方案。
+Prefer a complete restore from SQLite, WAL/SHM, `data.key`, and `usage-archives/` captured at the same point in time. The segment-import procedure below is for recovering archived request history into an isolated environment when the original database is unavailable. It is not a table-level merge procedure for a live production database.
 
-归档 segment 是 `.jsonl.gz`，而用量导入只读取解压后的 JSONL。仅修改后缀无效，面板文件选择器和导入接口都不会透明解压 gzip。恢复步骤如下：
+Archive segments are `.jsonl.gz` files, while usage import reads decompressed JSONL. Renaming the file is not sufficient: neither the panel file picker nor the import endpoint transparently decompresses gzip. Recover as follows:
 
-1. 只选择状态为 `verified` 或 `completed` 的 run，保留该 run 的 manifest 和原始 segment，不要直接修改归档文件。
-2. 使用空数据目录启动隔离的恢复实例，确保它创建的是空 `usage.sqlite`。不要把 segment 导入仍保留原 identity ledger 的源数据库；源数据库会把这些事件按设计幂等跳过，这只能验证防重复，不能恢复 raw rows。
-3. 把 segment 复制到权限受限的临时目录，并按文件名序号逐个解压。例如：
+1. Use only a run whose status is `verified` or `completed`. Preserve its manifest and original segments; do not edit the archive files in place.
+2. Start an isolated recovery instance with an empty data directory and therefore an empty `usage.sqlite`. Do not import the segments into the source database that still contains the original identity ledger. That database intentionally skips the archived identities, which validates idempotency but does not restore raw rows.
+3. Copy the segments to a restricted scratch directory and decompress them in filename sequence. For example:
 
 ```bash
 mkdir -p ./archive-restore
@@ -94,29 +94,29 @@ gzip -dc -- "./usage-archives/<run-id>/<segment-name>.jsonl.gz" \
 chmod 600 "./archive-restore/<segment-name>.jsonl"
 ```
 
-Windows 上使用可信的 gzip 解压工具生成同样的 `.jsonl` 文件。解压后的文件仍可能包含 `fail_body` 和 `raw_json`，必须继续按敏感数据保护。
+On Windows, use a trusted gzip tool to produce the same `.jsonl` file. The decompressed file can still contain `fail_body` and `raw_json`, so continue to handle it as sensitive data.
 
-4. 登录隔离恢复实例，在请求监控中按 segment 序号逐个导入解压后的 `.jsonl`。不要直接选择 `.jsonl.gz`。
-5. 对空恢复实例，每个 segment 的 `added` 应等于 manifest 中对应的 `event_count`，`skipped` 应为 `0`；所有 segment 的总数应等于 manifest 的总事件数。随后检查请求监控、Usage Analytics 和抽样事件字段。
-6. 验证完成前保留原始归档和完整备份。不要把恢复实例的 SQLite 文件覆盖到仍在使用的生产数据目录，也不要手工合并表；生产环境完整回退应恢复一致时间点的整套备份。
+4. Sign in to the isolated recovery instance and import each decompressed `.jsonl` through Request Monitoring in segment-number order. Do not select the `.jsonl.gz` file directly.
+5. On an empty recovery instance, each segment's `added` count should equal its manifest `event_count`, and `skipped` should be `0`. The sum across all segments should equal the manifest event total. Then verify Request Monitoring, Usage Analytics, and sampled event fields.
+6. Keep the original archive and complete backup until validation is finished. Do not overwrite a live production data directory with the recovery instance's SQLite file, and do not merge tables manually. A complete production rollback must restore the consistent backup set.
 
-如果同一个解压 segment 导入源数据库后全部显示 `skipped`，说明 identity ledger 正在正常阻止已归档事件复活；这是幂等性检查，不是恢复失败。
+If importing the same decompressed segment into the source database reports every event as `skipped`, the identity ledger is correctly preventing archived events from being resurrected. That is an idempotency check, not a failed recovery.
 
-浏览器恢复已有 uploaded prefix 的可恢复导入会话时，会分块计算所选文件的 SHA-256 prefix，并由服务端比对持久化 digest。重新选择的文件必须与原文件内容一致，不能只依赖文件名、大小或 `lastModified`；不匹配时会停止续传并要求新建会话。旧的、已有上传 prefix 但没有 digest 的会话不会被当作安全续传目标。
+When a browser resumes an import session with an uploaded prefix, it computes the selected file's prefix SHA-256 incrementally and the server compares it with the persisted digest. The selected file must have the same content, not merely the same filename, size, or `lastModified`; a mismatch stops resumable upload and requires a new session. Legacy sessions whose uploaded prefix has no digest are not treated as safe resume targets.
 
-归档 run 的“放弃任务”允许用于尚未发布 segment 的 `previewed` run，以及从未开始 raw delete、恢复阶段为 `archiving` 或 `verifying` 的 `failed` run。后一种情况即使已发布 segment，也会先核对对应 raw 明细完整，再释放该 run 的归档事件引用，以便重新归档；已发布文件、segment 元数据和 identity ledger 仍保留。活动阶段、稳定的 `archived` 或 `verified` run，以及任何已经开始 raw delete 的 run 均不能取消；已开始清理的任务必须继续恢复或完成。
+The archive “Abandon task” action is allowed for `previewed` runs without published segments and for `failed` runs whose resume stage is `archiving` or `verifying` and which have never started raw deletion. A failed pre-delete run may already have published segments: cancellation first confirms that its raw records remain intact, then releases the run's archive-event references so those records can be archived again. Published files, segment metadata, and identity-ledger entries remain. Active stages, stable `archived` or `verified` runs, and any run that has started raw deletion cannot be cancelled; cleanup must be resumed or completed.
 
-注意：执行第一次 raw deletion 之前的完整备份（包含 `usage.sqlite`、`usage.sqlite-wal`、`usage.sqlite-shm`、`data.key` 以及 `usage-archives/`），是未来若某次升级需要依赖完整原始历史重建派生数据时的恢复边界。首次删除原始事件后，系统会冻结已配置价格的模型集合和上下文分层阈值，未来若需要依赖完整 raw 重建派生历史，可能需要恢复该备份或使用对应版本提供的专用迁移路径。
+Note: A complete backup taken strictly before the first raw deletion (consisting of `usage.sqlite`, `usage.sqlite-wal`, `usage.sqlite-shm`, `data.key`, and `usage-archives/`) serves as the recovery boundary if a future upgrade requires complete historical raw events to rebuild derived data. After raw events are deleted, pricing model sets and context-tier thresholds are frozen, and a full historical rebuild may require restoring that pre-deletion backup or using a dedicated migration path provided by that version.
 
-## 逻辑删除后的物理空间回收
+## Reclaim Physical Space After Logical Deletion
 
-用量维护页面中的删除只移除已归档且已验证的 raw rows，不会让 SQLite 文件立即缩小。完成上述停服备份后，可运行：
+Deletion in the Usage Maintenance page removes only archived and verified raw rows. It does not immediately shrink the SQLite file. After completing the stopped backup above, run:
 
 ```bash
 cpa-manager-plus compact-usage --db-path ./data/usage.sqlite
 ```
 
-Docker named volume 使用同一镜像执行离线命令：
+For a Docker named volume, run the offline command through the same image:
 
 ```bash
 docker compose stop cpa-manager-plus
@@ -125,13 +125,13 @@ docker compose run --rm --no-deps cpa-manager-plus \
 docker compose up -d cpa-manager-plus
 ```
 
-执行命令前必须停止所有连接该数据库的 Manager Server。进程级数据库锁会拒绝仍在运行的 Manager Server，SQLite 独占访问会拒绝冲突事务。任何维护锁或处于 `archiving`/`verifying`/`deleting` 的活动阶段也会阻断压缩；静态的 `previewed`、`archived`、`verified` 和 `failed` run 可以压缩。尚未完成的派生数据迁移 checkpoint 会被原样保留，服务重启后继续执行；`compact-usage` 不会推进、重置或重写这些 checkpoint。若维护锁属于可恢复的活动或 `failed` run，应先启动 Manager Server 并继续该 run；若锁仍关联非活动或终态 run，应保留备份和日志并停止压缩以进一步诊断，不得手工删除锁或 WAL。保留完整备份。VACUUM 会重建数据库文件，执行前应保守预留最多约当前 usage.sqlite 大小 2 倍的可用磁盘空间，避免压缩过程中因临时空间不足失败。执行期间，compact-usage 会把当前阶段以及长耗时阶段的周期性运行状态输出到 stderr；最终 CompactResult JSON 仍只输出到 stdout，因此可以安全重定向 stdout 保存机器可读结果。压缩后启动服务并检查 `/health`、`/status`、Dashboard、Usage Analytics 和用量维护页面；按上节方法解压一个归档样本并重新导入源数据库时应继续幂等跳过，而导入空的隔离恢复实例时应成功新增。
+Stop every Manager Server connected to the database before running the command. The process-level database lock rejects a running Manager Server, and SQLite exclusive access rejects conflicting transactions. Any recorded maintenance lock or active `archiving`/`verifying`/`deleting` stage also blocks compaction; static `previewed`, `archived`, `verified`, and `failed` run can be compacted. Pending derived-data migrations are preserved exactly and continue after the server restarts; `compact-usage` does not advance, reset, or rewrite their checkpoints. If a lock belongs to a resumable active or failed run, start Manager Server and resume that run before retrying. If a lock remains for an inactive or terminal run, preserve the backup and logs and stop for diagnosis; never delete the lock or WAL manually. Keep the complete backup. Because VACUUM rebuilds the database file, conservatively reserve temporary free space of up to about twice the current usage.sqlite size to prevent compaction failures from running out of disk space. During execution, compact-usage outputs the current stage and periodic heartbeat status for long-running stages to stderr; the final CompactResult JSON is written strictly to stdout so that stdout can be safely redirected for machine-readable consumption. After compaction, start the server and verify `/health`, `/status`, Dashboard, Usage Analytics, and Usage Maintenance. After decompressing one archive sample as described above, re-importing it into the source database should remain an idempotent skip, while importing it into an empty isolated recovery instance should add the event.
 
-## 不保留请求历史，只迁移 Manager 配置
+## Move Manager Configuration Without Request History
 
-如果旧 `usage.sqlite` 很大且请求历史不需要保留，可以让新实例使用空数据目录，然后通过现有 Manager 配置 API 导出和导入非敏感的 CPA 连接地址、采集器、Codex 巡检与 External Usage Service 配置。该方式不会复制 `usage_events`、rollup、巡检运行历史、模型价格、API 密钥别名或账号处理策略，也不会导出 CPA Management Key。
+If the old `usage.sqlite` is large and request history is no longer needed, start the replacement instance with an empty data directory and use the existing Manager configuration API to move the non-sensitive CPA URL, collector, Codex inspection, and External Usage Service settings. This does not copy `usage_events`, rollups, inspection run history, model prices, API Key aliases, or account-processing policy, and it does not export the CPA Management Key.
 
-在旧实例仍可访问时导出：
+Export while the old instance is still reachable:
 
 ```bash
 export OLD_CPAMP_URL='http://old-host:18317'
@@ -145,9 +145,9 @@ curl -fsS \
 chmod 600 manager-config.json
 ```
 
-新版本的 `manager-config.json` 不包含 CPA Management Key；仍应按配置文件管理，避免把其他敏感配置提交到版本库或发送到 Issue。来自旧版本的导出文件可能包含明文密钥，必须立即按 secret 处理并在迁移后删除。
+The new `manager-config.json` does not contain the CPA Management Key; still treat the configuration file as sensitive and do not commit or attach it to an issue. An export from an older version may contain the plaintext key, so handle it as a secret and delete it after migration.
 
-停止旧实例并准备新实例的空数据目录。先在 Manager Server 未运行时用离线命令重新提供 CPA Management Key：
+Stop the old instance and prepare an empty data directory for the replacement. While Manager Server is not running, provide the CPA Management Key with the offline command:
 
 ```bash
 cpa-manager-plus store-cpa-connection \
@@ -157,9 +157,9 @@ cpa-manager-plus store-cpa-connection \
   --data-key-path './data/data.key'
 ```
 
-该命令要求先停止 Manager Server；它会把密钥加密写入 SQLite，命令输出不会回显密钥。
+Stop Manager Server before running this command. It encrypts the key into SQLite and never echoes it.
 
-连接记录的 authority 规则是：完整的 `manager_config_v1` 权威；它与过期或冲突的旧 `setup` 同时存在时，启动和导入会保留 manager 连接并 canonicalize setup，不需要修复。manager 只有 partial 数据而完整的旧 setup 与其已有字段兼容时，setup 会补全 manager。只有在没有完整 authority 且 partial 记录彼此冲突，或解析器无法判断持久化状态时，上面的命令才会拒绝写入并在错误信息中给出修复方式。确认要以显式提供的连接为准时，追加 `--repair-conflict` 修复：
+Connection records follow these authority rules: a complete `manager_config_v1` is authoritative; if it coexists with stale or conflicting legacy `setup` data, startup and import keep the manager connection and canonicalize setup without repair. If manager data is partial and legacy setup is complete and compatible with its existing fields, setup completes manager. The command above refuses the write and explains the repair path only when no complete authority exists and partial records conflict, or when the persisted state cannot be resolved. After confirming this explicit connection is correct, append `--repair-conflict` to repair explicitly:
 
 ```bash
 cpa-manager-plus store-cpa-connection \
@@ -170,7 +170,7 @@ cpa-manager-plus store-cpa-connection \
   --data-key-path './data/data.key'
 ```
 
-`--repair-conflict` 只用于修复解析器无法信任的历史状态：互相冲突的 `manager_config_v1`/`setup` 记录，或与请求冲突且没有权威方的 partial 记录。它把你显式提供的连接在单个事务里同时写入 `manager_config_v1` 与旧 `setup` 镜像（密钥加密存储），并保留采集器设置与其他数据；对完整且一致的已存连接仍然要求输入完全匹配，不会静默改绑。修复完成后再正常启动，连接存储迁移会照常完成。然后再启动新实例并导入其余配置：
+`--repair-conflict` exists only for persisted state the resolver cannot trust: `manager_config_v1`/`setup` rows that conflict with each other, or authority-less partial rows that conflict with the request. It writes the connection you explicitly provide into both `manager_config_v1` and the legacy `setup` mirror in a single transaction (the key stays encrypted at rest) while preserving collector settings and other data. A complete and consistent stored connection still requires exactly matching input; repair never rebinds silently. After repairing, start normally and the connection-storage migration completes as usual. Start the new instance, then import the remaining configuration:
 
 ```bash
 export NEW_CPAMP_URL='http://new-host:18317'
@@ -184,6 +184,6 @@ curl -fsS \
   "${NEW_CPAMP_URL}/usage-service/config"
 ```
 
-导入时会校验 CPA Management API；成功后检查采集器状态和相关开关。确认恢复完成后安全删除导出文件和临时密钥文件。
+The import validates the CPA Management API. After it succeeds, verify collector status and the related settings, then securely delete the exported file and temporary key file.
 
-如果旧实例仍由环境变量或 secret 文件管理，API 返回的 `source` 为 `env`，连接字段不能通过 API 导入覆盖；应先用上面的离线命令把 CPA 连接写入新 SQLite，或在新实例 setup 中重新填写。管理员登录凭证也不属于 Manager 配置导出：新实例使用新生成或显式设置的 `CPA_MANAGER_ADMIN_KEY`。
+If the old connection is managed through environment variables or secret files, the API reports `source` as `env` and an API import cannot override the connection fields. Use the offline command above to write the CPA connection into the new SQLite database, or enter it again during setup. Administrator credentials are also outside the Manager configuration export; the new instance uses its newly generated or explicitly configured `CPA_MANAGER_ADMIN_KEY`.

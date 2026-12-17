@@ -1,11 +1,11 @@
 /**
- * 认证相关类型定义
- * 基于原项目 src/modules/login.js 和 src/core/connection.js
+ * Authentication-related type definitions
+ * Based on src/modules/login.js and src/core/connection.js in the original project
  */
 
 export type AuthSessionMode = 'manager_embedded' | 'external_panel';
 
-// 登录凭据
+// Login credentials
 export interface LoginCredentials {
   apiBase: string;
   managementKey: string;
@@ -22,7 +22,7 @@ export interface LoginResult {
 
 export type RestoreSessionResult = LoginResult | false;
 
-// 认证状态
+// Authentication state
 export interface AuthState {
   isAuthenticated: boolean;
   apiBase: string;
@@ -34,7 +34,7 @@ export interface AuthState {
   supportsPlugin: boolean;
 }
 
-// 连接状态
+// Connection state
 export type ConnectionStatus = 'connected' | 'disconnected' | 'connecting' | 'error';
 
 export interface ConnectionInfo {

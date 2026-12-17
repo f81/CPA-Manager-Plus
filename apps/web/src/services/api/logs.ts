@@ -1,5 +1,5 @@
 /**
- * 日志相关 API
+ * Log API
  */
 
 import { apiClient } from './client';

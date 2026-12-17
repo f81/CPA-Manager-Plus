@@ -1,63 +1,63 @@
 ---
-title: CPA 用量与成本分析
-description: 使用 CPA Manager Plus 按模型、账号、API Key、Provider、项目和时间范围分析请求、Token、缓存、成本、延迟与失败。
+title: CPA Usage And Cost Analytics
+description: Analyze requests, tokens, cache, cost, latency, and failures by model, account, API key, provider, project, and time range.
 ---
 
-# CPA 用量与成本分析
+# CPA Usage And Cost Analytics
 
-用量分析用来回答“钱花到哪里去了”和“哪些请求造成了异常”。它基于请求监控采集到的事件和 [模型价格](./model-prices.md) 计算，不会改变提供商的真实计费。
+Usage Analytics answers "where did the money go?" and "which requests caused the abnormal pattern?" It uses request-monitoring events and [Model Prices](./model-prices.md). It does not change provider billing.
 
-打开[用量分析演示](https://seakee.github.io/CPA-Manager-Plus/#/demo/usage-analytics)可以浏览虚构的 Overview、趋势、模型、API Key、凭证和热力图数据。
+Open the [Usage Analytics Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/usage-analytics) to browse fictional Overview, trends, models, API keys, credentials, and heatmap data.
 
-## 先选范围
+## Pick The Range First
 
-进入页面后先确认时间范围和粒度：
+Start with time range and granularity:
 
-- 今天或最近一小时适合排查刚发生的异常。
-- 7 天或 30 天适合看趋势和成本结构。
-- 自定义范围适合对齐账单周期或事故时间段。
-- 粒度越细，越适合定位峰值；粒度越粗，越适合看趋势。
+- Today or the last hour is best for a recent incident.
+- 7 days or 30 days is better for trend review.
+- Custom range is useful for billing periods or incident windows.
+- Finer granularity helps find spikes. Coarser granularity helps read trends.
 
-筛选条件支持模型、API Key、提供商、状态、认证文件、延迟和缓存状态。筛选后，页面里的趋势、排行和明细都会围绕同一批请求计算。
+Filters include model, API key, provider, status, auth file, latency, and cache state. Once filters are applied, trend charts, rankings, and preview rows all use the same request set.
 
-## 主要视图
+## Main Views
 
-- **总览**：看请求数、Token、成本、失败率和延迟是否有异常。
-- **模型排行**：找出最贵、最多请求或失败最多的模型。
-- **API Key 排行**：判断哪个调用方造成成本或失败。
-- **凭证排行**：把用量落到账号，配合配额和巡检使用。
-- **趋势图**：观察请求量、成本、Token 和失败率随时间的变化。
-- **异常点**：快速定位成本、Token 或失败的突增时间点。
-- **热力图**：看调用高峰和低谷，适合调整任务调度。
-- **请求预览**：从分析结果跳回请求监控明细。
+- **Overview**: request count, tokens, cost, failure rate, and latency.
+- **Model ranking**: the most expensive, most active, or least healthy models.
+- **API Key ranking**: callers responsible for cost or failures.
+- **Credential ranking**: account-level usage, useful with quota and inspection.
+- **Trend charts**: request volume, cost, tokens, and failure rate over time.
+- **Anomaly points**: sudden changes in cost, tokens, or failures.
+- **Heatmap**: peak and quiet hours for scheduling decisions.
+- **Request preview**: jump back to Monitoring for individual requests.
 
-## 排查成本突增
+## Cost Spike Workflow
 
-1. 先看总览是否只有成本升高，还是请求数和失败率也一起升高。
-2. 打开模型排行，确认是否某个高价模型占比异常。
-3. 打开 API Key 排行，确认是否某个调用方突然增加请求。
-4. 打开凭证排行，确认是否某个账号或项目集中消耗。
-5. 点击请求预览或“查看请求监控明细”，回到单条请求核对模型名、Token 和调用方。
+1. Check whether only cost increased, or whether request count and failure rate also increased.
+2. Open model ranking to find expensive model concentration.
+3. Open API Key ranking to find unusual callers.
+4. Open credential ranking to find account or project concentration.
+5. Jump to request details and confirm model names, tokens, and caller.
 
-如果模型名是别名或内部模型，先到 [模型价格](./model-prices.md) 补全价格，否则成本会低估或无法估算。
+If the model name is an alias or internal name, add the matching entry in [Model Prices](./model-prices.md), or cost will be underestimated or empty.
 
-## 用量导出与历史边界
+## Export And Historical Boundaries
 
-用量维护中的完整 JSONL export 导出的是当前 raw `usage_events` snapshot，不受 `USAGE_QUERY_LIMIT` 影响，并在稳定边界内按顺序流式输出。它不是完整 CPAMP backup；已经从 raw 表删除的历史不会自动从 archive segment 合并回导出文件。需要迁移或灾备时，请按[备份与恢复](../operations/backup.md)备份 SQLite、WAL/SHM、`data.key` 和 `usage-archives/`。
+The complete JSONL export in Usage Maintenance is a stable, ordered snapshot of raw `usage_events` and is independent of `USAGE_QUERY_LIMIT`. It is not a complete CPAMP backup, and history already deleted from the raw table is not automatically merged back from archive segments. For migration or disaster recovery, follow [Backup And Restore](../operations/backup.md) and back up SQLite, WAL/SHM, `data.key`, and `usage-archives/` together.
 
-## 长历史数据与查询行为
+## Long Histories And Query Behavior
 
-- 页面只请求当前 Tab 需要的数据，稳定筛选项与主统计分开加载。
-- 严格无筛选的长窗口统计可以使用增量小时汇总；搜索、Provider、账号、延迟和缓存等复杂条件仍读取原始事件。
-- 凭证时间线在用户选中凭证后按需加载，不为未查看账号构建全部时间线。
-- 汇总 checkpoint 未追平、时区无法无损表达或读取异常时会自动回退 raw events，结果优先保证正确性。
-- 价格更新后，部分历史成本会按当前价格重新估算。
+- Each tab requests only the data it needs; stable filter selectors load separately from main analytics.
+- Strictly unfiltered long-range statistics can use incremental hourly rollups, while search, provider, account, latency, cache, and other complex filters continue to read raw events.
+- Credential timelines load only after a credential is selected.
+- When a rollup checkpoint is pending, a timezone cannot be represented losslessly, or a rollup read fails, the query falls back to raw events to preserve correctness.
+- Historical cost may be recalculated with current model prices.
 
-## 准确性边界
+## Accuracy Boundary
 
-- 提供商实际账单以提供商为准。
-- CPAMP 根据请求事件和模型价格估算成本。
-- 如果模型名被客户端、提供商或路由别名改写，需要在模型价格中维护对应名称。
-- 缺失 Token 字段时，成本可能无法完整估算。
-- Manager Server 停机或队列过期期间丢失的请求事件无法补回。
-- 页面性能取决于数据量、筛选复杂度、磁盘和 SQLite 状态；需要诊断时查看[性能优化报告](../operations/performance-optimization-2026-07-10.md)。
+- Provider bills are the source of truth.
+- CPAMP estimates cost from request events and model prices.
+- If model names are rewritten by clients, providers, or route aliases, maintain the corresponding name in Model Prices.
+- Missing token fields can make cost incomplete.
+- Requests lost while Manager Server was stopped or queue data expired cannot be reconstructed.
+- Performance depends on data volume, filter complexity, disk, and SQLite state. See the [Performance Report](../operations/performance-optimization-2026-07-10.md) for diagnostic details.

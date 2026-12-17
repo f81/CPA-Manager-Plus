@@ -183,7 +183,7 @@ describe('ProviderTable', () => {
     const renderedRows = getRows(renderer);
     expect(renderedRows).toHaveLength(4);
 
-    // 默认按优先级降序：high-key(9) 在最前，停用行排最后
+    // Default sort is priority descending: high-key(9) first, disabled rows last
     expect(getText(renderedRows[0])).toContain('https://high.example.com/v1');
     expect(getText(renderedRows[renderedRows.length - 1])).toContain(
       'https://disabled.example.com/v1'
@@ -204,7 +204,7 @@ describe('ProviderTable', () => {
       false
     );
 
-    // 行点击打开详情
+    // Clicking a row opens details
     act(() => {
       renderedRows[0].props.onClick();
     });
@@ -409,12 +409,12 @@ describe('ProviderTable', () => {
     const renderer = renderTable(rows);
 
     const renderedRows = getRows(renderer);
-    // high-key 行有流量：渲染统计与状态条
+    // high-key row has traffic: render stats and status bar
     expect(getText(renderedRows[0])).toContain('82');
     expect(renderedRows[0].findAllByType(ProviderStatusBar)).toHaveLength(1);
     expect(getText(renderedRows[0])).not.toContain('status_bar.no_requests');
 
-    // 其余零流量行：仅占位文本，不渲染状态条
+    // Other zero-traffic rows show placeholder text only and no status bar
     expect(getText(renderedRows[1])).toContain('status_bar.no_requests');
     expect(renderedRows[1].findAllByType(ProviderStatusBar)).toHaveLength(0);
   });

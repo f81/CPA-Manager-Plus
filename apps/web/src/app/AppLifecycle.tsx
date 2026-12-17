@@ -19,7 +19,7 @@ export function AppLifecycle() {
   useEffect(() => {
     setLanguage(language);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // 仅用于首屏同步 i18n 语言
+  }, []); // Used only to synchronize the i18n language on first render
 
   useEffect(() => {
     document.documentElement.lang = language;

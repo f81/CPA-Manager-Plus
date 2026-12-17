@@ -1,12 +1,12 @@
 /**
- * 通用类型定义
+ * Common type definitions
  */
 
 export type Theme = 'white' | 'dark' | 'auto';
 
 export type VisualEffectsMode = 'full' | 'reduced';
 
-export type Language = 'zh-CN' | 'zh-TW' | 'en' | 'ru';
+export type Language = 'en' | 'ru';
 
 export type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -35,7 +35,7 @@ export interface LoadingState {
   error: Error | null;
 }
 
-// 泛型异步状态
+// Generic async state
 export interface AsyncState<T> extends LoadingState {
   data: T | null;
 }

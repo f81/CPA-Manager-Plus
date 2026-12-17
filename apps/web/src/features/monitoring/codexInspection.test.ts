@@ -3,8 +3,6 @@ import type { AuthFileItem } from '@/types';
 import i18n from '@/i18n';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 import { apiClient } from '@/services/api/client';
 import { authFilesApi } from '@/services/api/authFiles';
 import { formatQuotaResetTime } from '@/utils/quota/formatters';
@@ -220,14 +218,6 @@ describe('credential inspection state labels', () => {
       en.monitoring.codex_inspection_state_disabled,
     ]).toEqual(['Enabled', 'Disabled']);
     expect([
-      zhCN.monitoring.codex_inspection_state_enabled,
-      zhCN.monitoring.codex_inspection_state_disabled,
-    ]).toEqual(['已启用', '已禁用']);
-    expect([
-      zhTW.monitoring.codex_inspection_state_enabled,
-      zhTW.monitoring.codex_inspection_state_disabled,
-    ]).toEqual(['已啟用', '已禁用']);
-    expect([
       ru.monitoring.codex_inspection_state_enabled,
       ru.monitoring.codex_inspection_state_disabled,
     ]).toEqual(['Включено', 'Отключено']);
@@ -259,7 +249,7 @@ describe('credential inspection state labels', () => {
       'codex_inspection_reason_recovered',
     ] as const;
 
-    for (const locale of [en, zhCN, zhTW, ru]) {
+    for (const locale of [en, ru]) {
       for (const key of keys) {
         expect(locale.monitoring[key]).toBeTypeOf('string');
       }
@@ -268,8 +258,6 @@ describe('credential inspection state labels', () => {
 
   it('uses a neutral details label for inspection logs in every locale', () => {
     expect(en.monitoring.codex_inspection_log_detail).toBe('Details');
-    expect(zhCN.monitoring.codex_inspection_log_detail).toBe('详情');
-    expect(zhTW.monitoring.codex_inspection_log_detail).toBe('詳情');
     expect(ru.monitoring.codex_inspection_log_detail).toBe('Детали');
   });
 });
@@ -744,9 +732,12 @@ describe('local inspection lifecycle log details', () => {
 describe('Server Codex inspection log details', () => {
   const t = ((key: string) => {
     const messages: Record<string, string> = {
-      'monitoring.codex_inspection_action_keep': '保留',
-      'monitoring.server_codex_inspection_log_mode_inference': '真实推理检查',
-      'monitoring.xai_inspection_evidence_inference_healthy': '真实推理健康',
+      'monitoring.codex_inspection_action_keep': 'Keep',
+      'monitoring.codex_inspection_action_delete': 'Delete',
+      'monitoring.codex_inspection_action_disable': 'Disable',
+      'monitoring.codex_inspection_action_enable': 'Enable',
+      'monitoring.server_codex_inspection_log_mode_inference': 'Real inference check',
+      'monitoring.xai_inspection_evidence_inference_healthy': 'real inference healthy',
       'monitoring.server_codex_inspection_log_message_run_started':
         'Credential health inspection started',
       'monitoring.server_codex_inspection_log_message_interrupted':
@@ -766,39 +757,39 @@ describe('Server Codex inspection log details', () => {
       'monitoring.server_codex_inspection_log_message_auto_validation_failed':
         'Automatic account action validation failed',
       'monitoring.xai_inspection_log_server_complete': 'xAI account check completed',
-      'common.yes': '是',
-      'common.no': '否',
+      'common.yes': 'Yes',
+      'common.no': 'No',
     };
     return messages[key] ?? key;
   }) as never;
 
-  const summaryT = i18n.getFixedT('zh-CN');
+  const summaryT = i18n.getFixedT('en');
 
   it('formats server lifecycle logs as the same concise summaries used locally', () => {
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '凭证健康巡检开始',
+          message: 'Credential health inspection started',
           detail: { targetTypes: ['codex', 'xai'] },
         },
         null,
         summaryT
       )
-    ).toBe('正在加载认证文件，目标类型：Codex + xAI');
+    ).toBe('Loading authentication files; target: Codex + xAI');
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '凭证健康巡检集合已准备',
+          message: 'Credential health inspection set prepared',
           detail: { probeSetCount: 8, sampledCount: 8 },
         },
         null,
         summaryT
       )
-    ).toBe('巡检集合 8 个账号，本次探测 8 个账号');
+    ).toBe('Inspection set contains 8 accounts; probing 8');
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '凭证健康巡检完成',
+          message: 'Credential health inspection completed',
           detail: {
             deleteCount: 1,
             disableCount: 2,
@@ -810,14 +801,14 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('巡检完成：删除 1、禁用 2、启用 1、重新登录 1、保留 3');
+    ).toBe('Inspection complete: delete 1, disable 2, enable 1, re-login 1, keep 3');
   });
 
   it('formats Codex and xAI account logs with provider-accurate probe semantics', () => {
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '账号探测完成',
+          message: 'Account probe completed',
           detail: {
             fileName: 'codex-team.json',
             action: 'keep',
@@ -828,7 +819,7 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('codex-team.json -> 保留（HTTP 200 · 已用 42.0%）');
+    ).toBe('codex-team.json -> Keep (HTTP 200 · used 42.0%)');
     expect(
       formatServerCodexInspectionLogSummary(
         {
@@ -843,47 +834,47 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('xai@example.com -> 禁用（真实推理检查：消费额度或积分已用尽）');
+    ).toBe('xai@example.com -> Disable (Real inference check: The spending or credit limit is exhausted)');
   });
 
   it('keeps account context in server Codex failure summaries', () => {
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '账号缺少 auth_index，跳过探测',
+          message: 'Account is missing auth_index; skipping probe',
           detail: { displayAccount: 'missing@example.com' },
         },
         null,
         summaryT
       )
-    ).toBe('missing@example.com 缺少 auth_index，已跳过探测');
+    ).toBe('missing@example.com is missing auth_index; the probe was skipped');
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '账号探测异常，保留账号',
+          message: 'Account probe failed; keeping account',
           detail: { displayAccount: 'failed@example.com', error: 'network timeout' },
         },
         null,
         summaryT
       )
-    ).toBe('failed@example.com 探测异常，已保留账号：network timeout');
+    ).toBe('failed@example.com probe failed; the credential was kept: network timeout');
     expect(
       formatServerCodexInspectionLogSummary(
         {
-          message: '账号探测未返回 status_code，保留账号',
+          message: 'Account probe returned no status_code; keeping account',
           detail: { displayAccount: 'unknown@example.com' },
         },
         null,
         summaryT
       )
-    ).toBe('unknown@example.com 探测未返回 status_code，已保留账号');
+    ).toBe('unknown@example.com probe did not return status_code; the credential was kept');
   });
 
   it('formats lifecycle and manual-action failure paths without losing structured reasons', () => {
     const cases = [
       {
         messages: [
-          '加载认证文件列表失败',
+          'Failed to load auth file list',
           'monitoring.server_codex_inspection_log_message_auth_files_failed',
         ],
         detail: { reason: 'upstream unavailable' },
@@ -893,7 +884,7 @@ describe('Server Codex inspection log details', () => {
       },
       {
         messages: [
-          '凭证健康巡检已取消',
+          'Credential health inspection cancelled',
           'monitoring.server_codex_inspection_log_message_cancelled',
         ],
         detail: { error: 'context canceled' },
@@ -903,7 +894,7 @@ describe('Server Codex inspection log details', () => {
       },
       {
         messages: [
-          '自动处理账号开始',
+          'Automatic account processing started',
           'monitoring.server_codex_inspection_log_message_auto_started',
         ],
         detail: { requestedCount: 4, actionCount: 3 },
@@ -914,7 +905,7 @@ describe('Server Codex inspection log details', () => {
       },
       {
         messages: [
-          '自动处理账号完成',
+          'Automatic account processing completed',
           'monitoring.server_codex_inspection_log_message_auto_completed',
         ],
         detail: {
@@ -934,7 +925,7 @@ describe('Server Codex inspection log details', () => {
       },
       {
         messages: [
-          '手动处理账号开始',
+          'Manual account processing started',
           'monitoring.server_codex_inspection_log_message_manual_started',
         ],
         detail: { requestedCount: 3, actionCount: 2 },
@@ -945,7 +936,7 @@ describe('Server Codex inspection log details', () => {
       },
       {
         messages: [
-          '手动处理账号完成',
+          'Manual account processing completed',
           'monitoring.server_codex_inspection_log_message_manual_completed',
         ],
         detail: { successCount: 1, skippedCount: 1, needsReviewCount: 1, failedCount: 0 },
@@ -979,7 +970,7 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '手动处理账号跳过',
+        message: 'Manual account action skipped',
         detail: { fileName: 'manual.json', action: 'enable', reason: 'already enabled' },
         expected: summaryT('monitoring.codex_inspection_log_action_skipped', {
           account: 'manual.json',
@@ -988,7 +979,7 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '自动处理账号跳过',
+        message: 'Automatic account action skipped',
         detail: {
           fileName: 'mixed.json',
           action: 'delete',
@@ -1002,7 +993,7 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '写入巡检账号结果失败',
+        message: 'Failed to write inspection account result',
         detail: { fileName: 'write.json', error: 'database locked' },
         expected: summaryT('monitoring.codex_inspection_log_result_write_failed', {
           account: 'write.json',
@@ -1010,7 +1001,7 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '写入巡检账号结果失败',
+        message: 'Failed to write inspection account result',
         detail: {
           displayAccount: 'live@example.com',
           error: 'database locked',
@@ -1022,14 +1013,14 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '加载巡检禁用所有权失败，自动恢复将保持关闭',
+        message: 'Failed to load inspection disable ownership; auto-recovery will remain disabled',
         detail: { error: 'storage unavailable' },
         expected: summaryT('monitoring.codex_inspection_log_ownership_failed', {
           message: 'storage unavailable',
         }),
       },
       {
-        message: '手动处理账号校验失败',
+        message: 'Manual account action validation failed',
         detail: {
           displayAccount: 'changed@example.com',
           action: 'delete',
@@ -1042,7 +1033,7 @@ describe('Server Codex inspection log details', () => {
         }),
       },
       {
-        message: '自动处理账号校验失败',
+        message: 'Automatic account action validation failed',
         detail: {
           displayAccount: 'automatic@example.com',
           action: 'disable',
@@ -1092,7 +1083,7 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('xai-inference.json -> 保留（真实推理健康 · 已用 --）');
+    ).toBe('xai-inference.json -> Keep (real inference healthy · used --)');
     expect(
       formatServerCodexInspectionLogSummary(
         {
@@ -1108,7 +1099,7 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('xai-billing.json -> 保留（账单部分可用 · 已用 --）');
+    ).toBe('xai-billing.json -> Keep (billing partially available · used --)');
     expect(
       formatServerCodexInspectionLogSummary(
         {
@@ -1124,7 +1115,7 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('xai-basic-healthy.json -> 保留（账单或官方 API 身份健康 · 已用 --）');
+    ).toBe('xai-basic-healthy.json -> Keep (billing or official API identity healthy · used --)');
   });
 
   it('includes the account in server xAI missing-auth summaries', () => {
@@ -1141,7 +1132,7 @@ describe('Server Codex inspection log details', () => {
         null,
         summaryT
       )
-    ).toBe('xai-missing@example.com 缺少检查所需的账号标识，已跳过巡检');
+    ).toBe('xai-missing@example.com is missing the account identifier required for checks; inspection was skipped');
   });
 
   it('keeps structured server details in copied audit logs', () => {
@@ -1165,10 +1156,10 @@ describe('Server Codex inspection log details', () => {
     );
     const copied = formatInspectionLogsForClipboard([viewEntry]);
 
-    expect(copied).toContain('xai@example.com -> 禁用（真实推理检查：消费额度或积分已用尽）');
+    expect(copied).toContain('xai@example.com -> Disable (Real inference check: The spending or credit limit is exhausted)');
     expect(copied).toContain('"provider":"xai"');
-    expect(copied).toContain('"inspectionMode":"真实推理检查"');
-    expect(copied).toContain('"healthEvidence":"消费额度或积分已用尽"');
+    expect(copied).toContain('"inspectionMode":"Real inference check"');
+    expect(copied).toContain('"healthEvidence":"The spending or credit limit is exhausted"');
   });
 
   it('formats local structured details with the same presentation as server logs', () => {
@@ -1176,7 +1167,7 @@ describe('Server Codex inspection log details', () => {
       {
         id: 'local-xai',
         level: 'warning',
-        message: 'xai@example.com -> 禁用（真实推理检查：消费额度或积分已用尽）',
+        message: 'xai@example.com -> Disable (Real inference check: The spending or credit limit is exhausted)',
         timestamp: Date.UTC(2026, 6, 23, 12, 0, 0),
         detail: {
           provider: 'xai',
@@ -1191,15 +1182,15 @@ describe('Server Codex inspection log details', () => {
       summaryT
     );
 
-    expect(viewEntry.message).toContain('xai@example.com -> 禁用');
+    expect(viewEntry.message).toContain('xai@example.com -> Disable');
     expect(JSON.parse(viewEntry.detail ?? '{}')).toMatchObject({
       provider: 'xai',
       displayAccount: 'xai@example.com',
-      inspectionMode: '真实推理检查',
-      healthEvidence: '消费额度或积分已用尽',
-      inferenceEnabled: '是',
-      inferenceHealthy: '否',
-      action: '禁用',
+      inspectionMode: 'Real inference check',
+      healthEvidence: 'The spending or credit limit is exhausted',
+      inferenceEnabled: 'Yes',
+      inferenceHealthy: 'No',
+      action: 'Disable',
     });
   });
 
@@ -1211,7 +1202,7 @@ describe('Server Codex inspection log details', () => {
     expect(JSON.parse(formatted)).toEqual({
       fileName: 'xai.json',
       partial: false,
-      action: '保留',
+      action: 'Keep',
     });
     expect(formatted).not.toContain('"action":"keep"');
     expect(detail.action).toBe('keep');
@@ -1227,7 +1218,7 @@ describe('Server Codex inspection log details', () => {
 
     expect(JSON.parse(formatServerCodexInspectionLogDetail(detail, summaryT))).toEqual({
       actionErrors: [
-        { fileName: 'disable.json', action: '禁用', error: 'status update failed' },
+        { fileName: 'disable.json', action: 'Disable', error: 'status update failed' },
         { fileName: 'custom.json', action: 'custom', error: 'custom failure' },
       ],
     });
@@ -1248,13 +1239,13 @@ describe('Server Codex inspection log details', () => {
 
     expect(JSON.parse(formatServerCodexInspectionLogDetail(detail, t))).toEqual({
       provider: 'xai',
-      inspectionMode: '真实推理检查',
-      healthEvidence: '真实推理健康',
-      billingAvailable: '是',
-      billingPartial: '否',
-      inferenceEnabled: '是',
-      inferenceHealthy: '是',
-      action: '保留',
+      inspectionMode: 'Real inference check',
+      healthEvidence: 'real inference healthy',
+      billingAvailable: 'Yes',
+      billingPartial: 'No',
+      inferenceEnabled: 'Yes',
+      inferenceHealthy: 'Yes',
+      action: 'Keep',
     });
     expect(detail.inspectionMode).toBe('inference');
   });
@@ -1275,11 +1266,11 @@ describe('Server Codex inspection log details', () => {
       )
     ).toMatchObject({
       provider: 'xai',
-      inspectionMode: '真实推理检查',
-      healthEvidence: '真实推理健康',
-      billingPartial: '是',
-      inferenceEnabled: '是',
-      inferenceHealthy: '是',
+      inspectionMode: 'Real inference check',
+      healthEvidence: 'real inference healthy',
+      billingPartial: 'Yes',
+      inferenceEnabled: 'Yes',
+      inferenceHealthy: 'Yes',
     });
     expect(
       JSON.parse(
@@ -1296,10 +1287,10 @@ describe('Server Codex inspection log details', () => {
       )
     ).toMatchObject({
       provider: 'xai',
-      inspectionMode: '账单检查',
-      healthEvidence: '账单部分可用',
-      inferenceEnabled: '否',
-      inferenceHealthy: '否',
+      inspectionMode: 'Billing check',
+      healthEvidence: 'billing partially available',
+      inferenceEnabled: 'No',
+      inferenceHealthy: 'No',
     });
     expect(
       JSON.parse(
@@ -1316,39 +1307,39 @@ describe('Server Codex inspection log details', () => {
       )
     ).toMatchObject({
       provider: 'xai',
-      inspectionMode: '账单检查',
-      healthEvidence: '账单或官方 API 身份健康',
-      inferenceEnabled: '否',
-      inferenceHealthy: '否',
+      inspectionMode: 'Billing check',
+      healthEvidence: 'billing or official API identity healthy',
+      inferenceEnabled: 'No',
+      inferenceHealthy: 'No',
     });
   });
 
   it('localizes known historical server messages while preserving unknown text', () => {
-    expect(formatServerCodexInspectionLogMessage('凭证健康巡检开始', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Credential health inspection started', t)).toBe(
       'Credential health inspection started'
     );
-    expect(formatServerCodexInspectionLogMessage('自动处理账号开始', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Automatic account processing started', t)).toBe(
       'Automatic account processing started'
     );
-    expect(formatServerCodexInspectionLogMessage('自动处理账号校验失败', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Automatic account action validation failed', t)).toBe(
       'Automatic account action validation failed'
     );
-    expect(formatServerCodexInspectionLogMessage('凭证健康巡检已中断', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Credential health inspection interrupted', t)).toBe(
       'Credential health inspection interrupted'
     );
-    expect(formatServerCodexInspectionLogMessage('凭证健康巡检生命周期已收尾', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Credential health inspection lifecycle finalized', t)).toBe(
       'Credential health inspection lifecycle finalized'
     );
-    expect(formatServerCodexInspectionLogMessage('服务重启或任务租约过期，巡检已中断', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Service restarted or task lease expired; inspection interrupted', t)).toBe(
       'Credential health inspection interrupted after restart or lease expiry'
     );
-    expect(formatServerCodexInspectionLogMessage('服务关闭导致巡检未能启动', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Service shutdown prevented inspection from starting', t)).toBe(
       'Credential health inspection could not start because the service is shutting down'
     );
-    expect(formatServerCodexInspectionLogMessage('本地巡检状态冲突，任务未能启动', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Local inspection state conflict; task could not start', t)).toBe(
       'Credential health inspection could not start because of a local lifecycle conflict'
     );
-    expect(formatServerCodexInspectionLogMessage('清理巡检禁用所有权失败', t)).toBe(
+    expect(formatServerCodexInspectionLogMessage('Failed to clean up inspection disable ownership', t)).toBe(
       'Failed to clean up inspection disable ownership'
     );
     expect(
@@ -1524,7 +1515,7 @@ describe('reauth delete execution mapping', () => {
     const reauthItem = createResultItem('reauth', {
       fileName: 'reauth.json',
       statusCode: 401,
-      actionReason: '接口返回 401，认证令牌已失效，建议重新登录账号',
+      actionReason: 'API returned 401: auth token invalidated; recommend signing in again',
     });
 
     expect(isReauthAction(reauthItem)).toBe(true);
@@ -1534,7 +1525,7 @@ describe('reauth delete execution mapping', () => {
       fileName: 'reauth.json',
       action: 'delete',
     });
-    expect(deleteItem.actionReason).toContain('用户选择删除需重新登录账号');
+    expect(deleteItem.actionReason).toContain('user chose delete, account must sign in again');
   });
 
   it('allows an xAI reauth result to become an explicit manual delete action', () => {
@@ -2117,7 +2108,7 @@ describe('executeCodexInspectionActions', () => {
       ]
     );
     expect(execution.outcomes).toEqual([
-      expect.objectContaining({ success: false, error: '删除接口未确认认证文件已删除' }),
+      expect.objectContaining({ success: false, error: 'Delete API did not confirm the auth file was deleted' }),
     ]);
   });
 
@@ -2159,7 +2150,7 @@ describe('executeCodexInspectionActions', () => {
     expect(execution.outcomes[0]).toMatchObject({
       action: 'delete',
       success: false,
-      error: expect.stringContaining('刷新认证文件失败，已拒绝执行'),
+      error: expect.stringContaining('Failed to refresh auth files'),
     });
     expect(logs[logs.length - 1]).toMatchObject({
       level: 'warning',
@@ -2296,7 +2287,7 @@ describe('executeCodexInspectionActions', () => {
         action: 'delete',
         status: 'failed',
         success: false,
-        error: expect.stringContaining('账号标识已变化'),
+        error: expect.stringContaining('account identifier changed'),
       }),
     ]);
   });
@@ -2846,7 +2837,7 @@ describe('executeCodexInspectionActions', () => {
         accountKey: 'shared.json::auth-1',
         action: 'delete',
         status: 'needs_review',
-        error: expect.stringContaining('未完整覆盖'),
+        error: expect.stringContaining('does not fully cover'),
       }),
     ]);
   });
@@ -2989,7 +2980,7 @@ describe('executeCodexInspectionActions', () => {
         action: 'delete',
         status: 'failed',
         success: false,
-        error: expect.stringContaining('账号标识已变化'),
+        error: expect.stringContaining('account identifier changed'),
       }),
     ]);
   });
@@ -3137,7 +3128,7 @@ describe('executeCodexInspectionActions', () => {
           action: 'delete',
           status: 'failed',
           success: false,
-          error: expect.stringContaining('账号标识已变化'),
+          error: expect.stringContaining('account identifier changed'),
         }),
       ]);
     }
@@ -4048,7 +4039,7 @@ describe('executeCodexInspectionActions', () => {
         accountKey: item.key,
         status: 'failed',
         success: false,
-        error: expect.stringContaining('成员'),
+        error: expect.stringContaining('membership'),
       }),
     ]);
   });
@@ -4965,7 +4956,7 @@ describe('executeCodexInspectionActions', () => {
           accountKey: first.key,
           status: 'failed',
           success: false,
-          error: expect.stringContaining('成员'),
+          error: expect.stringContaining('membership'),
         }),
         expect.objectContaining({ accountKey: second.key, status: 'skipped', success: true }),
       ])
@@ -5016,7 +5007,7 @@ describe('executeCodexInspectionActions', () => {
         accountKey: 'plugin-source.json::auth-1',
         status: 'failed',
         success: false,
-        error: expect.stringContaining('成员'),
+        error: expect.stringContaining('membership'),
       }),
     ]);
   });
@@ -5230,7 +5221,7 @@ describe('executeCodexInspectionActions', () => {
         accountKey: item.key,
         status: 'failed',
         success: false,
-        error: '自动禁用所有权保存失败，禁用操作已回滚',
+        error: 'Failed to save auto-disable ownership; disable action rolled back',
       }),
     ]);
     expect(execution.refreshedFiles).toEqual([currentFile]);
@@ -5296,7 +5287,7 @@ describe('executeCodexInspectionActions', () => {
           accountKey: 'shared.json::auth-1',
           status: 'failed',
           success: false,
-          error: expect.stringContaining('账号标识已变化'),
+          error: expect.stringContaining('account identifier changed'),
         }),
         expect.objectContaining({
           accountKey: 'shared.json::auth-2',

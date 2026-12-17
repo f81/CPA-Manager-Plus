@@ -57,12 +57,11 @@ func fixture(tag string) ReleaseInfo {
 	v, _ := ParseVersion(tag)
 	info.Release.Stage = v.Stage
 	info.Release.SourceCommit = "0123456789012345678901234567890123456789"
-	info.Content.Summary = map[string]string{"zh": "更新", "en": "Update"}
-	info.Content.Notes = map[string]string{}
-	for _, lang := range []string{"zh", "en"} {
-		info.Content.Notes[lang] = Repository + "/blob/" + tag + "/docs/release-notes/" + tag + "-" + lang + ".md"
+	info.Content.Summary = map[string]string{"en": "Update"}
+	info.Content.Notes = map[string]string{
+		"en": Repository + "/blob/" + tag + "/docs/release-notes/" + tag + "-en.md",
 	}
-	info.Update.UpgradeGuideURL = info.Content.Notes["zh"]
+	info.Update.UpgradeGuideURL = info.Content.Notes["en"]
 	info.Distribution.Docker.Image = "seakee/cpa-manager-plus"
 	info.Distribution.Docker.VersionTag = tag
 	for _, os := range []string{"darwin", "linux", "windows"} {

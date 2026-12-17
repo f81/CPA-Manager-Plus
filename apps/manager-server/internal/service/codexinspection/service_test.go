@@ -768,7 +768,7 @@ func TestRunPersistsLogsResultsAndDetail(t *testing.T) {
 	}
 	foundStart := false
 	for _, logEntry := range result.Logs {
-		if logEntry.Message == "凭证健康巡检开始" {
+		if logEntry.Message == "Credential health inspection started" {
 			foundStart = true
 			if logEntry.Detail == nil {
 				t.Fatalf("start log detail is nil: %#v", logEntry)
@@ -819,18 +819,18 @@ func TestRunLogsPostActionResultWriteFailures(t *testing.T) {
 	if !deleteCalled {
 		t.Fatal("automatic delete was not executed")
 	}
-	if !strings.Contains(result.Run.Error, "1 个巡检结果写入失败") {
+	if !strings.Contains(result.Run.Error, "1 inspection results failed to write") {
 		t.Fatalf("run error = %q, want result write failure", result.Run.Error)
 	}
 	if len(result.Results) != 1 || result.Results[0].ActionStatus != model.CodexInspectionActionStatusSuccess || result.Results[0].ExecutedAction != "delete" {
 		t.Fatalf("returned result lost the successful external action after write failure: %#v", result.Results)
 	}
-	writeFailure := requireInspectionLog(t, result.Logs, "写入巡检账号结果失败")
+	writeFailure := requireInspectionLog(t, result.Logs, "Failed to write inspection account result")
 	writeFailureDetail := requireInspectionLogDetail(t, writeFailure)
 	if writeFailure.Level != "error" || writeFailureDetail["displayAccount"] != "alice@example.com" {
 		t.Fatalf("result write failure log = level=%q detail=%#v", writeFailure.Level, writeFailureDetail)
 	}
-	completion := requireInspectionLog(t, result.Logs, "凭证健康巡检完成")
+	completion := requireInspectionLog(t, result.Logs, "Credential health inspection completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "warning" || completionDetail["resultWriteFailedCount"] != float64(1) {
 		t.Fatalf("completion = level=%q detail=%#v", completion.Level, completionDetail)
@@ -865,12 +865,12 @@ func TestRunMarksRecoveredLiveResultWriteForRetry(t *testing.T) {
 	if result.Run.Error != "" || len(result.Results) != 1 {
 		t.Fatalf("recovered live write run=%#v results=%#v", result.Run, result.Results)
 	}
-	writeFailure := requireInspectionLog(t, result.Logs, "写入巡检账号结果失败")
+	writeFailure := requireInspectionLog(t, result.Logs, "Failed to write inspection account result")
 	writeFailureDetail := requireInspectionLogDetail(t, writeFailure)
 	if writeFailureDetail["retryScheduled"] != true || writeFailureDetail["displayAccount"] != "alice@example.com" {
 		t.Fatalf("live write failure detail = %#v", writeFailureDetail)
 	}
-	completion := requireInspectionLog(t, result.Logs, "凭证健康巡检完成")
+	completion := requireInspectionLog(t, result.Logs, "Credential health inspection completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "success" || completionDetail["resultWriteFailedCount"] != float64(0) {
 		t.Fatalf("recovered completion = level=%q detail=%#v", completion.Level, completionDetail)
@@ -904,7 +904,7 @@ func TestRunCompletionLogWarnsWhenAutomaticActionFails(t *testing.T) {
 	if result.Run.Error == "" || len(result.Results) != 1 || result.Results[0].ActionStatus != model.CodexInspectionActionStatusFailed {
 		t.Fatalf("automatic action failure was not persisted: run=%#v results=%#v", result.Run, result.Results)
 	}
-	completion := requireInspectionLog(t, result.Logs, "凭证健康巡检完成")
+	completion := requireInspectionLog(t, result.Logs, "Credential health inspection completed")
 	if completion.Level != "warning" {
 		t.Fatalf("automatic action completion level = %q, want warning", completion.Level)
 	}
@@ -2462,7 +2462,7 @@ func TestExecuteManualActionsRejectsXAIReauthDeleteAfterSamePathReplacement(t *t
 	}
 	if len(result.Outcomes) != 1 || result.Outcomes[0].Success ||
 		result.Outcomes[0].Status != model.CodexInspectionActionStatusFailed ||
-		!strings.Contains(result.Outcomes[0].Error, "账号标识已变化") {
+		!strings.Contains(result.Outcomes[0].Error, "account identifier changed") {
 		t.Fatalf("replacement outcomes = %#v", result.Outcomes)
 	}
 }
@@ -2517,7 +2517,7 @@ func TestExecuteManualActionsReturnsLiveOutcomeWhenResultWriteFails(t *testing.T
 	if !deleteCalled {
 		t.Fatal("manual delete was not executed")
 	}
-	if !strings.Contains(result.Detail.Run.Error, "1 个巡检结果写入失败") {
+	if !strings.Contains(result.Detail.Run.Error, "1 inspection results failed to write") {
 		t.Fatalf("run error = %q, want result write failure", result.Detail.Run.Error)
 	}
 	if len(result.Detail.Results) != 1 || result.Detail.Results[0].ActionStatus != model.CodexInspectionActionStatusSuccess || result.Detail.Results[0].ExecutedAction != "delete" {
@@ -2898,7 +2898,7 @@ func TestRunAutoActionSkipsCodexRuntimeOnlyCredentialBeforeMutation(t *testing.T
 	}
 	if len(result.Results) != 1 || result.Results[0].Action != "keep" ||
 		result.Results[0].ErrorKind != "missing_auth_index" ||
-		result.Results[0].Error != "缺少 auth_index" {
+		result.Results[0].Error != "Missing auth_index" {
 		t.Fatalf("runtime-only Codex result = %#v, want safe missing-auth-index skip", result.Results)
 	}
 }
@@ -3017,7 +3017,7 @@ func TestRunAutoRecoverSkipsManuallyDisabledAccount(t *testing.T) {
 	if len(result.Results) != 1 || result.Results[0].Action != "enable" || result.Results[0].AutoRecoverEligible {
 		t.Fatalf("result = %#v, want manual-only enable suggestion", result.Results)
 	}
-	if !strings.Contains(result.Results[0].ActionReason, "仅允许手动启用") {
+	if !strings.Contains(result.Results[0].ActionReason, "manual enable only") {
 		t.Fatalf("action reason = %q, want manual-only explanation", result.Results[0].ActionReason)
 	}
 }
@@ -3610,7 +3610,7 @@ func TestRunAutoActionSkipsDuplicateFileNameResults(t *testing.T) {
 		duplicate.ActionError == "" {
 		t.Fatalf("duplicate result = %#v, want skipped with action error", duplicate)
 	}
-	skippedLog := requireInspectionLog(t, result.Logs, "自动处理账号跳过")
+	skippedLog := requireInspectionLog(t, result.Logs, "Automatic account action skipped")
 	if skippedLog.Level != "info" {
 		t.Fatalf("automatic duplicate skip level = %q, want info", skippedLog.Level)
 	}
@@ -3619,7 +3619,7 @@ func TestRunAutoActionSkipsDuplicateFileNameResults(t *testing.T) {
 		skippedDetail["reason"] == "" {
 		t.Fatalf("automatic duplicate skip detail = %#v", skippedDetail)
 	}
-	completion := requireInspectionLog(t, result.Logs, "凭证健康巡检完成")
+	completion := requireInspectionLog(t, result.Logs, "Credential health inspection completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "success" ||
 		completionDetail["actionSuccessCount"] != float64(1) ||
@@ -3836,12 +3836,12 @@ func TestExecuteManualActionsNeedsReviewForMixedFileNameActions(t *testing.T) {
 	for _, outcome := range result.Outcomes {
 		if !outcome.Success ||
 			outcome.Status != model.CodexInspectionActionStatusNeedsReview ||
-			!strings.Contains(outcome.Error, "多个不同建议动作") {
+			!strings.Contains(outcome.Error, "Multiple different suggested actions") {
 			t.Fatalf("manual mixed outcome = %#v, want needs_review", outcome)
 		}
 	}
 	assertMixedNeedsReviewRun(t, result.Detail, "enable", "delete")
-	completion := requireInspectionLog(t, result.Detail.Logs, "手动处理账号完成")
+	completion := requireInspectionLog(t, result.Detail.Logs, "Manual account processing completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "warning" ||
 		completionDetail["needsReviewCount"] != float64(2) ||
@@ -3900,7 +3900,7 @@ func TestExecuteManualActionsRequiresEverySharedDeleteResultToBeSelected(t *test
 				}
 				return
 			}
-			if len(result.Outcomes) != 1 || result.Outcomes[0].Status != model.CodexInspectionActionStatusNeedsReview || !strings.Contains(result.Outcomes[0].Error, "完整覆盖") {
+			if len(result.Outcomes) != 1 || result.Outcomes[0].Status != model.CodexInspectionActionStatusNeedsReview || !strings.Contains(result.Outcomes[0].Error, "fully covered") {
 				t.Fatalf("partial-selection outcomes = %#v, want needs_review coverage failure", result.Outcomes)
 			}
 		})
@@ -3946,11 +3946,11 @@ func TestRunClassifiesExpiredUnauthorizedAsReauth(t *testing.T) {
 	if len(result.Results) != 1 || result.Results[0].Action != "reauth" {
 		t.Fatalf("result action = %#v, want reauth", result.Results)
 	}
-	probeLog := requireInspectionLog(t, result.Logs, "账号探测完成")
+	probeLog := requireInspectionLog(t, result.Logs, "Account probe completed")
 	if probeLog.Level != "error" {
 		t.Fatalf("reauth probe log level = %q, want error", probeLog.Level)
 	}
-	completionDetail := requireInspectionLogDetail(t, requireInspectionLog(t, result.Logs, "凭证健康巡检完成"))
+	completionDetail := requireInspectionLogDetail(t, requireInspectionLog(t, result.Logs, "Credential health inspection completed"))
 	if completionDetail["reauthCount"] != float64(1) {
 		t.Fatalf("completion reauthCount = %#v, want 1", completionDetail["reauthCount"])
 	}
@@ -4014,7 +4014,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		)
 
 		if decision.Action != "delete" ||
-			decision.ActionReason != "接口返回 402，工作区已停用，建议删除账号" ||
+			decision.ActionReason != "API returned 402: workspace deactivated; recommend deleting account" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 5 ||
 			decision.IsQuota {
@@ -4032,7 +4032,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		decision := resolveProbeAction(item, http.StatusOK, "", rateLimit, deriveRateLimitUsedPercent(rateLimit), false, threshold)
 
 		if decision.Action != "keep" ||
-			decision.ActionReason != "月额度仍可用，无需处理" ||
+			decision.ActionReason != "Monthly quota is available; no action needed" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 5 ||
 			decision.IsQuota {
@@ -4050,7 +4050,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		decision := resolveProbeAction(item, http.StatusOK, "", rateLimit, deriveRateLimitUsedPercent(rateLimit), true, threshold)
 
 		if decision.Action != "disable" ||
-			decision.ActionReason != "月额度达到阈值，建议禁用账号" ||
+			decision.ActionReason != "Monthly quota reached threshold; recommend disabling account" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 100 ||
 			!decision.IsQuota {
@@ -4072,7 +4072,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		decision := resolveProbeAction(item, http.StatusOK, "", rateLimit, deriveRateLimitUsedPercent(rateLimit), true, threshold)
 
 		if decision.Action != "keep" ||
-			decision.ActionReason != "5 小时额度达到阈值，但月额度仍可用，暂不禁用账号" ||
+			decision.ActionReason != "5-hour quota reached threshold, but Monthly quota is available; not disabling account for now" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 5 ||
 			decision.IsQuota {
@@ -4096,7 +4096,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		decision := resolveProbeAction(disabledItem, http.StatusOK, "", rateLimit, deriveRateLimitUsedPercent(rateLimit), true, threshold)
 
 		if decision.Action != "keep" ||
-			decision.ActionReason != "5 小时额度仍达到阈值，月额度可用但继续保持禁用" ||
+			decision.ActionReason != "5-hour quota still exceeds threshold; Monthly quota is available but account stays disabled" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 5 ||
 			!decision.IsQuota {
@@ -4126,7 +4126,7 @@ func TestResolveProbeActionUsesMonthlyWindowAsLongQuota(t *testing.T) {
 		decision := resolveProbeAction(item, http.StatusOK, "", rateLimit, deriveRateLimitUsedPercent(rateLimit), true, threshold, "team")
 
 		if decision.Action != "keep" ||
-			decision.ActionReason != "5 小时额度达到阈值，但月额度仍可用，暂不禁用账号" ||
+			decision.ActionReason != "5-hour quota reached threshold, but Monthly quota is available; not disabling account for now" ||
 			decision.UsedPercent == nil ||
 			*decision.UsedPercent != 5 ||
 			decision.IsQuota {
@@ -4165,7 +4165,7 @@ func TestRunSuggestsDeleteForDeactivatedWorkspace(t *testing.T) {
 	}
 	if len(result.Results) != 1 ||
 		result.Results[0].Action != "delete" ||
-		result.Results[0].ActionReason != "接口返回 402，工作区已停用，建议删除账号" ||
+		result.Results[0].ActionReason != "API returned 402: workspace deactivated; recommend deleting account" ||
 		result.Results[0].IsQuota {
 		t.Fatalf("result = %#v, want delete deactivated workspace", result.Results)
 	}
@@ -4381,7 +4381,7 @@ func TestExecuteManualActionsRejectsChangedAuthIndex(t *testing.T) {
 		result.Detail.Results[0].ActionError == "" {
 		t.Fatalf("updated result = %#v", result.Detail.Results[0])
 	}
-	validationLog := requireInspectionLog(t, result.Detail.Logs, "手动处理账号校验失败")
+	validationLog := requireInspectionLog(t, result.Detail.Logs, "Manual account action validation failed")
 	validationDetail := requireInspectionLogDetail(t, validationLog)
 	if validationLog.Level != "error" || validationDetail["action"] != "delete" ||
 		validationDetail["error"] == "" {
@@ -4432,10 +4432,10 @@ func TestRunAutoActionsRejectsChangedAuthIdentity(t *testing.T) {
 	if len(detail.Results) != 1 ||
 		detail.Results[0].Action != "delete" ||
 		detail.Results[0].ActionStatus != model.CodexInspectionActionStatusFailed ||
-		!strings.Contains(detail.Results[0].ActionError, "账号标识已变化") {
+		!strings.Contains(detail.Results[0].ActionError, "account identifier changed") {
 		t.Fatalf("result = %#v, want failed automatic identity validation", detail.Results)
 	}
-	validationLog := requireInspectionLog(t, detail.Logs, "自动处理账号校验失败")
+	validationLog := requireInspectionLog(t, detail.Logs, "Automatic account action validation failed")
 	validationDetail := requireInspectionLogDetail(t, validationLog)
 	if validationLog.Level != "error" || validationDetail["action"] != "delete" {
 		t.Fatalf("automatic validation log = level=%q detail=%#v", validationLog.Level, validationDetail)
@@ -4481,10 +4481,10 @@ func TestRunAutoDisableSkipsAlreadyDisabledCurrentAuthFile(t *testing.T) {
 		detail.Results[0].ActionStatus != model.CodexInspectionActionStatusSkipped ||
 		detail.Results[0].ExecutedAction != "" ||
 		!detail.Results[0].Disabled ||
-		!strings.Contains(detail.Results[0].ActionError, "已是禁用状态") {
+		!strings.Contains(detail.Results[0].ActionError, "is already disabled") {
 		t.Fatalf("result = %#v, want skipped disable with current state", detail.Results)
 	}
-	skippedLog := requireInspectionLog(t, detail.Logs, "自动处理账号跳过")
+	skippedLog := requireInspectionLog(t, detail.Logs, "Automatic account action skipped")
 	skippedDetail := requireInspectionLogDetail(t, skippedLog)
 	if skippedLog.Level != "info" || skippedDetail["action"] != "disable" {
 		t.Fatalf("automatic skipped log = level=%q detail=%#v", skippedLog.Level, skippedDetail)
@@ -4546,7 +4546,7 @@ func TestExecuteManualActionsRejectsMissingAuthFile(t *testing.T) {
 		result.Detail.Results[0].ActionError == "" {
 		t.Fatalf("updated result = %#v", result.Detail.Results[0])
 	}
-	completion := requireInspectionLog(t, result.Detail.Logs, "手动处理账号完成")
+	completion := requireInspectionLog(t, result.Detail.Logs, "Manual account processing completed")
 	if completion.Level != "warning" {
 		t.Fatalf("manual action completion level = %q, want warning", completion.Level)
 	}
@@ -4598,14 +4598,14 @@ func TestExecuteManualActionsRecordsAuthFileRefreshFailure(t *testing.T) {
 	}
 	if len(result.Outcomes) != 1 || result.Outcomes[0].Success ||
 		result.Outcomes[0].Status != model.CodexInspectionActionStatusFailed ||
-		!strings.Contains(result.Outcomes[0].Error, "刷新认证文件失败") {
+		!strings.Contains(result.Outcomes[0].Error, "Failed to refresh auth files") {
 		t.Fatalf("outcomes = %#v", result.Outcomes)
 	}
-	validation := requireInspectionLog(t, result.Detail.Logs, "手动处理账号校验失败")
+	validation := requireInspectionLog(t, result.Detail.Logs, "Manual account action validation failed")
 	if validation.Level != "error" {
 		t.Fatalf("validation level = %q, want error", validation.Level)
 	}
-	completion := requireInspectionLog(t, result.Detail.Logs, "手动处理账号完成")
+	completion := requireInspectionLog(t, result.Detail.Logs, "Manual account processing completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "warning" || completionDetail["failedCount"] != float64(1) {
 		t.Fatalf("completion = level=%q detail=%#v", completion.Level, completionDetail)
@@ -4665,11 +4665,11 @@ func TestExecuteManualActionsSkipsDuplicateFileNameSelections(t *testing.T) {
 		statuses[model.CodexInspectionActionStatusSkipped] != 1 {
 		t.Fatalf("outcome statuses = %#v", result.Outcomes)
 	}
-	skippedLog := requireInspectionLog(t, result.Detail.Logs, "手动处理账号跳过")
+	skippedLog := requireInspectionLog(t, result.Detail.Logs, "Manual account action skipped")
 	if skippedLog.Level != "info" {
 		t.Fatalf("manual duplicate skip level = %q, want info", skippedLog.Level)
 	}
-	completion := requireInspectionLog(t, result.Detail.Logs, "手动处理账号完成")
+	completion := requireInspectionLog(t, result.Detail.Logs, "Manual account processing completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "success" ||
 		completionDetail["successCount"] != float64(1) ||
@@ -4789,10 +4789,10 @@ func TestRunCancelsDuringAutomaticActionWithoutReportingCompletion(t *testing.T)
 	if len(result.Results) != 1 || result.Results[0].ActionStatus != model.CodexInspectionActionStatusFailed {
 		t.Fatalf("result after automatic action cancellation = %#v", result.Results)
 	}
-	requireInspectionLog(t, result.Logs, "自动处理账号失败")
-	requireInspectionLog(t, result.Logs, "凭证健康巡检已取消")
+	requireInspectionLog(t, result.Logs, "Automatic account action failed")
+	requireInspectionLog(t, result.Logs, "Credential health inspection cancelled")
 	for _, entry := range result.Logs {
-		if entry.Message == "凭证健康巡检完成" {
+		if entry.Message == "Credential health inspection completed" {
 			t.Fatalf("cancelled run emitted completion log: %#v", entry)
 		}
 	}
@@ -4894,7 +4894,7 @@ func TestValidateActionItemsRequiresCompleteSourceFileCoverage(t *testing.T) {
 				tt.items,
 				tt.items,
 				runLogger{},
-				"测试",
+				"Test",
 				func(item model.CodexInspectionResult) string { return item.Action },
 			)
 			if err != nil {
@@ -4950,7 +4950,7 @@ func TestValidateActionItemsPlansCompleteSharedFileWithoutSourceRuntimeRow(t *te
 		items,
 		items,
 		runLogger{},
-		"测试",
+		"Test",
 		func(item model.CodexInspectionResult) string { return item.Action },
 	)
 	if err != nil {
@@ -5153,7 +5153,7 @@ func TestExecuteActionItemsSerializesSamePhysicalFile(t *testing.T) {
 		items,
 		nil,
 		runLogger{},
-		"测试",
+		"Test",
 		false,
 		nil,
 	)
@@ -5882,7 +5882,7 @@ func runMixedAutoActionInspection(t *testing.T, mode string, fixture mixedAutoAc
 	if deleteCalled || patchCalled {
 		t.Fatalf("mixed same-file actions executed delete=%v patch=%v, want false/false", deleteCalled, patchCalled)
 	}
-	completion := requireInspectionLog(t, result.Logs, "凭证健康巡检完成")
+	completion := requireInspectionLog(t, result.Logs, "Credential health inspection completed")
 	completionDetail := requireInspectionLogDetail(t, completion)
 	if completion.Level != "warning" ||
 		completionDetail["actionNeedsReviewCount"] != float64(2) ||
@@ -5891,7 +5891,7 @@ func runMixedAutoActionInspection(t *testing.T, mode string, fixture mixedAutoAc
 		completionDetail["actionFailedCount"] != float64(0) {
 		t.Fatalf("mixed automatic completion = level=%q detail=%#v", completion.Level, completionDetail)
 	}
-	preflight := requireInspectionLog(t, result.Logs, "自动处理账号跳过")
+	preflight := requireInspectionLog(t, result.Logs, "Automatic account action skipped")
 	preflightDetail := requireInspectionLogDetail(t, preflight)
 	if preflight.Level != "warning" ||
 		preflightDetail["status"] != model.CodexInspectionActionStatusNeedsReview ||
@@ -5973,7 +5973,7 @@ func assertMixedNeedsReviewRun(t *testing.T, result RunDetail, firstAction strin
 		byAuthIndex[item.AuthIndex] = item
 		if item.ActionStatus != model.CodexInspectionActionStatusNeedsReview ||
 			item.ExecutedAction != "" ||
-			!strings.Contains(item.ActionError, "多个不同建议动作") {
+			!strings.Contains(item.ActionError, "Multiple different suggested actions") {
 			t.Fatalf("mixed result = %#v, want needs_review with conflict reason", item)
 		}
 	}

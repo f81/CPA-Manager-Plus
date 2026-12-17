@@ -75,7 +75,7 @@
   }
 }
 
-// 字段行样式：标签 + 值
+// Field row style: label + value
 .fieldRow {
   display: flex;
   flex-wrap: wrap;
@@ -104,7 +104,7 @@
   font-family: 'Monaco', 'Menlo', 'Consolas', 'Ubuntu Mono', monospace;
 }
 
-// 模型标签容器
+// Model tag container
 .modelTagList {
   display: flex;
   flex-wrap: wrap;
@@ -115,7 +115,7 @@
   max-width: 100%;
 }
 
-// 单个模型标签
+// Single model tag
 .modelTag {
   display: inline-flex;
   align-items: center;
@@ -157,7 +157,7 @@
   }
 }
 
-// OpenAI 模型发现（二级界面）
+// OpenAI model discovery (secondary view)
 .modelDiscoveryList {
   display: flex;
   flex-direction: column;
@@ -269,7 +269,7 @@
   line-height: 1.4;
 }
 
-// 状态监测栏
+// Status monitoring bar
 .statusBar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -334,7 +334,7 @@
   pointer-events: none;
   color: var(--text-primary);
 
-  // 小箭头
+  // Small arrow
   &::after {
     content: '';
     position: absolute;
@@ -356,7 +356,7 @@
   }
 }
 
-// 防止左右溢出
+// Prevent horizontal overflow
 .statusTooltipLeft {
   left: 0;
   transform: translateX(0);
@@ -753,7 +753,7 @@
   border-radius: $radius-md;
 }
 
-// 表头
+// Table header
 .keyTableHeader {
   display: grid;
   grid-template-columns: 46px 56px minmax(200px, 1.4fr) 110px minmax(180px, 1.1fr) 180px;
@@ -772,7 +772,7 @@
   text-align: center;
 }
 
-// 数据行
+// Data row
 .keyTableRow {
   display: grid;
   grid-template-columns: 46px 56px minmax(200px, 1.4fr) 110px minmax(180px, 1.1fr) 180px;
@@ -793,7 +793,7 @@
   }
 }
 
-// 列定义
+// Column definitions
 .keyTableColIndex {
   display: flex;
   align-items: center;
@@ -950,7 +950,7 @@
   }
 }
 
-// 暗色主题适配
+// Dark theme adjustments
 :global([data-theme='dark']) {
   .modelTag {
     background: rgba($primary-color, 0.1);

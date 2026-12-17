@@ -396,7 +396,7 @@ export function AiProvidersOpenAIEditPage() {
           </Button>
         </div>
         <div className={styles.keyTableShell}>
-          {/* 表头 */}
+          {/* Table header */}
           <div className={styles.keyTableHeader}>
             <div className={styles.keyTableColIndex}>#</div>
             <div className={styles.keyTableColStatus}>{t('common.status')}</div>
@@ -405,7 +405,7 @@ export function AiProvidersOpenAIEditPage() {
             <div className={styles.keyTableColProxy}>{t('common.proxy_url')}</div>
             <div className={styles.keyTableColAction}>{t('common.action')}</div>
           </div>
-          {/* 数据行 */}
+          {/* Data rows */}
           {list.map((entry, index) => {
             const keyStatus = keyTestStatuses[index]?.status ?? 'idle';
             const weightError = getCredentialWeightError(entry.weight);
@@ -414,10 +414,10 @@ export function AiProvidersOpenAIEditPage() {
 
             return (
               <div key={index} className={styles.keyTableRow}>
-                {/* 序号 */}
+                {/* Index */}
                 <div className={styles.keyTableColIndex}>{index + 1}</div>
 
-                {/* 状态指示灯 */}
+                {/* Status indicator */}
                 <div className={styles.keyTableColStatus}>
                   <OpenAIKeyTestStatusIndicator
                     status={keyStatus as KeyTestStatus['status']}
@@ -425,7 +425,7 @@ export function AiProvidersOpenAIEditPage() {
                   />
                 </div>
 
-                {/* Key 输入框 */}
+                {/* Key input */}
                 <div className={styles.keyTableColKey}>
                   <input
                     type="text"
@@ -463,7 +463,7 @@ export function AiProvidersOpenAIEditPage() {
                   </div>
                 </div>
 
-                {/* Proxy 输入框 */}
+                {/* Proxy input */}
                 <div className={styles.keyTableColProxy}>
                   <input
                     type="text"
@@ -475,7 +475,7 @@ export function AiProvidersOpenAIEditPage() {
                   />
                 </div>
 
-                {/* 操作按钮 */}
+                {/* Action buttons */}
                 <div className={styles.keyTableColAction}>
                   <Button
                     variant="secondary"
@@ -596,9 +596,9 @@ export function AiProvidersOpenAIEditPage() {
               id="openai-page-cooling-policy"
             />
 
-            {/* 模型配置区域 - 统一布局 */}
+            {/* Model configuration area - unified layout */}
             <div className={styles.modelConfigSection}>
-              {/* 标题行 */}
+              {/* Title row */}
               <div className={styles.modelConfigHeader}>
                 <label className={styles.modelConfigTitle}>
                   {hasIndexParam
@@ -634,10 +634,10 @@ export function AiProvidersOpenAIEditPage() {
                 </div>
               </div>
 
-              {/* 提示文本 */}
+              {/* Hint text */}
               <div className={styles.sectionHint}>{t('ai_providers.openai_models_hint')}</div>
 
-              {/* 模型列表 */}
+              {/* Model list */}
               <ModelInputList
                 entries={form.modelEntries}
                 onChange={(entries) => setForm((prev) => ({ ...prev, modelEntries: entries }))}
@@ -672,7 +672,7 @@ export function AiProvidersOpenAIEditPage() {
                 thinkingUnknownLevelsHint={t('ai_providers.thinking_unknown_levels_hint')}
               />
 
-              {/* 测试区域 */}
+              {/* Test area */}
               <div className={styles.modelTestPanel}>
                 <div className={styles.modelTestMeta}>
                   <label className={styles.modelTestLabel}>

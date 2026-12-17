@@ -26,7 +26,7 @@ function scenario({
       sha,
       '<!-- cpamp-update\n' +
         JSON.stringify({
-          summary: { zh: '更新', en: 'Update' },
+          summary: { en: 'Update' },
           update: {
             breaking: true,
             migration_required: true,

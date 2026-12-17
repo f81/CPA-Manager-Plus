@@ -93,24 +93,21 @@ requiring unrelated local changes to be stashed or cleaned.
 ## Release Note Files
 
 ```text
-docs/release-notes/<tag>-<lang>.md
+docs/release-notes/<tag>-en.md
 ```
 
 - `<tag>` keeps the `v` prefix, for example `v1.0.2` or `v1.1.0-beta.1`.
-- `<lang>` is `zh` for the authored Chinese source or `en` for the English
-  mirror translation. The release validator requires both exact filenames;
-  historical `zh-CN` files are not used as a publishing fallback.
+- Release notes are English-only. The release validator requires this exact filename.
 
-Examples:
+Example:
 
 ```text
-docs/release-notes/v1.0.2-zh.md
 docs/release-notes/v1.0.2-en.md
 ```
 
 ### Release Metadata Block (`cpamp-update`)
 
-Every new release's Chinese notes file (`docs/release-notes/<tag>-zh.md`) must contain **exactly one** `cpamp-update` HTML comment block containing JSON metadata.
+Every new release's English notes file (`docs/release-notes/<tag>-en.md`) must contain **exactly one** `cpamp-update` HTML comment block containing JSON metadata.
 
 This metadata serves as the reviewed input within the Release PR. PR validation CI validates it, and the release workflow reuses this exact block to generate the immutable `release-info.json` asset. No second metadata source is maintained.
 
@@ -120,7 +117,6 @@ Minimal template:
 <!-- cpamp-update
 {
   "summary": {
-    "zh": "更新说明",
     "en": "Release update"
   },
   "update": {
@@ -137,7 +133,6 @@ Minimal template:
 ```
 
 Field requirements:
-- `summary.zh`: Concise summary in Chinese (required non-empty string, max 4096 bytes).
 - `summary.en`: Concise summary in English (required non-empty string, max 4096 bytes).
 - `update.breaking`: Must be an explicit boolean (`true` or `false`).
 - `update.migration_required`: Must be an explicit boolean (`true` or `false`).
@@ -161,61 +156,63 @@ docs/release-posts/v1.0.2-telegram.html
 
 The repo-local `/release` workflow drafts this file before confirmation and
 shows the exact message in the release plan. Commit it in the same release PR
-as the Chinese and English release notes. Do not generate or rewrite the post
-inside GitHub Actions.
+as the English release notes. Do not generate or rewrite the post inside
+GitHub Actions.
 
 Write the post for users and community members rather than code reviewers:
 
-- use `## <M> 月 <D> 日 v<version>` as the Markdown heading, with `更新内容`,
-  `注意事项`, `发布截图`, and `致谢` sections as applicable; end the Markdown
-  summary and release closeout with the separate title
-  `CPA-Manager-Plus [<M>月<D>日：<primary benefit>，<supporting benefit>]`;
+- use `## <Month> <Day> v<version>` as the Markdown heading, with `Updates`,
+  `Notes`, `Release Screenshots`, and `Acknowledgements` sections as applicable;
+  end the Markdown summary and release closeout with the separate title
+  `CPA-Manager-Plus [<Month>/<Day>: <primary benefit>, <supporting benefit>]`;
 - make the standalone title reflect the release's main user value, without
   implementation trivia; it is not part of the date/version heading;
-- list every release-relevant, user-visible semantic change in `更新内容`; do
+- list every release-relevant, user-visible semantic change in `Updates`; do
   not impose a fixed item count, but merge implementation commits that result
   in the same user behavior;
 - keep each bullet to one concise sentence with the product subject and its
   user-visible result; retain necessary product terms but omit CRUD lists,
   commit/file counts, internal paths, tests, demo fixtures, and pure CI noise;
-- include `注意事项` only for upgrade, data, compatibility, configuration, or
+- include `Notes` only for upgrade, data, compatibility, configuration, or
   meaningful behavior changes that users need to act on or understand;
-- include `发布截图` only when a specific screen or workflow should be shown;
-- keep `发布截图` and the standalone community-summary title in the Markdown
-  release summary only; Telegram HTML must omit both because the workflow does
-  not attach media and the title is not part of the message format;
+- include `Release Screenshots` only when a specific screen or workflow should
+  be shown;
+- keep `Release Screenshots` and the standalone community-summary title in the
+  Markdown release summary only; Telegram HTML must omit both because the
+  workflow does not attach media and the title is not part of the message
+  format;
 - include acknowledgements only for external contributors and preserve their
-  GitHub profile links;
+  GitHub profile links; use a `<b>Acknowledgements</b>` heading in Telegram HTML;
 - keep claims factual and grounded in the formal release notes;
 - keep the complete HTML body within 3,500 characters.
 
 Markdown community-summary template:
 
 ```markdown
-## <M> 月 <D> 日 v<version>
+## <Month> <Day> v<version>
 
-### 更新内容
+### Updates
 
-- <用户可感知的更新>
+- <User-visible update>
 
-### 注意事项
+### Notes
 
-- <需要升级、配置或兼容性关注的事项>
+- <Upgrade, configuration, or compatibility notes>
 
-### 发布截图
+### Release Screenshots
 
-<具体页面或操作路径；没有推荐时省略本节>
+<Specific page or workflow path; omit this section when not needed>
 
-### 致谢
+### Acknowledgements
 
-- [@contributor](https://github.com/contributor) - <贡献带来的用户价值>
+- [@contributor](https://github.com/contributor) - <User value of the contribution>
 
-CPA-Manager-Plus [<M>月<D>日：<primary benefit>，<supporting benefit>]
+CPA-Manager-Plus [<Month>/<Day>: <primary benefit>, <supporting benefit>]
 ```
 
 Omit optional sections that have no content. The Telegram HTML mirrors only
-the applicable `更新内容`, `注意事项`, and `致谢` sections; do not append the
-standalone Markdown community-summary title.
+the applicable `Updates`, `Notes`, and `Acknowledgements` sections; do not
+append the standalone Markdown community-summary title.
 
 Telegram posts use a conservative HTML subset supported by the Bot API:
 
@@ -250,28 +247,27 @@ are rejected. Numeric prerelease identifiers must not contain leading zeroes.
 
 The PR workflow automatically validates newly added versioned files under
 `docs/release-notes/` and `docs/release-posts/` before they can pass the stable
-`Required checks` aggregate. The three files for each new release tag must
+`Required checks` aggregate. The two files for each new release tag must
 exist and satisfy the same content rules used by release preflight. For a
 Release PR targeting `dev`, CI also resolves the first-parent integration merges
 from the previous release tag through the frozen `dev` base SHA to merged PR
 metadata. External PR authors (excluding the repository owner and bots) must
-appear exactly once in both formal `Acknowledgements` sections and in the
-Telegram `致谢` section, whose handle must link to the matching GitHub profile.
-Unresolvable explicit PR merges, missing contributors, extra contributors, or
-inconsistent handles fail the Release Content check.
+appear exactly once in the formal English `Acknowledgements` section and in the
+Telegram `<b>Acknowledgements</b>` section, whose handle must link to the
+matching GitHub profile. Unresolvable explicit PR merges, missing contributors,
+extra contributors, or inconsistent handles fail the Release Content check.
 
 The preflight validates all of the following before building or publishing:
 
-- `docs/release-notes/<tag>-zh.md`, `docs/release-notes/<tag>-en.md`, and
+- `docs/release-notes/<tag>-en.md` and
   `docs/release-posts/<tag>-telegram.html` exist and are non-empty;
-- `docs/release-notes/<tag>-zh.md` contains exactly one valid `cpamp-update`
+- `docs/release-notes/<tag>-en.md` contains exactly one valid `cpamp-update`
   metadata JSON comment matching the update-contract specification;
-- the two release notes contain reciprocal tag-pinned GitHub blob links;
 - the candidate SHA is the current `main` tip;
 - `main` is a two-parent `dev -> main` promotion merge, and `dev` is the
   two-parent release-PR merge;
 - the final `main` tree exactly matches the promoted `dev` tree;
-- the release merge introduces exactly the three versioned release files and
+- the release merge introduces exactly the two versioned release files and
   no unrelated changes.
 
 There is no commit-log or previous-tag fallback. A missing note or post stops
@@ -376,17 +372,14 @@ or overwrite a published release tag as a recovery step.
 
 ## Writing Template
 
-Chinese is the authored source. Other languages should preserve the same
-structure, links, and statistics. Language switch links must be tag-pinned
-GitHub blob URLs under `docs/release-notes/` because GitHub Releases render the
-curated note body outside that directory.
+English is the authored source. Keep the same structure and statistics across
+releases. Links under `docs/release-notes/` must be tag-pinned GitHub blob URLs
+because GitHub Releases render the curated note body outside that directory.
 
 ```markdown
 # CPA Manager Plus <version>
 
 > <n> commits · <files> files changed · +<added> / -<deleted>
-
-> [English ->](https://github.com/seakee/CPA-Manager-Plus/blob/<version>/docs/release-notes/<version>-en.md)
 
 ## Overview
 

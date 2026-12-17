@@ -1,5 +1,5 @@
 /**
- * 版本号解析与比较公共工具。
+ * Shared version parsing and comparison utilities.
  */
 
 export type VersionComparison = -1 | 0 | 1 | null;

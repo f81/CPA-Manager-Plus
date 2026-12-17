@@ -1,6 +1,6 @@
 /**
- * 常量定义
- * 从原项目 src/utils/constants.js 迁移
+ * Constant definitions
+ * Migrated from src/utils/constants.js in the original project
  */
 
 import type { Language } from '@/types';
@@ -9,10 +9,10 @@ const defineLanguageOrder = <T extends readonly Language[]>(
   languages: T & ([Language] extends [T[number]] ? unknown : never)
 ) => languages;
 
-// 缓存过期时间（毫秒）
-export const CACHE_EXPIRY_MS = 30 * 1000; // 与基线保持一致，减少管理端压力
+// Cache expiry time (milliseconds)
+export const CACHE_EXPIRY_MS = 30 * 1000; // Matches the baseline to reduce management API load
 
-// 网络与版本信息
+// Network and version information
 export const DEFAULT_API_PORT = 8317;
 export const MANAGEMENT_API_PREFIX = '/v0/management';
 export const REQUEST_TIMEOUT_MS = 30 * 1000;
@@ -23,14 +23,14 @@ export const CPA_SUPPORT_PLUGIN_HEADER_KEYS = ['x-cpa-support-plugin'];
 export const STATUS_UPDATE_INTERVAL_MS = 1000;
 export const LOG_REFRESH_DELAY_MS = 500;
 
-// 日志相关
+// Logging
 export const MAX_LOG_LINES = 2000;
 export const LOG_FETCH_LIMIT = 2500;
 export const LOGS_TIMEOUT_MS = 60 * 1000;
 
 export const MAX_AUTH_FILE_SIZE = 10 * 1024 * 1024;
 
-// 本地存储键名
+// Local storage keys
 export const STORAGE_KEY_AUTH = 'cli-proxy-auth';
 export const STORAGE_KEY_THEME = 'cli-proxy-theme';
 export const STORAGE_KEY_VISUAL_EFFECTS = 'cli-proxy-visual-effects';
@@ -38,20 +38,18 @@ export const STORAGE_KEY_LANGUAGE = 'cli-proxy-language';
 export const STORAGE_KEY_SIDEBAR = 'cli-proxy-sidebar-collapsed';
 export const STORAGE_KEY_QUOTA_CACHE = 'cli-proxy-quota-cache';
 
-// 语言配置
-export const LANGUAGE_ORDER = defineLanguageOrder(['zh-CN', 'zh-TW', 'en', 'ru'] as const);
+// Language configuration
+export const LANGUAGE_ORDER = defineLanguageOrder(['en', 'ru'] as const);
 export const LANGUAGE_LABEL_KEYS: Record<Language, string> = {
-  'zh-CN': 'language.chinese',
-  'zh-TW': 'language.chinese_tw',
   en: 'language.english',
   ru: 'language.russian',
 };
 export const SUPPORTED_LANGUAGES = LANGUAGE_ORDER;
 
-// 通知持续时间
+// Notification duration
 export const NOTIFICATION_DURATION_MS = 3000;
 
-// OAuth 卡片 ID 列表
+// OAuth card ID list
 export const OAUTH_CARD_IDS = [
   'codex-oauth-card',
   'anthropic-oauth-card',
@@ -67,7 +65,7 @@ export const OAUTH_PROVIDERS = {
   XAI: 'xai',
 } as const;
 
-// API 端点
+// API endpoints
 export const API_ENDPOINTS = {
   CONFIG: '/config',
   LOGIN: '/login',

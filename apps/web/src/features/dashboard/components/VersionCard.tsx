@@ -205,7 +205,7 @@ export function VersionCard({
     }
 
     loadExternalManagerStable().catch(() => {
-      // 自动检查失败静默处理，不弹 Toast
+      // Silently handle automatic check failures without showing a toast
     });
 
     return () => {

@@ -1,7 +1,7 @@
 @use '@/styles/variables.scss' as *;
 @use '@/styles/mixins.scss' as *;
 
-// 类型 / 标识 / 地址 / 模型 / 优先级 / 近期请求 / 启用 / 操作
+// Type / identity / address / models / priority / recent requests / enabled / actions
 $table-columns: 92px minmax(132px, 0.72fr) minmax(180px, 1fr) 96px 72px minmax(220px, 0.82fr) 68px 112px;
 
 @mixin provider-card-layout {
@@ -72,7 +72,7 @@ $table-columns: 92px minmax(132px, 0.72fr) minmax(180px, 1fr) 96px 72px minmax(2
   }
 }
 
-// 停用行：仅信息单元格降透明度，开关与操作保持可交互的视觉权重
+// Disabled rows: reduce opacity only on info cells; keep switches and actions at interactive visual weight
 .rowDisabled {
   .cellType,
   .cellIdentity,
@@ -331,7 +331,7 @@ $table-columns: 92px minmax(132px, 0.72fr) minmax(180px, 1fr) 96px 72px minmax(2
   }
 }
 
-// 仅移动端展示的内联字段名
+// Inline field names shown on mobile only
 .cellCaption {
   display: none;
 
@@ -361,7 +361,7 @@ $table-columns: 92px minmax(132px, 0.72fr) minmax(180px, 1fr) 96px 72px minmax(2
   }
 }
 
-// 中和 ProviderStatusBar 默认样式中的纵向留白，保证单行对齐
+// Cancel ProviderStatusBar's default vertical spacing to keep single-row alignment
 .recentBarWrap {
   flex: 1 1 88px;
   min-width: 0;

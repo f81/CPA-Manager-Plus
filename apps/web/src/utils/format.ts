@@ -1,8 +1,8 @@
 import { parseTimestamp } from './timestamp';
 
 /**
- * 格式化工具函数
- * 从原项目 src/utils/string.js 迁移
+ * Formatting utility functions
+ * Migrated from src/utils/string.js in the original project
  */
 
 const resolveDefaultLocale = (): string | undefined => {
@@ -14,7 +14,7 @@ const resolveDefaultLocale = (): string | undefined => {
 };
 
 /**
- * 隐藏 API Key 中间部分，仅保留前后两位
+ * Mask the middle of an API key, keeping only the first and last two characters
  */
 export function maskApiKey(key: string): string {
   const trimmed = String(key || '').trim();
@@ -44,7 +44,7 @@ const COOKIE_JSON_FIELD_MASK_REGEX = /("?(?:cookie|set-cookie)"?\s*:\s*")[^"]*("
 const COOKIE_MASK_REGEX = /\b(cookie|set-cookie)\s*:\s*[^,\r\n"}]+/gi;
 
 /**
- * 将文本中的 API Key 片段替换为脱敏显示
+ * Replace API key fragments in text with masked versions
  */
 export function maskSensitiveText(value: string): string {
   const trimmed = String(value || '').trim();
@@ -63,7 +63,7 @@ export function maskSensitiveText(value: string): string {
 }
 
 /**
- * 格式化文件大小
+ * Format a file size
  */
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 B';
@@ -76,7 +76,7 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * 格式化日期时间
+ * Format a date and time
  */
 export function formatDateTime(date: string | Date, locale?: string): string {
   const d = typeof date === 'string' ? parseTimestamp(date) ?? new Date(date) : date;
@@ -97,7 +97,7 @@ export function formatDateTime(date: string | Date, locale?: string): string {
 }
 
 /**
- * 将 Unix 时间戳（秒/毫秒/微秒/纳秒）格式化为本地时间字符串
+ * Format a Unix timestamp (seconds/milliseconds/microseconds/nanoseconds) as a local time string
  */
 export function formatUnixTimestamp(value: unknown, locale?: string): string {
   if (value === null || value === undefined || value === '') return '';
@@ -110,16 +110,16 @@ export function formatUnixTimestamp(value: unknown, locale?: string): string {
 
     const abs = Math.abs(asNumber);
 
-    // 秒：常见 10 位（~1e9）
+    // Seconds: typically 10 digits (~1e9)
     if (abs < 1e11) return new Date(asNumber * 1000);
 
-    // 毫秒：常见 13 位（~1e12）
+    // Milliseconds: typically 13 digits (~1e12)
     if (abs < 1e14) return new Date(asNumber);
 
-    // 微秒：常见 16 位（~1e15）
+    // Microseconds: typically 16 digits (~1e15)
     if (abs < 1e17) return new Date(Math.round(asNumber / 1000));
 
-    // 纳秒：常见 19 位（~1e18）
+    // Nanoseconds: typically 19 digits (~1e18)
     return new Date(Math.round(asNumber / 1e6));
   })();
 
@@ -128,7 +128,7 @@ export function formatUnixTimestamp(value: unknown, locale?: string): string {
 }
 
 /**
- * 格式化数字（添加千位分隔符）
+ * Format a number (adds thousands separators)
  */
 export function formatNumber(num: number, locale?: string): string {
   const resolvedLocale = locale?.trim() || resolveDefaultLocale();
@@ -136,7 +136,7 @@ export function formatNumber(num: number, locale?: string): string {
 }
 
 /**
- * 截断长文本
+ * Truncate long text
  */
 export function truncateText(text: string, maxLength: number): string {
   if (text.length <= maxLength) {

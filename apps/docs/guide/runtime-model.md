@@ -1,65 +1,65 @@
-# CPAMP 与 CPA 如何协作
+# How CPAMP Works With CPA
 
-CPA 负责接收和转发真实模型请求，CPAMP 负责管理 CPA，并在完整模式下保存请求历史、分析成本和处理账号状态。
+CPA receives and forwards real model requests. CPAMP manages CPA and, in Full Mode, stores request history, analyzes cost, and helps maintain account state.
 
-普通使用者只需要记住三件事：
+Most users only need to remember three things:
 
-1. Codex、Claude Code、OpenCode 等客户端始终连接 CPA，不连接 CPAMP。
-2. CPAMP 轻量面板从 CPA 的 `:8317/management.html` 打开，使用 CPA Management Key。
-3. CPAMP 完整模式从 `:18317/management.html` 打开，使用 CPAMP 管理员密钥。
+1. Codex, Claude Code, OpenCode, and other clients always connect to CPA, not CPAMP.
+2. The CPAMP Lightweight Panel opens from CPA `:8317/management.html` and uses the CPA Management Key.
+3. CPAMP Full Mode opens from `:18317/management.html` and uses the CPAMP Admin Key.
 
-## 请求应该发到哪里
+## Where Each Request Goes
 
-| 操作                   | 地址                            | 使用的密钥         |
-| ---------------------- | ------------------------------- | ------------------ |
-| 客户端请求模型         | CPA 的 `/v1/...` 等模型接口     | CPA 普通 API 密钥  |
-| 使用 CPAMP 轻量面板    | CPA `:8317/management.html`     | CPA Management Key |
-| 使用 CPAMP 完整模式    | CPAMP `:18317/management.html`  | CPAMP 管理员密钥   |
-| CPAMP 完整模式连接 CPA | setup 或配置中心填写的 CPA 地址 | CPA Management Key |
+| Action                      | Address                                       | Key                |
+| --------------------------- | --------------------------------------------- | ------------------ |
+| A client requests a model   | CPA model endpoints such as `/v1/...`         | CPA client API key |
+| Use CPAMP Lightweight Panel | CPA `:8317/management.html`                   | CPA Management Key |
+| Use CPAMP Full Mode         | CPAMP `:18317/management.html`                | CPAMP Admin Key    |
+| Connect Full Mode to CPA    | CPA URL entered during setup or configuration | CPA Management Key |
 
-不要把这三类密钥混用。登录失败时，先确认当前打开的是 `8317` 还是 `18317`。
+Do not mix these keys. If login fails, first confirm whether the current page uses port `8317` or `18317`.
 
-## 两种模式的区别
+## The Two Modes
 
-- **轻量面板**：只替换 CPA 官方管理界面，不增加服务或数据库。
-- **完整模式**：增加 Manager Server，用于请求历史、成本分析、服务端巡检、备份和自动化。
+- **Lightweight Panel**: replaces the official CPA management UI without adding a service or database.
+- **Full Mode**: adds Manager Server for request history, cost analytics, server-side inspection, backups, and automation.
 
-不知道应该使用哪一种时，查看[如何选择面板](./choosing-a-panel.md)。
+If you are unsure which one to use, read [Choosing A Panel](./choosing-a-panel.md).
 
-::: details 请求和数据的完整路径
+::: details Complete request and data flow
 
 ```text
-Codex / Claude Code / 其他客户端
+Codex / Claude Code / other clients
   -> CPA
-      -> 模型提供商
-      -> 请求日志与用量队列
+      -> model providers
+      -> request logs and usage queue
 
-CPAMP 完整模式
-  -> 从 CPA 读取管理信息和用量事件
-  -> 保存请求历史、价格、巡检和自动化状态
+CPAMP Full Mode
+  -> reads management information and usage events from CPA
+  -> stores request history, prices, inspection, and automation state
 ```
 
-因此：
+This means:
 
-- 客户端请求失败时，先检查 CPA、Provider、账号和客户端配置。
-- CPAMP 页面没有数据时，先确认请求经过 CPA，再检查请求监控采集。
-- CPAMP 不会独立转发模型请求。
+- For a failed client request, check CPA, the provider, the account, and client configuration first.
+- When CPAMP has no data, confirm that requests pass through CPA, then inspect monitoring collection.
+- CPAMP does not forward model requests by itself.
 
 :::
 
-## 什么时候需要修改 CPA 配置
+## When To Change CPA Configuration
 
-以下能力仍由 CPA 配置控制：
+CPA configuration still controls:
 
-- Provider、模型路由、认证文件和 OAuth。
-- 客户端 API 密钥、配额、日志和插件。
-- 远程管理、用量发布和队列保留时间。
+- Providers, model routing, auth files, and OAuth.
+- Client API keys, quota, logs, and plugins.
+- Remote management, usage publishing, and queue retention.
 
-日常操作优先使用 CPAMP 页面。只有页面没有对应字段、部署前准备 CPA 或高级排障时，才需要直接编辑 CPA `config.yaml`。
+Prefer the CPAMP interface for daily work. Edit CPA `config.yaml` directly only when the UI does not expose a field, when preparing CPA before deployment, or during advanced troubleshooting.
 
-## 下一步
+## Next Steps
 
-- 安装：[快速开始](./getting-started.md)
-- 添加模型服务：[AI 提供商](../manual/ai-providers.md)
-- 配置客户端：[客户端接入](../gateway/clients.md)
-- 监控没有数据：[请求监控为空](../troubleshooting/request-monitoring.md)
+- Install: [Quick Start](./getting-started.md)
+- Add model services: [AI Providers](../manual/ai-providers.md)
+- Configure clients: [Client Configuration](../gateway/clients.md)
+- Monitoring has no data: [Monitoring Has No Data](../troubleshooting/request-monitoring.md)

@@ -1,28 +1,28 @@
 /**
  * RelativeTime
- * 统一时间显示 — 把所有抽屉 / 卡片 / 列表里的"短 / 长 / 相对" 时间口径收敛为同一种契约。
+ * Unified time display — converges short/long/relative time formats across drawers, cards, and lists into one contract.
  *
- * 模式:
- *   - absolute: 仅绝对 (e.g. 2026-07-08 13:41)
- *   - relative: 仅相对 (e.g. +4h)
- *   - both:     同时显示两段 (e.g. 2026-07-08 13:41 · +4h)
+ * Modes:
+ *   - absolute: absolute only (e.g. 2026-07-08 13:41)
+ *   - relative: relative only (e.g. +4h)
+ *   - both:     show both (e.g. 2026-07-08 13:41 · +4h)
  *
- * 不依赖 i18n, 由调用方传入 locale 或已格式化字符串 — 这样组件保持 pure / 易测。
+ * Does not depend on i18n; callers pass a locale or preformatted string, keeping the component pure and easy to test.
  */
 import { useEffect, useState, type JSX } from 'react';
 
 export type RelativeTimeMode = 'absolute' | 'relative' | 'both';
 
 interface RelativeTimeProps {
-  /** 时间戳(ms);空值时显示 fallback */
+  /** Timestamp (ms); shows fallback when empty */
   timestamp: number | null | undefined;
-  /** 显示模式,默认 both */
+  /** Display mode, defaults to both */
   mode?: RelativeTimeMode;
-  /** 绝对时间格式化的 locale,默认 zh-CN */
+  /** Locale for absolute time formatting, defaults to en-US */
   locale?: string;
-  /** 空值回退文本 */
+  /** Fallback text for empty values */
   fallback?: string;
-  /** 自定义格式化函数;不传时回退到默认 Intl */
+  /** Custom formatter; falls back to default Intl formatting when omitted */
   formatAbsolute?: (ts: number, locale: string) => string;
 }
 
@@ -34,7 +34,7 @@ const WEEK = 7 * DAY;
 
 const defaultFormatAbsolute = (ts: number, locale: string): string => {
   try {
-    return new Intl.DateTimeFormat(locale || 'zh-CN', {
+    return new Intl.DateTimeFormat(locale || 'en-US', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -60,7 +60,7 @@ const formatRelative = (diffMs: number): string => {
 export const RelativeTime = ({
   timestamp,
   mode = 'both',
-  locale = 'zh-CN',
+  locale = 'en-US',
   fallback = '-',
   formatAbsolute = defaultFormatAbsolute,
 }: RelativeTimeProps): JSX.Element => {

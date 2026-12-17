@@ -59,16 +59,13 @@ export function validateInfo(info, tag) {
     !/^[0-9a-f]{40}$/.test(info.release.source_commit)
   )
     throw new Error('Invalid release identity');
-  for (const lang of ['zh', 'en']) {
-    if (
-      typeof info.content?.summary?.[lang] !== 'string' ||
-      !info.content.summary[lang].trim() ||
-      Buffer.byteLength(info.content.summary[lang], 'utf8') > 4096 ||
-      info.content?.notes?.[lang] !==
-        `${repository}/blob/${tag}/docs/release-notes/${tag}-${lang}.md`
-    )
-      throw new Error('Invalid release content');
-  }
+  if (
+    typeof info.content?.summary?.en !== 'string' ||
+    !info.content.summary.en.trim() ||
+    Buffer.byteLength(info.content.summary.en, 'utf8') > 4096 ||
+    info.content?.notes?.en !== `${repository}/blob/${tag}/docs/release-notes/${tag}-en.md`
+  )
+    throw new Error('Invalid release content');
   if (
     typeof info.update?.breaking !== 'boolean' ||
     typeof info.update?.migration_required !== 'boolean'

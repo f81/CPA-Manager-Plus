@@ -160,7 +160,7 @@ export function HealthAlertsCard({
 
   return (
     <>
-      {/* 1. 渠道健康状态 */}
+      {/* 1. Channel health status */}
       <section className={styles.dataCard}>
         <div className={styles.cardHeader}>
           <h3>{t('dashboard.channel_health_status')}</h3>
@@ -196,7 +196,7 @@ export function HealthAlertsCard({
         </div>
       </section>
 
-      {/* 2. 最近失败请求 */}
+      {/* 2. Recent failed requests */}
       <section className={styles.dataCard}>
         <div className={styles.cardHeader}>
           <h3>{t('dashboard.recent_failed_requests')}</h3>

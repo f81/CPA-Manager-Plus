@@ -21,13 +21,9 @@ const runGit = (args) =>
   }).trim();
 
 const releasePaths = (tag) => ({
-  chinese: `docs/release-notes/${tag}-zh.md`,
   english: `docs/release-notes/${tag}-en.md`,
   telegram: `docs/release-posts/${tag}-telegram.html`,
 });
-
-const expectedLanguageLink = (tag, language) =>
-  `${repositoryUrl}/blob/${tag}/docs/release-notes/${tag}-${language}.md`;
 
 const fail = (message) => {
   throw new Error(message);
@@ -64,7 +60,7 @@ export const validateTelegramHtml = (body) => {
   if (Array.from(body).length > maximumTelegramCharacters) {
     fail(`Telegram release post exceeds ${maximumTelegramCharacters} characters`);
   }
-  if (body.includes('发布截图') || /CPA-Manager-Plus\s*\[/.test(body)) {
+  if (/^(?:#{1,6}\s|\*\*)/m.test(body) || /CPA-Manager-Plus\s*\[/.test(body)) {
     fail('Telegram release post contains Markdown-only release sections');
   }
 
@@ -115,21 +111,15 @@ export const validateTelegramHtml = (body) => {
   return { characters: Array.from(body).length };
 };
 
-export const validateReleaseNotes = ({ tag, chinese, english }) => {
+export const validateReleaseNotes = ({ tag, english }) => {
   parseReleaseTag(tag);
-  if (typeof chinese !== 'string' || chinese.trim() === '') fail('Chinese release notes are empty');
   if (typeof english !== 'string' || english.trim() === '') fail('English release notes are empty');
 
-  const englishLink = expectedLanguageLink(tag, 'en');
-  const chineseLink = expectedLanguageLink(tag, 'zh');
-  if (!chinese.includes(englishLink)) fail(`Chinese release notes must link to ${englishLink}`);
-  if (!english.includes(chineseLink)) fail(`English release notes must link to ${chineseLink}`);
-  if (/\]\(\.\/?[^)]*release-notes/.test(chinese) || /\]\(\.\/?[^)]*release-notes/.test(english)) {
-    fail('Release note language links must be tag-pinned GitHub blob URLs');
+  if (/\]\(\.\/?[^)]*release-notes/.test(english)) {
+    fail('Release note links must be tag-pinned GitHub blob URLs');
   }
 
   return {
-    chineseCharacters: Array.from(chinese).length,
     englishCharacters: Array.from(english).length,
   };
 };
@@ -146,13 +136,12 @@ export const validateReleaseContent = ({
   );
   if (missing.length > 0) fail(`Missing required release files: ${missing.join(', ')}`);
 
-  const chinese = readFile(path.resolve(repoRoot, paths.chinese));
   const english = readFile(path.resolve(repoRoot, paths.english));
   const telegram = readFile(path.resolve(repoRoot, paths.telegram));
-  generateReleaseInfo(tag, '0'.repeat(40), chinese);
+  generateReleaseInfo(tag, '0'.repeat(40), english);
   return {
     paths,
-    notes: validateReleaseNotes({ tag, chinese, english }),
+    notes: validateReleaseNotes({ tag, english }),
     telegram: validateTelegramHtml(telegram),
   };
 };
@@ -162,7 +151,7 @@ const normalizeChangedPath = (filePath) =>
 
 const releaseTagFromPath = (filePath) => {
   const normalizedPath = normalizeChangedPath(filePath);
-  const noteMatch = /^docs\/release-notes\/(.+)-(?:zh|en)\.md$/.exec(normalizedPath);
+  const noteMatch = /^docs\/release-notes\/(.+)-en\.md$/.exec(normalizedPath);
   if (noteMatch) return noteMatch[1];
   const postMatch = /^docs\/release-posts\/(.+)-telegram\.html$/.exec(normalizedPath);
   if (postMatch) return postMatch[1];

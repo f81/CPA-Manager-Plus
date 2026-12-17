@@ -1,0 +1,59 @@
+services:
+  cli-proxy-api:
+    image: eceasy/cli-proxy-api:latest
+    container_name: cli-proxy-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8317:8317"
+      - "127.0.0.1:1455:1455"
+    volumes:
+      - /opt/cpa-config/config.yaml:/CLIProxyAPI/config.yaml
+      - cpa-auth-data:/root/.cli-proxy-api
+    networks:
+      - cpa-network
+
+  cpa-manager-plus:
+    # Upstream (seakee) is only a git remote in /opt/src/CPA-Manager-Plus.
+    image: cpa-manager-plus-f81:latest
+    build:
+      context: https://github.com/f81/CPA-Manager-Plus.git#main
+      dockerfile: Dockerfile.manager-server
+      args:
+        VERSION: f81-main
+    container_name: cpa-manager-plus
+    restart: unless-stopped
+    depends_on:
+      - cli-proxy-api
+    ports:
+      - "127.0.0.1:18317:18317"
+    environment:
+      HTTP_ADDR: "0.0.0.0:18317"
+      USAGE_DB_PATH: "/data/usage.sqlite"
+      CPA_MANAGER_DATA_KEY_PATH: "/data/data.key"
+      CPA_MANAGER_ADMIN_KEY: "${CPA_MANAGER_ADMIN_KEY}"
+      CPA_UPSTREAM_URL: "http://cli-proxy-api:8317"
+      CPA_MANAGEMENT_KEY: "${CPA_MANAGEMENT_KEY}"
+      USAGE_COLLECTOR_MODE: "auto"
+      USAGE_RESP_QUEUE: "usage"
+      USAGE_RESP_POP_SIDE: "right"
+      USAGE_BATCH_SIZE: "100"
+      USAGE_POLL_INTERVAL_MS: "500"
+      USAGE_QUERY_LIMIT: "50000"
+      USAGE_CORS_ORIGINS: "https://cpa.mob5.tech"
+    volumes:
+      - cpa-manager-plus-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18317/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - cpa-network
+
+volumes:
+  cpa-auth-data:
+  cpa-manager-plus-data:
+
+networks:
+  cpa-network:
+    driver: bridge

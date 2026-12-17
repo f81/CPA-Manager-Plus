@@ -1,11 +1,11 @@
 /**
  * CopyableText
- * 长 ID / 文件名 / 追踪号等"需要复制的不可变文本"用此组件包裹,点击即复制。
+ * Wrap immutable text that needs copying — long IDs, file names, trace IDs — in this component; clicking copies it.
  *
- * 设计目标:
- *   - 视觉: 等宽字体,小尺寸,带左侧副本图标
- *   - 触屏: 仍可点击(button),会触觉反馈
- *   - a11y: button role,带 aria-label 解释复制动作
+ * Design goals:
+ *   - Visual: monospace, small size, with a copy icon on the left
+ *   - Touch: still clickable (button) with haptic feedback
+ *   - a11y: button role with an aria-label explaining the copy action
  */
 import { useCallback, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,11 +14,11 @@ import styles from './CopyableText.module.scss';
 
 interface CopyableTextProps {
   value: string;
-  /** 复制的 fallback;留空时复制 value */
+  /** Copy fallback; copies value when empty */
   copyValue?: string;
-  /** 自定义 aria-label;留空时使用 "复制 {value}" */
+  /** Custom aria-label; defaults to "Copy {value}" when empty */
   ariaLabel?: string;
-  /** 复制成功后是否显示 ✓ 反馈 (默认 1.6s) */
+  /** Whether to show ✓ feedback after copying (default 1.6s) */
   showFeedback?: boolean;
   className?: string;
 }
@@ -66,7 +66,7 @@ export const CopyableText = ({
       type="button"
       className={[styles.button, className].filter(Boolean).join(' ')}
       onClick={handleClick}
-      aria-label={ariaLabel ?? t('common.copy_value', { defaultValue: '复制', value })}
+      aria-label={ariaLabel ?? t('common.copy_value', { defaultValue: 'Copy', value })}
       title={value}
     >
       <span className={styles.text}>{value}</span>

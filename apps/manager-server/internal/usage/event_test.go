@@ -415,8 +415,8 @@ func TestDevinRepositoryRoundTrip(t *testing.T) {
 		t.Fatalf("normalize raw: %v", err)
 	}
 
-	// Simulating repository prepareUsageEvent二次归一化:
-	// ExplicitMode 使用第一次归一化产生的 event.CacheInputMode
+	// Simulating a second normalization in repository prepareUsageEvent:
+	// ExplicitMode uses event.CacheInputMode produced by the first normalization
 	recalculated := NormalizeCacheAccounting(CacheInputContext{
 		ExplicitMode:     event.CacheInputMode,
 		ExecutorType:     event.ExecutorType,

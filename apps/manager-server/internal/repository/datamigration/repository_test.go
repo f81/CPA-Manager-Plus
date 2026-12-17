@@ -1051,7 +1051,7 @@ func TestUsageCacheAccountingSemanticsRevision18_1_CompletedDevinData(t *testing
 	db := openMigrationTestDB(t)
 	markMigrationCompleted(t, db)
 
-	// 准备 #838 错误历史数据：stored mode=separate_from_input, uncached=229788, total=457809
+	// Prepare #838 historical bad data: stored mode=separate_from_input, uncached=229788, total=457809
 	insertAccountingEvent(t, db, accountingFixture{
 		Hash:             "devin-838",
 		Provider:         "devin",
@@ -1090,7 +1090,7 @@ func TestUsageCacheAccountingSemanticsRevision18_2_NoDevinData(t *testing.T) {
 	db := openMigrationTestDB(t)
 	markMigrationCompleted(t, db)
 
-	// 无 Devin 相关的 cache event
+	// No Devin-related cache event
 	insertAccountingEvent(t, db, accountingFixture{
 		Hash:             "openai-normal",
 		Provider:         "openai",
@@ -1145,7 +1145,7 @@ func TestUsageCacheAccountingSemanticsRevision18_3_Idempotency(t *testing.T) {
 	runUsageCacheAccountingToCompletion(t, repo, 10)
 	assertRevision(t, db, "3")
 
-	// 第二次调用 Discover
+	// Call Discover a second time
 	state2, err := repo.DiscoverUsageCacheAccounting(context.Background())
 	if err != nil {
 		t.Fatalf("second discover: %v", err)
@@ -1173,7 +1173,7 @@ func TestUsageCacheAccountingSemanticsRevision18_4_UnappliedStagingCleared(t *te
 		RawJSON:          `{"tokens":{"input_tokens":229788,"output_tokens":1775,"cached_tokens":228021,"cache_read_tokens":228021,"cache_creation_tokens":0,"total_tokens":231563}}`,
 	})
 
-	// 设置 running，applied_rows = 0，并在 changes 表中插入旧 staging
+	// Set running, applied_rows = 0, and insert legacy staging into the changes table
 	if _, err := db.Exec(`update usage_data_migrations set
 		status = 'running', last_event_id = 0, target_event_id = 1,
 		processed_rows = 1, changed_rows = 1, applied_rows = 0
@@ -1194,7 +1194,7 @@ func TestUsageCacheAccountingSemanticsRevision18_4_UnappliedStagingCleared(t *te
 	if err != nil {
 		t.Fatalf("discover migration: %v", err)
 	}
-	// 旧 staging 被清空并重新从 discovering->pending 扫描
+	// Legacy staging is cleared and scanning restarts from discovering->pending
 	assertCount(t, db, "usage_cache_accounting_v2_changes", 0)
 	if state.Status != StatusPending || state.TargetEventID != 1 {
 		t.Fatalf("state = %#v, want pending target=1", state)
@@ -1220,7 +1220,7 @@ func TestUsageCacheAccountingSemanticsRevision18_5_AppliedMigrationNotResetMidwa
 		RawJSON:          `{"tokens":{"input_tokens":229788,"output_tokens":1775,"cached_tokens":228021,"cache_read_tokens":228021,"cache_creation_tokens":0,"total_tokens":231563}}`,
 	})
 
-	// 设置 applied_rows = 1, status = applying, revision 为空
+	// Set applied_rows = 1, status = applying, revision empty
 	if _, err := db.Exec(`update usage_data_migrations set
 		status = 'applying', last_event_id = 1, target_event_id = 1,
 		processed_rows = 1, changed_rows = 1, applied_rows = 1
@@ -1233,21 +1233,21 @@ func TestUsageCacheAccountingSemanticsRevision18_5_AppliedMigrationNotResetMidwa
 	if err != nil {
 		t.Fatalf("discover migration: %v", err)
 	}
-	// 不得中途 reset！保持 applying
+	// Must not reset midway; keep applying
 	if state.Status != StatusClearing && state.Status != StatusApplying {
 		t.Fatalf("state.Status = %q, want applying or clearing", state.Status)
 	}
-	// revision 暂未更新为 3
+	// revision has not been updated to 3 yet
 	var rev sql.NullString
 	_ = db.QueryRow(`select value from settings where key = ?`, UsageCacheAccountingSemanticsRevisionKey).Scan(&rev)
 	if rev.Valid && rev.String == "3" {
 		t.Fatal("revision should not be updated to 3 while applied_rows > 0 in old pass")
 	}
 
-	// 完成当前 pass 的 clearing
+	// Finish clearing for the current pass
 	runUsageCacheAccountingToCompletion(t, repo, 10)
 
-	// 旧 pass 完成后，再次调用 Discover
+	// After the old pass completes, call Discover again
 	state2, err := repo.DiscoverUsageCacheAccounting(context.Background())
 	if err != nil {
 		t.Fatalf("discover after old pass complete: %v", err)
@@ -1255,7 +1255,7 @@ func TestUsageCacheAccountingSemanticsRevision18_5_AppliedMigrationNotResetMidwa
 	if state2.Status != StatusPending {
 		t.Fatalf("state2.Status = %q, want pending for revision 3 pass", state2.Status)
 	}
-	// 跑完新 pass
+	// Run the new pass to completion
 	runUsageCacheAccountingToCompletion(t, repo, 10)
 	assertAccounting(t, db, "devin-838", "read_included_creation_separate", 1767, 229788, 228021, 0, 231563)
 	assertRevision(t, db, "3")
@@ -1315,7 +1315,7 @@ func TestUsageCacheAccountingSemanticsRevision18_7_ActiveStatePersistsRevisionWi
 		t.Run(tc.name, func(t *testing.T) {
 			db := openMigrationTestDB(t)
 
-			// 数据库中无任何 Devin cache row，只有常规 OpenAI 记录
+			// No Devin cache rows exist in the database, only regular OpenAI records
 			insertAccountingEvent(t, db, accountingFixture{
 				Hash:             "openai-normal",
 				Provider:         "openai",
@@ -1332,7 +1332,7 @@ func TestUsageCacheAccountingSemanticsRevision18_7_ActiveStatePersistsRevisionWi
 				RawJSON:          `{"tokens":{"input_tokens":100,"cache_read_tokens":20,"total_tokens":100}}`,
 			})
 
-			// 模拟 migration 处于活跃状态，且 revision 尚未设置
+			// Simulate migration being active with revision not yet set
 			nowMS := time.Now().UnixMilli()
 			if _, err := db.Exec(`update usage_data_migrations set
 				status = ?, last_event_id = 1, target_event_id = 10,
@@ -1354,10 +1354,10 @@ func TestUsageCacheAccountingSemanticsRevision18_7_ActiveStatePersistsRevisionWi
 				t.Fatalf("state.Status = %q, want %q", state.Status, tc.status)
 			}
 
-			// 验证 revision 确实在事务提交后持久化（不是仅在当前未提交的事务中可见）
+			// Verify revision is persisted after the transaction commits (not only visible in the current uncommitted transaction)
 			assertRevision(t, db, "3")
 
-			// 再次调用 Discover，确认状态依然保持当前 active 状态，不被重置
+			// Call Discover again to confirm the state remains active and is not reset
 			state2, err := repo.DiscoverUsageCacheAccounting(context.Background())
 			if err != nil {
 				t.Fatalf("second discover: %v", err)
@@ -1437,16 +1437,16 @@ func TestUsageCacheAccountingSemanticsRevision18_8_HistoricalDevinPredicates(t *
 			db := openMigrationTestDB(t)
 			markMigrationCompleted(t, db)
 
-			// 插入该历史 Devin event
+			// Insert that historical Devin event
 			insertAccountingEvent(t, db, tt.fixture)
 
-			// 此时 revision 尚未设为 3
+			// revision is not yet set to 3 at this point
 			if _, err := db.Exec(`delete from settings where key = ?`, UsageCacheAccountingSemanticsRevisionKey); err != nil {
 				t.Fatalf("clear revision: %v", err)
 			}
 
 			repo := New(db)
-			// Discover 必须识别为 affected Devin row，并触发重新扫描（从 discovering -> pending）
+			// Discover must identify it as an affected Devin row and trigger a rescan (discovering -> pending)
 			state, err := repo.DiscoverUsageCacheAccounting(context.Background())
 			if err != nil {
 				t.Fatalf("discover: %v", err)
@@ -1455,7 +1455,7 @@ func TestUsageCacheAccountingSemanticsRevision18_8_HistoricalDevinPredicates(t *
 				t.Fatalf("state = %#v, want pending target=1", state)
 			}
 
-			// 执行至完成
+			// Run to completion
 			runUsageCacheAccountingToCompletion(t, repo, 10)
 			assertAccounting(t, db, tt.fixture.Hash, "read_included_creation_separate",
 				tt.fixture.Input-tt.fixture.CacheRead,

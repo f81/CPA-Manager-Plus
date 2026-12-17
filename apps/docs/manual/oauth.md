@@ -1,10 +1,10 @@
-# OAuth 登录
+# OAuth Login
 
-OAuth 登录页面用于添加或重新授权账号。它解决的是“如何拿到并保存可用凭证”，账号保存后的启停、批量维护和状态判断请到 [凭证管理](./accounts.md)。
+OAuth Login adds or reauthorizes accounts. It answers "how do I get a usable credential saved?" Account enablement, batch maintenance, and status decisions belong in [Accounts](./accounts.md).
 
-## 支持的入口
+## Available Entries
 
-页面会根据当前 CPA 和插件能力展示可用登录方式，常见入口包括：
+The page shows login methods based on CPA and plugin capabilities. Common entries include:
 
 - Codex OAuth
 - Anthropic / Claude OAuth
@@ -12,64 +12,64 @@ OAuth 登录页面用于添加或重新授权账号。它解决的是“如何�
 - Kimi OAuth
 - xAI OAuth
 - Devin OAuth
-- Muse / Meta OAuth（Device Flow）
+- Muse / Meta OAuth (Device Flow)
 - iFlow OAuth
-- 插件提供的 OAuth
-- Vertex 凭证导入
+- Plugin-provided OAuth
+- Vertex credential import
 
-某些入口只在对应运行时能力存在时显示。看不到入口时，先检查 CPA 版本、插件状态和配置。
+Some entries appear only when the runtime supports them. If an entry is missing, check CPA version, plugin status, and configuration.
 
-## 标准登录流程
+## Standard Flow
 
-1. 点击目标提供商的登录按钮。
-2. 在授权页面完成登录和授权。
-3. 等待面板轮询认证状态。
-4. 成功后打开凭证管理，确认凭证已经保存。
-5. 发一条低成本请求，到 [请求监控](./monitoring.md) 确认请求成功。
+1. Click the provider login button.
+2. Complete login and authorization in the provider page.
+3. Wait for the panel to poll auth state.
+4. After success, open Accounts and confirm the credential was saved.
+5. Send one low-cost request and confirm it in [Monitoring](./monitoring.md).
 
-OAuth 成功不等于请求一定成功。保存后还要检查提供商配置、认证文件绑定、模型规则和配额状态。
+OAuth success does not guarantee request success. After saving, still check provider configuration, auth-file binding, model rules, and quota state.
 
 ## Muse / Meta Device Flow
 
-Muse / Meta 使用设备授权流程，不依赖浏览器回调到本机：
+Muse / Meta uses a device authorization flow and does not require a localhost browser callback:
 
-1. 点击 **Muse (Meta)** 登录入口。
-2. 按页面提示打开验证地址并输入设备码。
-3. 在 Meta 完成授权后返回 CPAMP；面板会轮询认证状态并保存认证文件。
-4. 打开[凭证管理](./accounts.md)确认账号，再按需刷新配额。
+1. Click the **Muse (Meta)** login entry.
+2. Open the verification page and enter the device code shown by CPAMP.
+3. Complete authorization with Meta, then return to CPAMP; the panel polls the auth state and saves the auth file.
+4. Open [Accounts](./accounts.md) to confirm the account and refresh quota when needed.
 
-Muse / Meta OAuth 保存的是账号认证凭证，其中的 DCA 只用于认证和账号/配额相关流程，**不是** Meta 推理 API Key。不要把 `dca:` 凭证填入 AI Provider 的 API Key 或 `Authorization` Header；模型推理应使用独立的 `meta-api-key` 配置。
+Muse / Meta OAuth stores an account credential whose DCA is used only for authentication and account/quota flows. It is **not** a Meta inference API key. Do not place a `dca:` credential in an AI Provider API key or `Authorization` header; model inference uses a separate `meta-api-key` configuration.
 
-当前凭证详情页不提供 Meta 一键重新授权入口；需要重新授权时回到 OAuth 页面重新执行 Device Flow。完整 Muse / Meta 支持需要 CPA `v7.3.4+`。
+Accounts does not currently expose one-click Meta reauthorization. Return to OAuth Login and repeat Device Flow when reauthorization is needed. Full Muse / Meta support requires CPA `v7.3.4+`.
 
-## 远程浏览器回调
+## Remote Browser Callback
 
-如果 CPAMP 跑在远程服务器，授权页面可能跳回 `http://localhost:...`。这种情况下：
+If CPAMP runs on a remote server, the provider may redirect to `http://localhost:...`. In that case:
 
-1. 在浏览器地址栏复制完整回调 URL。
-2. 粘贴到页面里的回调 URL 输入框。
-3. 提交后等待认证状态更新。
-4. 如果提示升级或接口不可用，检查 CPA 版本和管理接口。
+1. Copy the full callback URL from the browser address bar.
+2. Paste it into the callback URL field.
+3. Submit it and wait for auth state to update.
+4. If the page reports an upgrade or API issue, check CPA version and management API availability.
 
-只粘贴完整回调 URL，不要手动截取 `code` 或 `state`，否则容易造成状态不匹配。
+Paste the full callback URL. Do not manually extract `code` or `state`; that can break state matching.
 
-## Vertex 凭证导入
+## Vertex Credential Import
 
-Vertex 场景通常需要导入服务账号文件，并填写 location。导入后检查结果里的项目、邮箱、location 和文件名是否正确。
+Vertex usually requires a service-account file and a location. After import, check the returned project, email, location, and file name.
 
-如果导入成功但请求失败，通常要同时检查 [AI 提供商](./ai-providers.md) 中的 Vertex 配置和认证文件中的项目 ID。
+If import succeeds but requests fail, check both [AI Providers](./ai-providers.md) for Vertex routing and Accounts for project ID.
 
-## 重新授权
+## Reauthorize
 
-遇到以下情况时优先重新授权：
+Reauthorize when:
 
-- 凭证管理提示账号需要重新登录。
-- 请求监控出现 `token_revoked`、`invalidated oauth token` 或类似摘要。
-- Codex 巡检建议重新登录。
-- 上游账号密码、组织或授权范围发生变化。
+- Accounts says the credential needs login again.
+- Monitoring shows `token_revoked`, `invalidated oauth token`, or a similar summary.
+- Codex Inspection recommends reauth.
+- The upstream account password, organization, or authorization scope changed.
 
-重新授权后，不要立即删除旧文件。先确认新文件可用，再清理明确失效的账号。
+After reauth, do not immediately delete old files. Confirm the new file works first, then clean up accounts that are clearly invalid.
 
-## 安全建议
+## Security Notes
 
-授权链接、回调 URL 和认证文件都可能包含敏感信息。不要在公开 issue 或聊天中贴完整内容。需要协助排障时，提供脱敏后的错误摘要和认证流程阶段即可。
+Authorization links, callback URLs, and auth files can contain sensitive data. Do not paste full values into public issues or chats. For troubleshooting, describe the stage and share sanitized errors.

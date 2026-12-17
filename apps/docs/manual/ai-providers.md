@@ -1,23 +1,23 @@
 ---
-title: AI 提供商管理
-description: 在 CPA Manager Plus 中管理 Gemini、Codex、Claude、Vertex、xAI、Meta / Muse 和 OpenAI-compatible Provider，配置优先级、权重、模型、代理、Header 与密钥测试。
+title: AI Provider Management
+description: Manage Gemini, Codex, Claude, Vertex, xAI, Meta / Muse, and OpenAI-compatible CPA providers with priorities, weights, models, proxies, headers, and key testing.
 ---
 
-# AI 提供商管理
+# AI Provider Management
 
-AI 提供商页面决定 CPA 如何把客户端请求路由到上游模型服务。这里配置的是 CPA Provider，不是 CPAMP 管理员登录，也不是 CPA Management Key。
+The AI Providers page controls how CPA routes client requests to upstream model services. These are CPA provider settings, not the CPAMP admin login or CPA Management Key.
 
-打开 [AI Providers Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/ai-providers) 可以查看虚构配置，不会连接真实 Provider。
+Open the [AI Providers Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/ai-providers) to inspect fictional configuration without contacting a real provider.
 
-## 最常用流程
+## Most Common Workflow
 
-1. 点击新增并选择 Provider 类型。
-2. 填写 Base URL 和凭证，或选择对应的 OAuth / 认证文件。
-3. 填写要让客户端使用的模型名或别名。
-4. 保存后执行页面提供的模型或密钥测试。
-5. 发送一条低成本真实请求，并到[请求监控](./monitoring.md)确认结果。
+1. Select Add and choose a provider type.
+2. Enter the base URL and credential, or choose the related OAuth / Auth File flow.
+3. Enter model names or aliases that clients should use.
+4. Save and run an available model or key test.
+5. Send a low-cost real request and confirm it in [Monitoring](./monitoring.md).
 
-## 支持的配置类型
+## Supported Configuration Types
 
 - Gemini / AI Studio
 - Codex API Key
@@ -26,71 +26,71 @@ AI 提供商页面决定 CPA 如何把客户端请求路由到上游模型服务
 - xAI API Key
 - Meta API Key (`meta-api-key`)
 - OpenAI-compatible
-- CPA 当前版本暴露的其他兼容配置
+- Other compatible configuration exposed by the current CPA version
 
-不同类型的字段不完全相同，但都围绕 Base URL、凭证、模型、Header、代理、优先级、权重和启用状态。
+Fields vary by provider, but they generally cover the base URL, credential, models, headers, proxy, priority, weight, and enabled state.
 
-## 新增或编辑 Provider
+## Add Or Edit A Provider
 
-1. 选择 Provider 类型。
-2. 填写 Base URL 和 API Key，或选择对应 OAuth/Auth File 工作流。
-3. 设置清晰的名称；需要关联认证文件时保持账号标识 `auth_index` 稳定。
-4. 配置模型列表、别名、排除规则或 Provider 特定选项。
-5. 保存后执行低成本密钥测试或真实请求。
-6. 到[请求监控](./monitoring.md)确认请求命中了预期 Provider、模型和账号。
+1. Select the provider type.
+2. Enter the base URL and API key, or use the matching OAuth/Auth File workflow.
+3. Use a clear name; when binding an auth file, keep the account identifier `auth_index` stable.
+4. Configure model lists, aliases, exclusions, and provider-specific options.
+5. Save, then run a low-cost key test or real request.
+6. Confirm the provider, model, and account in [Monitoring](./monitoring.md).
 
-## xAI API Key
+## xAI API Keys
 
-当前面板支持管理 CPA `xai-api-key` 配置，包括：
+The panel manages CPA `xai-api-key` entries, including:
 
-- API Key、Base URL、代理和自定义 Header。
-- 模型列表、别名、前缀和排除模型。
-- Provider 优先级、权重和启用状态。
-- 通过 Provider 测试入口验证密钥和模型访问。
+- API key, base URL, proxy, and custom headers.
+- Models, aliases, prefixes, and excluded models.
+- Provider priority, weight, and enabled state.
+- Provider test actions for credential and model access.
 
-xAI API Key 与 xAI/Grok OAuth 凭证不是同一种凭证。OAuth 登录、billing 证据和账号巡检请分别查看 [OAuth 登录](./oauth.md)、[凭证管理](./accounts.md) 和[账号巡检](./codex-inspection.md)。
+An xAI API key is different from an xAI/Grok OAuth credential. See [OAuth Login](./oauth.md), [Accounts](./accounts.md), and [Account Inspection](./codex-inspection.md) for OAuth, billing evidence, and account health.
 
-## Meta / Muse API Key
+## Meta / Muse API Keys
 
-当前面板支持管理 CPA `meta-api-key` 配置，用于 Meta 模型推理：
+The panel manages CPA `meta-api-key` entries for Meta model inference:
 
-- 默认 Base URL 为 `https://api.meta.ai/v1`。
-- 模型发现与连通性检查使用 `GET /v1/models`。
-- 支持 API Key、代理、自定义 Header、模型映射/排除、优先级、权重、启停、冷却与重试等现有 Provider 能力。
-- Muse / Meta OAuth 的 DCA 凭证与推理 API Key 严格分离。
+- The default base URL is `https://api.meta.ai/v1`.
+- Model discovery and connectivity checks use `GET /v1/models`.
+- Existing provider controls cover API keys, proxy, custom headers, model mapping/exclusions, priority, weight, enablement, cooldown, and retries.
+- Muse / Meta OAuth DCA credentials remain strictly separate from inference API keys.
 
-不要把 `dca:` 或 `Bearer dca:` 凭证填入 API Key 或自定义 `Authorization` Header。CPAMP 会在发起网络请求前拒绝这类混用。账号登录与配额请使用 [OAuth 登录](./oauth.md) 和[凭证管理](./accounts.md)。
+Do not place a `dca:` or `Bearer dca:` credential in the API key field or a custom `Authorization` header. CPAMP rejects that credential mix before network access. Use [OAuth Login](./oauth.md) and [Accounts](./accounts.md) for account login and quota.
 
-完整 Muse / Meta Provider 管理需要 CPA `v7.3.4+`。
+Full Muse / Meta provider management requires CPA `v7.3.4+`.
 
-## 优先级、权重与并发保存
+## Priority, Weight, And Concurrent Saves
 
-Provider 表格支持直接调整优先级。数值只影响 CPA 当前支持的路由排序，不代表健康状态或成本优先级。
+Provider priority can be edited directly in the table. It affects routing order supported by CPA; it is not a health or cost priority.
 
-使用 `weighted-round-robin` 时，CPA 会先选择当前最高且可用的优先级层级，再按照该层级内各凭证的权重分配请求；低优先级凭证不会因为权重更高而跨层参与。未填写权重时默认为 `1`，最大值为 `1,000,000`，非正数表示在加权轮询下排除该凭证。清空输入会移除显式权重并恢复默认值。
+With `weighted-round-robin`, CPA first selects the highest currently available priority tier, then distributes requests by credential weight inside that tier. A credential with a larger weight cannot cross into a higher priority tier. An omitted weight defaults to `1`, the maximum is `1,000,000`, and a non-positive value excludes the credential while weighted round robin is active. Clearing the input removes the explicit weight and restores the default.
 
-权重只有在配置中心启用加权轮询、且 CPA 版本支持 weighted routing 时才生效。旧版 CPA 可能忽略或拒绝新策略与权重字段。
+Weights take effect only when Weighted Round Robin is enabled in Configuration and the CPA version supports weighted routing. Older CPA versions may ignore or reject the new strategy and weight fields.
 
-保存时 CPAMP 会尽量复用精确的单项更新接口并刷新配置缓存。若配置在其他浏览器或进程中同时修改，保存前重新加载页面，避免用旧快照覆盖新配置。
+CPAMP uses targeted update APIs where available and refreshes configuration caches after saves. Reload before editing if another browser or process may have changed the same configuration.
 
-## 模型与密钥测试
+## Model And Key Testing
 
-- 模型获取会使用当前 Provider 的 Base URL、API Key、Header 和代理配置。
-- OpenAI-compatible、Codex、Claude 和 xAI 等配置可以根据页面能力执行密钥或模型测试。
-- 测试成功只证明当前测试请求成功，不代表所有模型、地区、账号状态和长期配额都可用。
-- 测试失败时完整错误只应在已认证的本地面板中查看，不要把 API Key 或原始凭证贴到 Issue。
+- Model discovery uses the provider base URL, API key, headers, and proxy.
+- OpenAI-compatible, Codex, Claude, and xAI entries can expose key or model testing depending on the current panel and CPA capability.
+- A successful test proves only that test request; it does not guarantee every model, region, account state, or future quota window.
+- Inspect failures only in the authenticated local panel. Never paste API keys or raw credentials into an issue.
 
-## 保存后验证
+## Verify After Saving
 
-1. 发一条低成本真实请求。
-2. 在请求监控确认 Provider、模型、账号和状态码。
-3. 如果成本为空，检查[模型价格](./model-prices.md)。
-4. 如果像认证或额度问题，检查[凭证管理](./accounts.md)和[账号处理队列](./account-actions.md)。
-5. 如果页面没有请求事件，先排查采集链路，而不是反复修改 Provider。
+1. Send a low-cost real request.
+2. Confirm provider, model, account, and status in Monitoring.
+3. If cost is missing, check [Model Prices](./model-prices.md).
+4. For credential or quota failures, check [Accounts](./accounts.md) and the [Account Action Queue](./account-actions.md).
+5. If no event appears, troubleshoot collection before repeatedly changing the provider.
 
-## 配置边界
+## Configuration Boundaries
 
-- Provider 配置决定 CPA 如何请求上游，不决定 CPAMP 的登录方式。
-- 模型别名、Provider 模型名和价格表名称可能不同，需要分别维护。
-- 不要把 CPA Management Key、CPAMP Admin Key 和普通模型 API Key 混用。
-- Provider 能力取决于当前 CPA 版本；旧版本可能忽略或拒绝新字段。
+- Provider configuration controls CPA upstream requests, not CPAMP authentication.
+- Client aliases, provider model names, and price-table names may differ and require separate mapping.
+- Do not mix CPA Management Keys, CPAMP Admin Keys, and ordinary model API keys.
+- Provider support depends on the current CPA version; older versions may ignore or reject newer fields.

@@ -1,5 +1,5 @@
 /**
- * 可用模型获取
+ * Available models API
  */
 
 import axios from 'axios';

@@ -42,7 +42,7 @@ describe('filterAndSortProviderRows', () => {
 
   it('sorts enabled priorities low to high when requested', () => {
     const result = filterAndSortProviderRows(buildCodexRows(), { sortDirection: 'asc' });
-    // 停用组同样按规则排序：disabled-unset(0) 在 disabled-highest(99) 之前
+    // Disabled rows are sorted by the same rules: disabled-unset(0) before disabled-highest(99)
     expect(result.map((row) => row.originalIndex)).toEqual([4, 1, 0, 2, 3, 6, 5]);
   });
 

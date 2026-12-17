@@ -1,9 +1,9 @@
 /**
- * 验证工具函数
+ * Validation utilities
  */
 
 /**
- * 验证 URL 格式
+ * Validate URL format
  */
 export function isValidUrl(url: string): boolean {
   try {
@@ -15,28 +15,28 @@ export function isValidUrl(url: string): boolean {
 }
 
 /**
- * 验证 API Base URL
+ * Validate API base URL
  */
 export function isValidApiBase(apiBase: string): boolean {
   if (!apiBase) return false;
 
-  // 允许 http/https 协议
+  // Allow http/https protocols
   const urlPattern = /^https?:\/\/.+/i;
   return urlPattern.test(apiBase);
 }
 
 /**
- * 验证 API Key 格式
+ * Validate API key format
  */
 export function isValidApiKey(key: string): boolean {
   if (!key || key.length < 8) return false;
 
-  // 基础验证：不包含空格
+  // Basic validation: no whitespace
   return !/\s/.test(key);
 }
 
 /**
- * 验证 API Key 字符集（仅允许 ASCII 可见字符）
+ * Validate API key character set (ASCII printable characters only)
  */
 export function isValidApiKeyCharset(key: string): boolean {
   if (!key) return false;
@@ -44,7 +44,7 @@ export function isValidApiKeyCharset(key: string): boolean {
 }
 
 /**
- * 验证 JSON 格式
+ * Validate JSON format
  */
 export function isValidJson(str: string): boolean {
   try {
@@ -56,7 +56,7 @@ export function isValidJson(str: string): boolean {
 }
 
 /**
- * 验证 Email 格式
+ * Validate email format
  */
 export function isValidEmail(email: string): boolean {
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

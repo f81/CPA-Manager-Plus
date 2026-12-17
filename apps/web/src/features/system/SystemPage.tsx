@@ -68,7 +68,7 @@ export function SystemPage() {
 }
 
 function SystemPageContent() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { showNotification, showConfirmation } = useNotificationStore();
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const auth = useAuthStore();
@@ -103,10 +103,7 @@ function SystemPageContent() {
 
   const apiKeysCache = useRef<string[]>([]);
 
-  const otherLabel = useMemo(
-    () => (i18n.language?.toLowerCase().startsWith('zh') ? '其他' : 'Other'),
-    [i18n.language]
-  );
+  const otherLabel = 'Other';
   const groupedModels = useMemo(() => classifyModels(models, { otherLabel }), [models, otherLabel]);
   const getIconForCategory = (categoryId: string): string | null => {
     const iconEntry = MODEL_CATEGORY_ICONS[categoryId];

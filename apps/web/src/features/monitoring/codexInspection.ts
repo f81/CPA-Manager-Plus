@@ -293,7 +293,7 @@ export interface CodexInspectionSession {
 }
 
 export class CodexInspectionStoppedError extends Error {
-  constructor(message: string = '巡检已停止') {
+  constructor(message: string = 'Inspection stopped') {
     super(message);
     this.name = 'CodexInspectionStoppedError';
   }
@@ -547,7 +547,7 @@ export const createCodexInspectionSession = ({
           emitResultsChange(inspectionResult);
         })
         .catch((error) => {
-          const message = error instanceof Error ? error.message : String(error || '探测失败');
+          const message = error instanceof Error ? error.message : String(error || 'Probe failed');
           onLog?.(
             'warning',
             translate('monitoring.codex_inspection_log_unexpected_error', {
@@ -565,7 +565,7 @@ export const createCodexInspectionSession = ({
           const fallbackResult: CodexInspectionResultItem = {
             ...account,
             action: 'keep',
-            actionReason: '探测异常，保留账号',
+            actionReason: 'Probe failed; keeping account',
             statusCode: null,
             usedPercent: null,
             isQuota: false,
@@ -660,7 +660,7 @@ export const createCodexInspectionSession = ({
     }
 
     if (status === 'completed') {
-      return Promise.reject(new Error('巡检已结束，请重新开始'));
+      return Promise.reject(new Error('Inspection finished; please start again'));
     }
 
     if (status === 'running') {
@@ -676,7 +676,7 @@ export const createCodexInspectionSession = ({
     }
 
     if (status === 'stopped') {
-      return Promise.reject(new CodexInspectionStoppedError('巡检已停止，请重新开始'));
+      return Promise.reject(new CodexInspectionStoppedError('Inspection stopped; please start again'));
     }
 
     const currentDeferred = ensureStarted();
@@ -787,7 +787,7 @@ export const inspectCodexAccounts = async ({
 export const buildCodexInspectionError = (message: string) => message;
 
 export const buildExecutionFailureMessage = (outcome: CodexInspectionExecutionOutcome) =>
-  `${outcome.displayAccount}：${outcome.error || '执行失败'}`;
+  `${outcome.displayAccount}: ${outcome.error || 'Execution failed'}`;
 
 export const isSuggestedAction = (item: CodexInspectionResultItem) =>
   !item.actionHandled && item.action !== 'keep';
@@ -805,8 +805,8 @@ export const toReauthDeleteExecutionItem = (
   ...item,
   action: 'delete',
   actionReason: item.actionReason
-    ? `${item.actionReason}；用户选择删除需重新登录账号`
-    : '用户选择删除需重新登录账号',
+    ? `${item.actionReason}; user chose delete, account must sign in again`
+    : 'User chose delete; account must sign in again',
 });
 
 export interface CodexInspectionAutoActionPlan {
@@ -856,8 +856,8 @@ export const resolveCodexInspectionAutoActionPlan = (
           ...item,
           action: 'disable' as const,
           actionReason: item.actionReason
-            ? `${item.actionReason}；自动禁用策略改为禁用账号`
-            : '自动禁用策略改为禁用账号',
+            ? `${item.actionReason}; auto-disable policy changed to disable account`
+            : 'Auto-disable policy changed to disable account',
         }
       : item
   );
@@ -922,7 +922,7 @@ export const resolveCodexInspectionAutoActionPlan = (
           buildAutoActionPreflightOutcome(
             item,
             'needs_review',
-            '巡检结果缺少稳定账号标识，已阻止处理，请人工确认'
+            'Inspection result is missing a stable account identifier; processing blocked for manual review'
           )
         )
       );
@@ -933,7 +933,7 @@ export const resolveCodexInspectionAutoActionPlan = (
           buildAutoActionPreflightOutcome(
             item,
             'needs_review',
-            '同一认证文件下存在多个不同建议动作，文件级处理已阻止，请到凭证管理中手动处理'
+            'Multiple different suggested actions exist for the same auth file; file-level processing blocked, handle manually in Credentials'
           )
         )
       );
@@ -951,7 +951,7 @@ export const resolveCodexInspectionAutoActionPlan = (
           buildAutoActionPreflightOutcome(
             item,
             'skipped',
-            '该认证目标已由另一条结果处理',
+            'This auth target was already handled by another result',
             canonical.key
           )
         )
@@ -1035,7 +1035,7 @@ export const applyCodexInspectionExecutionResult = (
               ? false
               : baseItem.disabled,
         action: 'keep',
-        actionReason: '无需处理',
+        actionReason: 'No action needed',
         error: '',
       };
     })

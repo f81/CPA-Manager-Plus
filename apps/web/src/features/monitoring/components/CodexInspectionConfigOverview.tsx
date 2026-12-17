@@ -16,7 +16,7 @@ type CodexInspectionConfigOverviewProps = {
   hideHeader?: boolean;
 };
 
-// 已存在配置的「读」面板:可点击的 label/value 概览卡,点任意卡片直达对应字段编辑。
+// Read-only panel for existing configuration: clickable label/value overview cards; clicking any card jumps to that field for editing.
 export function CodexInspectionConfigOverview({
   title,
   editLabel,

@@ -9,7 +9,7 @@ import iconOpenaiDark from '@/assets/icons/openai-dark.svg';
 import iconMeta from '@/assets/icons/meta.svg';
 import type { ProviderKind } from './rowData';
 
-/** 品牌名，无需 i18n */
+/** Brand name, no i18n needed */
 export const PROVIDER_KIND_LABELS: Record<ProviderKind, string> = {
   gemini: 'Gemini',
   interactions: 'Interactions',

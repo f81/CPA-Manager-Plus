@@ -1,5 +1,5 @@
 /**
- * 配置相关 API
+ * Configuration API
  */
 
 import { apiClient } from './client';
@@ -8,7 +8,7 @@ import { normalizeConfigResponse } from './transformers';
 
 export const configApi = {
   /**
-   * 获取配置（会进行字段规范化）
+   * Fetch config (normalizes fields)
    */
   async getConfig(): Promise<Config> {
     const raw = await apiClient.get('/config');
@@ -16,54 +16,54 @@ export const configApi = {
   },
 
   /**
-   * 获取原始配置（不做转换）
+   * Fetch raw config (no transformation)
    */
   getRawConfig: () => apiClient.get('/config'),
 
   /**
-   * 更新 Debug 模式
+   * Update debug mode
    */
   updateDebug: (enabled: boolean) => apiClient.put('/debug', { value: enabled }),
 
   /**
-   * 更新代理 URL
+   * Update proxy URL
    */
   updateProxyUrl: (proxyUrl: string) => apiClient.put('/proxy-url', { value: proxyUrl }),
 
   /**
-   * 清除代理 URL
+   * Clear proxy URL
    */
   clearProxyUrl: () => apiClient.delete('/proxy-url'),
 
   /**
-   * 更新重试次数
+   * Update retry count
    */
   updateRequestRetry: (retryCount: number) => apiClient.put('/request-retry', { value: retryCount }),
 
   /**
-   * 配额回退：切换项目
+   * Quota fallback: switch project
    */
   updateSwitchProject: (enabled: boolean) =>
     apiClient.put('/quota-exceeded/switch-project', { value: enabled }),
 
   /**
-   * 配额回退：切换预览模型
+   * Quota fallback: switch preview model
    */
   updateSwitchPreviewModel: (enabled: boolean) =>
     apiClient.put('/quota-exceeded/switch-preview-model', { value: enabled }),
 
   /**
-   * 请求日志开关
+   * Request logging toggle
    */
   updateRequestLog: (enabled: boolean) => apiClient.put('/request-log', { value: enabled }),
 
   /**
-   * 写日志到文件开关
+   * Write logs to file toggle
    */
   updateLoggingToFile: (enabled: boolean) => apiClient.put('/logging-to-file', { value: enabled }),
 
   /**
-   * 获取日志总大小上限（MB）
+   * Get the total log size limit (MB)
    */
   async getLogsMaxTotalSizeMb(): Promise<number> {
     const data = await apiClient.get<Record<string, unknown>>('/logs-max-total-size-mb');
@@ -73,18 +73,18 @@ export const configApi = {
   },
 
   /**
-   * 更新日志总大小上限（MB）
+   * Update the total log size limit (MB)
    */
   updateLogsMaxTotalSizeMb: (value: number) =>
     apiClient.put('/logs-max-total-size-mb', { value }),
 
   /**
-   * WebSocket 鉴权开关
+   * WebSocket authentication toggle
    */
   updateWsAuth: (enabled: boolean) => apiClient.put('/ws-auth', { value: enabled }),
 
   /**
-   * 获取强制模型前缀开关
+   * Get the forced model prefix toggle
    */
   async getForceModelPrefix(): Promise<boolean> {
     const data = await apiClient.get<Record<string, unknown>>('/force-model-prefix');
@@ -92,12 +92,12 @@ export const configApi = {
   },
 
   /**
-   * 更新强制模型前缀开关
+   * Update the forced model prefix toggle
    */
   updateForceModelPrefix: (enabled: boolean) => apiClient.put('/force-model-prefix', { value: enabled }),
 
   /**
-   * 获取路由策略
+   * Get routing strategy
    */
   async getRoutingStrategy(): Promise<string> {
     const data = await apiClient.get<Record<string, unknown>>('/routing/strategy');
@@ -106,7 +106,7 @@ export const configApi = {
   },
 
   /**
-   * 更新路由策略
+   * Update routing strategy
    */
   updateRoutingStrategy: (strategy: string) => apiClient.put('/routing/strategy', { value: strategy }),
 };

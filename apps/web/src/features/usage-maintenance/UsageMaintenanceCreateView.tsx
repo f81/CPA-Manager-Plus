@@ -240,7 +240,7 @@ export function UsageMaintenanceCreateView({
                 <p>
                   {t('usage_maintenance.preview_space_expectation', {
                     defaultValue:
-                      '预计将产生约 {{size}} 可回收空间。注意：SQLite 物理磁盘体积不会即时缩小，需在维护窗口执行离线收缩释放物理空间。',
+                      'Approximately {{size}} of reclaimable space is expected. Note: SQLite does not shrink its physical file immediately; run offline compaction during a maintenance window to release disk space.',
                     size: formatFileSize(preview.estimated_bytes),
                   })}
                 </p>
@@ -256,14 +256,14 @@ export function UsageMaintenanceCreateView({
                 <IconTriangleAlert size={16} aria-hidden="true" />
                 <strong>
                   {t('usage_maintenance.cleanup_recent_warning_title', {
-                    defaultValue: '注意：所选范围包含 14 天内的近期用量数据',
+                    defaultValue: 'Warning: the selected range includes recent usage data from the last 14 days',
                   })}
                 </strong>
               </div>
               <p>
                 {t('usage_maintenance.cleanup_recent_warning_desc', {
                   defaultValue:
-                    '当前选中的清理范围距今不足 14 天。在完成归档校验并确认清理后，近期的单次请求明细将无法在线直接查询（归档副本已完整留存，永久聚合对账指标不受影响）。如需保留近期单次调用明细以便实时排查，建议选择更长的保留天数。',
+                    'The selected cleanup range is within the last 14 days. After archive verification and cleanup confirmation, recent individual request details will no longer be directly queryable online (archive copies are preserved and permanent aggregate reconciliation metrics are unaffected). To keep recent individual request details for live troubleshooting, choose a longer retention period.',
                 })}
               </p>
             </div>

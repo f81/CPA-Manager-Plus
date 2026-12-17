@@ -117,7 +117,7 @@ func TestQuotaAutoDisableCandidateAcceptsXAIIncludedFreeUsageExhausted(t *testin
 				FailBody:         `{"code":"subscription:free-usage-exhausted","error":"You've used all the included free usage for model grok-4.5-build-free for now. Usage resets over a rolling 24-hour window — tokens (actual/limit): 2033137/2000000."}`,
 				AuthFileSnapshot: "xai-auth.json",
 				AuthIndex:        "auth-xai-1",
-				AccountSnapshot:  "[邮箱]",
+				AccountSnapshot:  "[email]",
 				Provider:         "xai",
 			}
 

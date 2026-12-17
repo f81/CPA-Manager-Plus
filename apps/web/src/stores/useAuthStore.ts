@@ -1,6 +1,6 @@
 /**
- * 认证状态管理
- * 从原项目 src/modules/login.js 和 src/core/connection.js 迁移
+ * Authentication state management
+ * Migrated from src/modules/login.js and src/core/connection.js in the original project
  */
 
 import { create } from 'zustand';
@@ -31,7 +31,7 @@ interface AuthStoreState extends AuthState {
   connectionStatus: ConnectionStatus;
   connectionError: string | null;
 
-  // 操作
+  // Actions
   login: (credentials: LoginCredentials) => Promise<LoginResult>;
   logout: () => void;
   checkAuth: () => Promise<boolean>;
@@ -63,8 +63,8 @@ type PendingLegacyAuthSnapshot = {
 };
 
 /**
- * 认证持久化写门控：当存在未经验证的 v1 混淆数据时，延迟/阻止写入 localStorage，
- * 防止因 User-Agent 变动导致错误解密出的 credential 被提前覆写固化为 v2。
+ * Auth persistence write gate: while unverified v1 obfuscated data exists, delay/block writes to localStorage
+ * to prevent credentials decrypted incorrectly due to a User-Agent change from being overwritten and persisted as v2 prematurely.
  */
 let deferAuthPersistence = false;
 let pendingLegacyAuthSnapshot: PendingLegacyAuthSnapshot | null = null;
@@ -154,7 +154,7 @@ const sessionMatchesExpectedRuntime = ({
 export const useAuthStore = create<AuthStoreState>()(
   persist(
     (set, get) => ({
-      // 初始状态
+      // Initial state
       isAuthenticated: false,
       apiBase: '',
       managementKey: '',
@@ -168,15 +168,15 @@ export const useAuthStore = create<AuthStoreState>()(
       connectionStatus: 'disconnected',
       connectionError: null,
 
-      // 恢复会话并自动登录
+      // Restore the session and log in automatically
       restoreSession: (options) => {
         if (restoreSessionPromise) return restoreSessionPromise;
 
         restoreSessionPromise = (async () => {
           if (pendingLegacyAuthSnapshot !== null) {
             if (!legacyAuthSnapshotMatches(pendingLegacyAuthSnapshot)) {
-              // Hydration 期间建立的 snapshot 在进入 restoreSession 前已被其他上下文修改（如另一 tab 成功登录）。
-              // 当前 tab 的内存状态已失效，保持 deferAuthPersistence = true 阻断覆盖写，直接放弃本次旧自动恢复。
+              // The snapshot created during hydration was modified by another context before restoreSession started (e.g. another tab logged in successfully).
+              // This tab's in-memory state is stale; keep deferAuthPersistence = true to block overwrite writes and abandon this stale auto-restore.
               set({
                 connectionStatus: 'disconnected',
               });
@@ -289,9 +289,9 @@ export const useAuthStore = create<AuthStoreState>()(
                     connectionStatus: 'disconnected',
                   });
                 } else {
-                  // 请求期间 shared storage 已被其他上下文更新（如另一个标签页成功登录并写入 v2），
-                  // 当前 401 属于已失效的旧请求结果，不得破坏共享存储中的最新状态。
-                  // 保持 deferAuthPersistence = true 以阻断对 storage 的覆盖写。
+                  // Shared storage was updated by another context during the request (e.g. another tab logged in and wrote v2),
+                  // so this 401 belongs to a stale request result and must not overwrite the latest shared storage state.
+                  // Keep deferAuthPersistence = true to block overwrite writes to storage.
                   set({
                     isAuthenticated: false,
                     connectionStatus: 'disconnected',
@@ -311,7 +311,7 @@ export const useAuthStore = create<AuthStoreState>()(
         return restoreSessionPromise;
       },
 
-      // 登录
+      // Login
       login: async (credentials) => {
         const apiBase = normalizeApiBase(credentials.apiBase);
         const managementKey = credentials.managementKey.trim();
@@ -331,10 +331,10 @@ export const useAuthStore = create<AuthStoreState>()(
               pendingLegacyAuthSnapshot &&
               !legacyAuthSnapshotMatches(pendingLegacyAuthSnapshot)
             ) {
-              // 自动恢复请求期间 shared storage 已被其他上下文更新，当前旧 auto-restore 成功结果已失效，
-              // 不得向共享存储提交认证结果或清除 legacy keys。
-              // 保持 deferAuthPersistence = true 阻断覆盖写。
-              // 注意：不得调用 clearUsageServiceConfig()，stale transaction 严禁修改任何 shared persistent store。
+              // Shared storage was updated by another context during the auto-restore request, so this stale auto-restore result is no longer valid.
+              // Do not commit auth results to shared storage or clear legacy keys.
+              // Keep deferAuthPersistence = true to block overwrite writes.
+              // Note: never call clearUsageServiceConfig(); a stale transaction must not modify any shared persistent store.
               set({
                 isAuthenticated: false,
                 connectionStatus: 'disconnected',
@@ -379,13 +379,13 @@ export const useAuthStore = create<AuthStoreState>()(
           });
           useModelsStore.getState().clearCache();
 
-          // 配置 API 客户端
+          // Configure the API client
           apiClient.setConfig({
             apiBase,
             managementKey,
           });
 
-          // 测试连接 - 获取配置
+          // Test the connection by fetching config
           try {
             await useConfigStore.getState().fetchConfig(undefined, true);
           } catch (error) {
@@ -411,7 +411,7 @@ export const useAuthStore = create<AuthStoreState>()(
             );
           }
 
-          // 登录成功
+          // Login succeeded
           return markAuthenticated();
         } catch (error: unknown) {
           const message =
@@ -429,7 +429,7 @@ export const useAuthStore = create<AuthStoreState>()(
         }
       },
 
-      // 登出
+      // Logout
       logout: () => {
         pendingLegacyRestoreInFlight = false;
         pendingLegacyAuthSnapshot = null;
@@ -457,7 +457,7 @@ export const useAuthStore = create<AuthStoreState>()(
         localStorage.removeItem('isLoggedIn');
       },
 
-      // 检查认证状态
+      // Check authentication state
       checkAuth: async () => {
         const { managementKey, apiBase } = get();
 
@@ -466,7 +466,7 @@ export const useAuthStore = create<AuthStoreState>()(
         }
 
         try {
-          // 重新配置客户端
+          // Reconfigure the client
           apiClient.setConfig({ apiBase, managementKey });
           set({
             supportsPlugin: false,
@@ -475,7 +475,7 @@ export const useAuthStore = create<AuthStoreState>()(
             serverBuildDate: null,
           });
 
-          // 验证连接
+          // Verify the connection
           await useConfigStore.getState().fetchConfig();
 
           set({
@@ -494,7 +494,7 @@ export const useAuthStore = create<AuthStoreState>()(
         }
       },
 
-      // 更新当前会话密钥（例如在线修改 Admin Key 后同步客户端凭据）
+      // Update the current session key (e.g. sync client credentials after changing the Admin Key online)
       updateManagementKey: (nextKey) => {
         const trimmed = nextKey.trim();
         if (!trimmed) {
@@ -509,7 +509,7 @@ export const useAuthStore = create<AuthStoreState>()(
         set({ managementKey: trimmed });
       },
 
-      // 更新服务器版本
+      // Update the server version
       updateServerVersion: (version, buildDate, commit) => {
         set({
           serverVersion: version || null,
@@ -522,7 +522,7 @@ export const useAuthStore = create<AuthStoreState>()(
         set({ supportsPlugin });
       },
 
-      // 更新连接状态
+      // Update the connection status
       updateConnectionStatus: (status, error = null) => {
         set({
           connectionStatus: status,
@@ -566,13 +566,13 @@ export const useAuthStore = create<AuthStoreState>()(
   )
 );
 
-// 监听全局未授权事件
+// Listen for global unauthorized events
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('unauthorized', () => {
-    // pending v1 credential verification 期间，
-    // 中间请求的 401 不一定代表当前 remembered credential 无效，
-    // 尤其 manager_embedded 场景可能是保存的 CPA Management Key 失效；
-    // 此时由 restoreSession / login 错误捕获流程最终裁决认证结果，避免提前 logout 导致写门控过早解除。
+    // While v1 credential verification is pending,
+    // a 401 from an intermediate request does not necessarily mean the current remembered credential is invalid,
+    // especially in manager_embedded mode where the saved CPA Management Key may be stale.
+    // Let restoreSession / login error handling make the final auth decision so an early logout does not lift the write gate prematurely.
     if (deferAuthPersistence) {
       return;
     }

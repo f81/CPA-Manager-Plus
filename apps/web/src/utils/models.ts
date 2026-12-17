@@ -1,6 +1,6 @@
 /**
- * 模型工具函数
- * 迁移自基线 utils/models.js
+ * Model utility functions
+ * Migrated from the baseline utils/models.js
  */
 
 export interface ModelInfo {
@@ -54,7 +54,7 @@ export function normalizeModelList(payload: unknown, { dedupe = false } = {}): M
     const name = entry.id || entry.name || entry.model || entry.value;
     if (!name) return null;
 
-    // 上游的 display_name 只是展示文本，不能当成路由别名：别名会被 CPA 用作对外注册的模型 ID
+    // Upstream display_name is display text only and cannot be treated as a routing alias: aliases are used by CPA as externally registered model IDs
     const alias = entry.alias;
     const displayName = entry.display_name || entry.displayName;
     const description = entry.description || entry.note || entry.comment;
@@ -100,8 +100,8 @@ export function normalizeModelList(payload: unknown, { dedupe = false } = {}): M
 }
 
 /**
- * 发现列表的展示文本：优先显式别名，否则回落到上游展示名。
- * 展示名只用于阅读，不会写进模型条目的别名字段。
+ * Display text for discovery lists: prefer the explicit alias, otherwise fall back to the upstream display name.
+ * Display names are for reading only and are never written to a model entry's alias field.
  */
 export function modelDisplayLabel(model: ModelInfo): string {
   return model?.alias || model?.displayName || '';

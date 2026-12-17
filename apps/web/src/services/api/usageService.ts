@@ -2620,7 +2620,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'skipped',
         success: true,
-        error: '该巡检结果不是可执行动作',
+        error: 'This inspection result is not an executable action',
       };
     }
     if (currentStatus === 'success') {
@@ -2629,7 +2629,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'skipped',
         success: true,
-        error: '该建议动作已执行成功',
+        error: 'This suggested action has already succeeded',
       };
     }
     if (currentStatus === 'skipped') {
@@ -2638,7 +2638,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'skipped',
         success: true,
-        error: '该建议动作已跳过',
+        error: 'This suggested action was skipped',
       };
     }
     if (currentStatus === 'needs_review') {
@@ -2647,7 +2647,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'needs_review',
         success: true,
-        error: '该建议动作需要到凭证管理中人工处理',
+        error: 'This suggested action requires manual handling in Credentials',
       };
     }
     const fileName = result.fileName.trim();
@@ -2657,7 +2657,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'failed',
         success: false,
-        error: '认证文件名为空，无法执行',
+        error: 'Auth file name is empty; cannot execute',
       };
     }
     if (
@@ -2675,7 +2675,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'needs_review',
         success: true,
-        error: '巡检结果缺少稳定账号标识，已阻止处理，请人工确认',
+        error: 'Inspection result is missing a stable account identifier; processing blocked for manual review',
       };
     }
     const sourceFilePlan = sourceFilePlans.get(fileName);
@@ -2688,7 +2688,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'skipped',
         success: true,
-        error: '该认证目标已由另一条结果处理',
+        error: 'This auth target was already handled by another result',
       };
     }
     if (
@@ -2701,7 +2701,7 @@ const getDemoCodexInspectionActionsResponse = (
         status: 'needs_review',
         success: true,
         error:
-          '认证凭证缺少唯一 runtime ID，或 runtime ID 与物理文件选择器冲突，已阻止状态修改，请人工确认',
+          'Credential is missing a unique runtime ID or its runtime ID conflicts with the physical file selector; status change blocked for manual review',
       };
     }
     const group = groupByResultID.get(result.id) ?? {
@@ -2715,7 +2715,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'needs_review',
         success: true,
-        error: '同一认证文件下存在多个不同建议动作，文件级处理已阻止，请到凭证管理中手动处理',
+        error: 'Multiple different suggested actions exist for the same auth file; file-level processing blocked, handle manually in Credentials',
       };
     }
     if (seenGroupKeys.has(group.key)) {
@@ -2724,7 +2724,7 @@ const getDemoCodexInspectionActionsResponse = (
         action,
         status: 'skipped',
         success: true,
-        error: '该认证目标已由另一条结果处理',
+        error: 'This auth target was already handled by another result',
       };
     }
     seenGroupKeys.add(group.key);
@@ -2749,7 +2749,7 @@ const getDemoCodexInspectionActionsResponse = (
   });
 
   detail.logs.push(
-    createLog('info', '手动处理账号开始', {
+    createLog('info', 'Manual account processing started', {
       requestedCount: resultIds.length,
       actionCount,
     })
@@ -2761,7 +2761,7 @@ const getDemoCodexInspectionActionsResponse = (
       detail.logs.push(
         createLog(
           failed ? 'error' : outcome.status === 'needs_review' ? 'warning' : 'info',
-          failed ? '手动处理账号失败' : '手动处理账号跳过',
+          failed ? 'Manual account action failed' : 'Manual account action skipped',
           {
             fileName: outcome.result.fileName,
             displayAccount: outcome.result.displayAccount,
@@ -2799,7 +2799,7 @@ const getDemoCodexInspectionActionsResponse = (
     .filter((outcome) => outcome.status === 'success')
     .forEach((outcome) => {
       detail.logs.push(
-        createLog('success', '手动处理账号成功', {
+        createLog('success', 'Manual account action succeeded', {
           fileName: outcome.result.fileName,
           displayAccount: outcome.result.displayAccount,
           action: outcome.action,
@@ -2819,7 +2819,7 @@ const getDemoCodexInspectionActionsResponse = (
   detail.logs.push(
     createLog(
       outcomeSummary.failed > 0 || outcomeSummary.needsReview > 0 ? 'warning' : 'success',
-      '手动处理账号完成',
+      'Manual account processing completed',
       {
         successCount: outcomeSummary.success,
         failedCount: outcomeSummary.failed,
@@ -2833,7 +2833,7 @@ const getDemoCodexInspectionActionsResponse = (
   detail.run.enabledCount = detail.results.length - detail.run.disabledCount;
   detail.run.error =
     outcomeSummary.failed > 0
-      ? `${outcomeSummary.failed} 个手动处理动作执行失败，详见巡检日志`
+      ? `${outcomeSummary.failed} manual actions failed; see inspection logs`
       : undefined;
   detail.run.updatedAtMs = completedAt;
   const nextDetail = replaceDemoCodexInspectionRunState(detail);
@@ -3129,12 +3129,12 @@ export const usageServiceApi = {
       detail.run.cancellable = false;
       detail.run.finishedAtMs = completedAt;
       detail.run.updatedAtMs = completedAt;
-      detail.run.error = '用户主动取消巡检';
+      detail.run.error = 'Cancelled by user';
       detail.logs.push({
         id: detail.logs.reduce((maximum, entry) => Math.max(maximum, entry.id), 0) + 1,
         runId,
         level: 'warning',
-        message: '凭证健康巡检已取消',
+        message: 'Credential health inspection cancelled',
         detail: { status: 'cancelled' },
         createdAtMs: completedAt,
       });

@@ -76,10 +76,10 @@ const compareRows = (
 };
 
 /**
- * 过滤 + 排序统一行集合。
- * 停用配置始终排在启用配置之后；两组分别按同一排序规则比较
- * （与旧 Codex 区“停用组保持源顺序”不同，此处对停用组同样排序，行为更一致），
- * 平局时保持原始顺序（kind 维度按 buildProviderRows 的拼接顺序稳定）。
+ * Filter and sort the row set uniformly.
+ * Disabled configs always sort after enabled configs; each group uses the same sort rules
+ * (unlike the old Codex section where the disabled group preserved source order, disabled rows are sorted here too for consistency).
+ * Ties keep original order (the kind dimension is stable in buildProviderRows concatenation order).
  */
 export function filterAndSortProviderRows(
   rows: ProviderRow[],

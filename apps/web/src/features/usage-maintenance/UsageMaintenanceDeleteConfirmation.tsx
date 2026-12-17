@@ -66,7 +66,7 @@ export function UsageMaintenanceDeleteConfirmation({
         </div>
       ) : null}
 
-      {/* 1. 核心决策指标卡片 (Hero Metric Card) */}
+      {/* 1. Hero metric card */}
       <div className={styles.heroCard}>
         <div className={styles.heroPrimary}>
           <div className={styles.metricItem}>
@@ -103,7 +103,7 @@ export function UsageMaintenanceDeleteConfirmation({
           </div>
         </div>
 
-        {/* 元信息条 */}
+        {/* Meta row */}
         <div className={styles.metaRow}>
           <div className={styles.metaTask}>
             <span className={styles.metaLabel}>
@@ -154,9 +154,9 @@ export function UsageMaintenanceDeleteConfirmation({
         </div>
       </div>
 
-      {/* 2. 结构化对比卡片：安全保障 vs 受限影响 */}
+      {/* 2. Structured comparison cards: safeguards vs limited impact */}
       <div className={styles.comparisonGrid}>
-        {/* 安全与保障卡片 */}
+        {/* Safety and safeguards card */}
         <div className={styles.guaranteeCard}>
           <div className={styles.cardHeader}>
             <div className={styles.headerIconSuccess}>
@@ -194,7 +194,7 @@ export function UsageMaintenanceDeleteConfirmation({
           </ul>
         </div>
 
-        {/* 影响与受限说明卡片 */}
+        {/* Impact and limitations card */}
         <div className={styles.limitationCard}>
           <div className={styles.cardHeader}>
             <div className={styles.headerIconWarning}>
@@ -233,7 +233,7 @@ export function UsageMaintenanceDeleteConfirmation({
         </div>
       </div>
 
-      {/* 3. 确认复选框卡片：直接使用 SelectionCheckbox 作为根交互容器，杜绝点击事件双触发 */}
+      {/* 3. Confirmation checkbox card: use SelectionCheckbox directly as the root interactive container to prevent duplicate click handling */}
       {onToggleAcknowledged ? (
         <SelectionCheckbox
           checked={Boolean(acknowledged)}

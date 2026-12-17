@@ -1,5 +1,5 @@
 /**
- * 版本相关 API
+ * Version API
  */
 
 import axios from 'axios';

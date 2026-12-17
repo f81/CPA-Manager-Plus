@@ -1272,7 +1272,7 @@ export function OAuthPage() {
           );
         })}
 
-        {/* Vertex JSON 登录 */}
+        {/* Vertex JSON login */}
         <Card
           title={
             <span className={styles.cardTitle}>

@@ -891,7 +891,7 @@ describe('cache input accounting semantics', () => {
   });
 
   it('prices Devin cache without provider-specific logic in pricing', () => {
-    // 针对 input=53, read=50, creation=14361:
+    // For input=53, read=50, creation=14361:
     // canonical totalInput = 14414, cacheRead = 50, cacheCreation = 14361
     // pricing promptTokens = 14414 - 50 - 14361 = 3
     const accounting = normalizeCacheAccounting({

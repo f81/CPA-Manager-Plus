@@ -215,7 +215,7 @@ export function UsageMaintenanceOverviewView({
             </dd>
             <small className={styles.cardSub}>
               {t('usage_maintenance.advanced_sqlite_note_short', {
-                defaultValue: '离线收缩可释放磁盘空间',
+                defaultValue: 'Offline compaction can reclaim disk space',
               })}
             </small>
             {!stale &&
@@ -388,12 +388,12 @@ export function UsageArchiveHistoryView({
               type="search"
               className={styles.searchInput}
               placeholder={t('usage_maintenance.search_runs_placeholder', {
-                defaultValue: '搜索任务 ID / 状态…',
+                defaultValue: 'Search task ID / status…',
               })}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label={t('usage_maintenance.search_runs_placeholder', {
-                defaultValue: '搜索任务 ID / 状态…',
+                defaultValue: 'Search task ID / status…',
               })}
             />
             {searchQuery ? (
@@ -401,8 +401,8 @@ export function UsageArchiveHistoryView({
                 type="button"
                 className={styles.searchClearBtn}
                 onClick={() => setSearchQuery('')}
-                title={t('common.clear', { defaultValue: '清空' })}
-                aria-label={t('common.clear', { defaultValue: '清空' })}
+                title={t('common.clear', { defaultValue: 'Clear' })}
+                aria-label={t('common.clear', { defaultValue: 'Clear' })}
               >
                 <IconX size={12} />
               </button>
@@ -418,14 +418,14 @@ export function UsageArchiveHistoryView({
               <th>{t('usage_maintenance.technical_mode')}</th>
               <th>
                 <span className={styles.thWithHelp}>
-                  {t('usage_maintenance.cutoff_short', { defaultValue: '归档截止点' })}
+                  {t('usage_maintenance.cutoff_short', { defaultValue: 'Archive cutoff' })}
                   <span
                     className={styles.helpIcon}
                     title={t('usage_maintenance.resolved_cutoff_hint', {
-                      defaultValue: '更早事件进入归档，更新事件继续在线保留。',
+                      defaultValue: 'Older events move to the archive; newer events remain online.',
                     })}
                     aria-label={t('usage_maintenance.resolved_cutoff_hint', {
-                      defaultValue: '更早事件进入归档，更新事件继续在线保留。',
+                      defaultValue: 'Older events move to the archive; newer events remain online.',
                     })}
                   >
                     <IconCircleHelp size={13} />
@@ -445,10 +445,10 @@ export function UsageArchiveHistoryView({
                 <td colSpan={6} className={styles.emptyTable}>
                   {archiveList.runs.length > 0
                     ? t('usage_maintenance.no_matching_runs', {
-                        defaultValue: '未找到匹配的任务记录',
+                        defaultValue: 'No matching task records found',
                       })
                     : t('usage_maintenance.no_archive_records', {
-                        defaultValue: '暂无归档记录',
+                        defaultValue: 'No archive records yet',
                       })}
                 </td>
               </tr>
@@ -507,7 +507,7 @@ export function UsageArchiveHistoryView({
                         {run.event_count.toLocaleString(i18n.language)}
                         <span className={styles.numericUnit}>
                           {' '}
-                          {t('usage_maintenance.events_suffix', { defaultValue: '条' })}
+                          {t('usage_maintenance.events_suffix', { defaultValue: 'events' })}
                         </span>
                       </strong>
                       <div className={styles.metricTags}>
@@ -523,7 +523,7 @@ export function UsageArchiveHistoryView({
                         ) : (
                           <span className={`${styles.metaTag} ${styles.metaTagPartial}`}>
                             {t('usage_maintenance.meta_partially_cleaned', {
-                              defaultValue: `已清理 ${run.deleted_event_count.toLocaleString(i18n.language)} / ${run.event_count.toLocaleString(i18n.language)}`,
+                              defaultValue: `Cleaned ${run.deleted_event_count.toLocaleString(i18n.language)} / ${run.event_count.toLocaleString(i18n.language)}`,
                               deleted: run.deleted_event_count.toLocaleString(i18n.language),
                               total: run.event_count.toLocaleString(i18n.language),
                             })}
@@ -578,7 +578,7 @@ export function UsageArchiveHistoryView({
           <span>
             {counts
               ? t('usage_maintenance.records_page_summary', {
-                  defaultValue: `共 ${Object.values(counts).reduce((s, c) => s + c, 0)} 条记录 · 本页 ${archiveList.runs.length} 条`,
+                  defaultValue: `${Object.values(counts).reduce((s, c) => s + c, 0)} records total · ${archiveList.runs.length} on this page`,
                   total: Object.values(counts).reduce((s, c) => s + c, 0),
                   count: archiveList.runs.length,
                 })

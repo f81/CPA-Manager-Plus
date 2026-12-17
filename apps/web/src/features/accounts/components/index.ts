@@ -1,6 +1,6 @@
 /**
- * 账号抽屉共享组件索引
- * 集中 re-export,避免在多个 Tab 间重复实现"健康度 / 配额窗口 / 时间"等横切关注点。
+ * Shared account drawer component index
+ * Centralizes re-exports to avoid duplicating cross-cutting concerns like health, quota windows, and time across tabs.
  */
 export { AccountHealthBadge, severityFromQuotaStatus } from './AccountHealthBadge';
 export type { AccountHealthSeverity } from './AccountHealthBadge';

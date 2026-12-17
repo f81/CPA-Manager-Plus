@@ -1203,7 +1203,7 @@ export const compareQuotaResets = (
 const normalizeResetSortLabel = (value: string) => {
   const label = readString(value);
   const normalized = label.toLowerCase();
-  if (!label || label === '-' || normalized.includes('unknown') || label.includes('未知')) {
+  if (!label || label === '-' || normalized.includes('unknown')) {
     return null;
   }
   return label;

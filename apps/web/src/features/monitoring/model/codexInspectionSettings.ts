@@ -324,7 +324,7 @@ export const saveCodexInspectionConfigurableSettings = (
       localStorage.setItem(CODEX_INSPECTION_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
     }
   } catch {
-    console.warn('保存 Codex 巡检配置失败');
+    console.warn('Failed to save Codex inspection settings');
   }
 
   return normalized;
@@ -336,6 +336,6 @@ export const clearCodexInspectionConfigurableSettings = () => {
       localStorage.removeItem(CODEX_INSPECTION_SETTINGS_STORAGE_KEY);
     }
   } catch {
-    console.warn('清除 Codex 巡检配置失败');
+    console.warn('Failed to clear Codex inspection settings');
   }
 };

@@ -19,10 +19,10 @@ func TestSearchIndexLikePatternKeepsExactFallbackBoundary(t *testing.T) {
 		wantOK      bool
 	}{
 		{name: "ordinary substring", query: " Trace-ABC ", wantPattern: "%trace-abc%", wantOK: true},
-		{name: "three unicode characters", query: "中文测", wantPattern: "%中文测%", wantOK: true},
+		{name: "three unicode characters", query: "тес", wantPattern: "%тес%", wantOK: true},
 		{name: "one character", query: "a", wantOK: false},
 		{name: "two characters", query: "ab", wantOK: false},
-		{name: "two unicode characters", query: "中文", wantOK: false},
+		{name: "two unicode characters", query: "те", wantOK: false},
 		{name: "percent wildcard", query: "trace%", wantOK: false},
 		{name: "underscore wildcard", query: "trace_", wantOK: false},
 		{name: "projection separator", query: "a\x1fb", wantOK: false},

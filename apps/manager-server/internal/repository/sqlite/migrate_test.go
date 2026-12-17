@@ -4248,7 +4248,7 @@ func TestMigrationWithRawDeletionAndRebuildRequiredFailsClosed(t *testing.T) {
 	}
 }
 
-// Test M1：raw deleted + monitoring damage
+// Test M1: raw deleted + monitoring damage
 func TestMigrationEarlyRecoveryFailsClosedOnMonitoringDamageWithRawDeleted(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.sqlite")
 	db, err := Open(path)
@@ -4325,7 +4325,7 @@ func TestMigrationEarlyRecoveryFailsClosedOnMonitoringDamageWithRawDeleted(t *te
 	}
 }
 
-// Test M2：raw complete + 相同 monitoring damage
+// Test M2: raw complete + identical monitoring damage
 func TestMigrationEarlyRecoverySucceedsWithoutRawDeletion(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.sqlite")
 	db, err := Open(path)
@@ -4355,7 +4355,7 @@ func TestMigrationEarlyRecoverySucceedsWithoutRawDeletion(t *testing.T) {
 	}
 }
 
-// Test M3：raw deleted + Codex evidence damaged recovery
+// Test M3: raw deleted + Codex evidence damaged recovery
 func TestMigrationEarlyRecoveryFailsClosedOnCodexEvidenceDamageWithRawDeleted(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.sqlite")
 	db, err := Open(path)
@@ -4426,7 +4426,7 @@ func TestMigrationEarlyRecoveryFailsClosedOnCodexEvidenceDamageWithRawDeleted(t 
 	}
 }
 
-// Test M4：raw deleted + healthy derived state
+// Test M4: raw deleted + healthy derived state
 func TestMigrationSucceedsWithRawDeletedWhenDerivedStateIsHealthy(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.sqlite")
 	db, err := Open(path)
@@ -4453,7 +4453,7 @@ func TestMigrationSucceedsWithRawDeletedWhenDerivedStateIsHealthy(t *testing.T) 
 	_ = reopened.Close()
 }
 
-// Test M5：archive refs exist but none deleted
+// Test M5: archive refs exist but none deleted
 func TestMigrationEarlyRecoverySucceedsWhenArchiveRefsExistWithoutDeletion(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.sqlite")
 	db, err := Open(path)

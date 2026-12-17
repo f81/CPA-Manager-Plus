@@ -101,7 +101,7 @@ describe('accountsPagePresentation', () => {
   it('formats detail timestamps with optional seconds using a numeric local format', () => {
     const timestamp = new Date(2026, 7, 26, 17, 44, 5, 0).getTime();
 
-    expect(formatTimestamp(timestamp, 'zh-CN')).toBe('08/26 17:44');
+    expect(formatTimestamp(timestamp, 'en')).toBe('08/26 17:44');
     expect(formatTimestamp(timestamp, 'en', true)).toBe('08/26 17:44:05');
   });
 
@@ -109,7 +109,7 @@ describe('accountsPagePresentation', () => {
     const resetAtMs = new Date(2026, 6, 30, 10, 5, 0, 0).getTime();
     const recoverAtMs = new Date(2026, 6, 31, 11, 15, 0, 0).getTime();
 
-    expect(formatQuotaResetTimestamp(resetAtMs, 'zh-CN')).toBe('07/30 10:05');
+    expect(formatQuotaResetTimestamp(resetAtMs, 'en')).toBe('07/30 10:05');
     expect(formatQuotaResetDisplay(resetAtMs, '2h', 'en')).toBe('07/30 10:05');
     expect(formatQuotaResetTimestamp(new Date(2026, 0, 1, 1, 1, 0, 0).getTime(), 'en')).toBe(
       '01/01 01:01'
@@ -229,24 +229,24 @@ describe('accountsPagePresentation', () => {
   it('formats relative quota resets with day, hour, and minute resolutions', () => {
     const nowMs = new Date(2026, 8, 9, 10, 0, 0, 0).getTime();
 
-    // Default long format (zh-CN)
-    // 5 days later -> 5 天后
-    expect(formatQuotaResetRelative(nowMs + 5 * 24 * 60 * 60 * 1000, null, nowMs)).toBe('5 天后');
-    // 23 hours later -> 23 小时后
-    expect(formatQuotaResetRelative(nowMs + 23 * 60 * 60 * 1000 + 10 * 60 * 1000, null, nowMs)).toBe('23 小时后');
-    // 59 minutes later -> 59 分钟后
-    expect(formatQuotaResetRelative(nowMs + 59 * 60 * 1000 + 30 * 1000, null, nowMs)).toBe('59 分钟后');
-    // 30 seconds later -> <1 分钟后
-    expect(formatQuotaResetRelative(nowMs + 30 * 1000, null, nowMs)).toBe('<1 分钟后');
+    // Default long format (English)
+    // 5 days later
+    expect(formatQuotaResetRelative(nowMs + 5 * 24 * 60 * 60 * 1000, null, nowMs)).toBe('in 5 days');
+    // 23 hours later
+    expect(formatQuotaResetRelative(nowMs + 23 * 60 * 60 * 1000 + 10 * 60 * 1000, null, nowMs)).toBe('in 23 hours');
+    // 59 minutes later
+    expect(formatQuotaResetRelative(nowMs + 59 * 60 * 1000 + 30 * 1000, null, nowMs)).toBe('in 59 minutes');
+    // 30 seconds later
+    expect(formatQuotaResetRelative(nowMs + 30 * 1000, null, nowMs)).toBe('in <1 min');
     // Expired or exact zero -> empty string
     expect(formatQuotaResetRelative(nowMs, null, nowMs)).toBe('');
     expect(formatQuotaResetRelative(nowMs - 5000, null, nowMs)).toBe('');
 
     // From string label fallback
-    expect(formatQuotaResetRelative(null, '5d', nowMs)).toBe('5 天后');
-    expect(formatQuotaResetRelative(null, '2h 18m', nowMs)).toBe('2 小时后');
-    expect(formatQuotaResetRelative(null, '2d 20h', nowMs)).toBe('2 天后');
-    expect(formatQuotaResetRelative(null, 'resets in 2d', nowMs)).toBe('2 天后');
+    expect(formatQuotaResetRelative(null, '5d', nowMs)).toBe('in 5 days');
+    expect(formatQuotaResetRelative(null, '2h 18m', nowMs)).toBe('in 2 hours');
+    expect(formatQuotaResetRelative(null, '2d 20h', nowMs)).toBe('in 2 days');
+    expect(formatQuotaResetRelative(null, 'resets in 2d', nowMs)).toBe('in 2 days');
     expect(formatQuotaResetRelative(null, null, nowMs)).toBe('');
     expect(formatQuotaResetRelative(null, '-', nowMs)).toBe('');
 
@@ -266,8 +266,8 @@ describe('accountsPagePresentation', () => {
     expect(formatQuotaResetRelative(nowMs + 5 * 24 * 60 * 60 * 1000, null, nowMs, 'en')).toBe('in 5 days');
     expect(formatQuotaResetRelative(nowMs + 1 * 60 * 60 * 1000, null, nowMs, 'en')).toBe('in 1 hour');
     expect(formatQuotaResetRelative(nowMs + 30 * 1000, null, nowMs, 'en')).toBe('in <1 min');
-    expect(formatQuotaResetRelative(nowMs + 5 * 24 * 60 * 60 * 1000, null, nowMs, 'zh-TW')).toBe('5 天後');
-    expect(formatQuotaResetRelative(nowMs + 2 * 60 * 60 * 1000, null, nowMs, 'zh-TW')).toBe('2 小時後');
+    expect(formatQuotaResetRelative(nowMs + 5 * 24 * 60 * 60 * 1000, null, nowMs, 'fr')).toBe('in 5 days');
+    expect(formatQuotaResetRelative(nowMs + 2 * 60 * 60 * 1000, null, nowMs, 'fr')).toBe('in 2 hours');
   });
 
   it('keeps standard quota windows as the only list selection when available', () => {
@@ -968,24 +968,6 @@ describe('accountsPagePresentation', () => {
       expect(getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'payg' }))).toBe('Pay-As-You-Go');
     });
 
-    it('preserves already localized labels for zh-CN without replacing them with English', () => {
-      expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: '周额度' }))
-      ).toBe('周额度');
-      expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'monthly', label: '月额度' }))
-      ).toBe('月额度');
-      expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'billing', label: '月度积分' }))
-      ).toBe('月度积分');
-      expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'payg', label: '按需用量' }))
-      ).toBe('按需用量');
-      expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: '周积分' }))
-      ).toBe('周积分');
-    });
-
     it('preserves already localized labels for ru without replacing them with English', () => {
       expect(
         getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: 'Недельный лимит' }))
@@ -1001,10 +983,10 @@ describe('accountsPagePresentation', () => {
     });
 
     it('uses locale translation function t when window label is not already localized', () => {
-      const zhT = ((key: string) => {
-        if (key === 'accounts.detail_snapshot_window_weekly') return '周额度';
-        if (key === 'accounts.detail_snapshot_window_monthly') return '月额度';
-        if (key === 'accounts.col_quota') return '额度';
+      const enT = ((key: string) => {
+        if (key === 'accounts.detail_snapshot_window_weekly') return 'Weekly';
+        if (key === 'accounts.detail_snapshot_window_monthly') return 'Monthly';
+        if (key === 'accounts.col_quota') return 'Quota';
         return key;
       }) as unknown as TFunction;
 
@@ -1015,12 +997,12 @@ describe('accountsPagePresentation', () => {
         return key;
       }) as unknown as TFunction;
 
-      expect(getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: '' }), zhT)).toBe(
-        '周额度'
+      expect(getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: '' }), enT)).toBe(
+        'Weekly'
       );
       expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'monthly', label: '' }), zhT)
-      ).toBe('月额度');
+        getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'monthly', label: '' }), enT)
+      ).toBe('Monthly');
       expect(getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'weekly', label: '' }), ruT)).toBe(
         'Недельная квота'
       );
@@ -1028,8 +1010,8 @@ describe('accountsPagePresentation', () => {
         getQuotaWindowReadableLabel(makeQuotaWindow({ kind: 'monthly', label: '' }), ruT)
       ).toBe('Месячная квота');
       expect(
-        getQuotaWindowReadableLabel(makeQuotaWindow({ label: '7-day limit' }), zhT)
-      ).toBe('周额度');
+        getQuotaWindowReadableLabel(makeQuotaWindow({ label: '7-day limit' }), enT)
+      ).toBe('Weekly');
     });
 
     it('formats custom/unknown labels with capitalized first letter', () => {
@@ -1040,31 +1022,27 @@ describe('accountsPagePresentation', () => {
   });
 
   describe('formatQuotaRemainingPercentDisplay', () => {
-    it('formats remaining percent across all supported locales with Plan B unified prefix', () => {
-      expect(formatQuotaRemainingPercentDisplay('48%', 'zh-CN')).toBe('剩余 48%');
-      expect(formatQuotaRemainingPercentDisplay('48%', 'zh-TW')).toBe('剩餘 48%');
+    it('formats remaining percent across supported locales with unified prefix', () => {
       expect(formatQuotaRemainingPercentDisplay('48%', 'en')).toBe('Rem 48%');
       expect(formatQuotaRemainingPercentDisplay('48%', 'ru')).toBe('Ост. 48%');
+      expect(formatQuotaRemainingPercentDisplay('48%', 'fr')).toBe('Rem 48%');
     });
 
     it('formats remaining percent parts for visual font-size separation', () => {
-      expect(formatQuotaRemainingPercentParts('48%', 'zh-CN')).toEqual({
-        prefix: '剩余',
-        percent: '48%',
-      });
       expect(formatQuotaRemainingPercentParts('48%', 'en')).toEqual({
         prefix: 'Rem',
         percent: '48%',
       });
-      expect(formatQuotaRemainingPercentParts('-', 'zh-CN')).toBeNull();
+      expect(formatQuotaRemainingPercentParts('-', 'en')).toBeNull();
       expect(formatQuotaRemainingPercentParts('', 'en')).toBeNull();
       expect(getQuotaRemainingPercentLabel('en')).toBe('Rem');
+      expect(getQuotaRemainingPercentLabel('ru')).toBe('Ост.');
     });
 
     it('handles fallback and invalid/dash percent values', () => {
-      expect(formatQuotaRemainingPercentDisplay('-', 'zh-CN')).toBe('-');
-      expect(formatQuotaRemainingPercentDisplay('', 'zh-CN')).toBe('-');
-      expect(formatQuotaRemainingPercentDisplay('80%')).toBe('剩余 80%');
+      expect(formatQuotaRemainingPercentDisplay('-', 'en')).toBe('-');
+      expect(formatQuotaRemainingPercentDisplay('', 'en')).toBe('-');
+      expect(formatQuotaRemainingPercentDisplay('80%')).toBe('Rem 80%');
     });
   });
 });

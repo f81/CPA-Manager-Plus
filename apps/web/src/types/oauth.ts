@@ -1,12 +1,12 @@
 /**
- * OAuth 相关类型
- * 基于原项目 src/modules/oauth.js
+ * OAuth-related types
+ * Based on src/modules/oauth.js in the original project
  */
 
-// OAuth 提供商类型
+// OAuth provider type
 export type OAuthProvider = 'codex' | 'anthropic' | 'antigravity' | 'kimi';
 
-// OAuth 流程状态
+// OAuth flow state
 export interface OAuthFlow {
   provider: OAuthProvider;
   deviceCode: string;
@@ -17,19 +17,19 @@ export interface OAuthFlow {
   status: 'pending' | 'authorized' | 'expired' | 'error';
 }
 
-// OAuth 配置
+// OAuth configuration
 export interface OAuthConfig {
   clientId?: string;
   clientSecret?: string;
   redirectUri?: string;
 }
 
-// OAuth 排除模型列表
+// OAuth excluded model list
 export interface OAuthExcludedModels {
   models: string[];
 }
 
-// OAuth 模型别名
+// OAuth model aliases
 export interface OAuthModelAliasEntry {
   name: string;
   alias: string;

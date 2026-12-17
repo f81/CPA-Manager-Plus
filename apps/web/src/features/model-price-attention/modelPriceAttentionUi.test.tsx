@@ -8,8 +8,6 @@ import { UsageMetricsCard } from '@/features/dashboard/components/UsageMetricsCa
 import { UsageSummaryCardView, UsageSummaryGrid } from '@/features/usage-analytics/components/UsageSummaryCards';
 import * as attentionHook from './useModelPriceAttention';
 import enLocale from '@/i18n/locales/en.json';
-import zhCNLocale from '@/i18n/locales/zh-CN.json';
-import zhTWLocale from '@/i18n/locales/zh-TW.json';
 import ruLocale from '@/i18n/locales/ru.json';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,26 +19,27 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({
       t: (key: string, options?: { count?: number; defaultValue?: string }) => {
         if (key === 'usage_stats.model_price_attention_tooltip') {
-          return `发现 ${options?.count} 个新模型待同步价格`;
+          const count = options?.count ?? 0;
+          return `Discovered ${count} new ${count === 1 ? 'model' : 'models'} awaiting price sync`;
         }
         if (key === 'usage_stats.model_price_settings_short') {
-          return '模型价格';
+          return 'Model Prices';
         }
         if (key === 'usage_stats.model_price_settings') {
-          return '模型价格设置';
+          return 'Model Pricing Settings';
         }
         if (key === 'model_prices.pending_sync_badge') {
-          return '待同步';
+          return 'New';
         }
         if (key === 'dashboard.today_cost') {
-          return '今日成本';
+          return "Today's Cost";
         }
         if (key === 'usage_analytics.metric_estimated_cost') {
-          return '预估成本';
+          return 'Estimated Cost';
         }
         return options?.defaultValue ?? key;
       },
-      i18n: { language: 'zh-CN' },
+      i18n: { language: 'en' },
     }),
   };
 });
@@ -138,7 +137,7 @@ describe('ModelPriceAttention UI Integration', () => {
       const root = renderer!.root;
       const link = root.findByProps({ 'data-testid': 'monitoring-model-prices-link' });
       expect(link.props.to).toBe('/model-prices?filter=missing');
-      expect(link.props.title).toBe('发现 1 个新模型待同步价格');
+      expect(link.props.title).toBe('Discovered 1 new model awaiting price sync');
       const dot = root.findByProps({ 'data-testid': 'model-price-attention-dot' });
       expect(dot).toBeDefined();
     });
@@ -212,7 +211,7 @@ describe('ModelPriceAttention UI Integration', () => {
       const root = renderer!.root;
       const link = root.findByProps({ 'data-testid': 'inline-model-price-attention-link' });
       expect(link.props.to).toBe('/model-prices?filter=missing');
-      expect(link.props.title).toBe('发现 1 个新模型待同步价格');
+      expect(link.props.title).toBe('Discovered 1 new model awaiting price sync');
     });
   });
 
@@ -231,7 +230,7 @@ describe('ModelPriceAttention UI Integration', () => {
           <MemoryRouter>
             <UsageSummaryCardView
               icon="cost"
-              label="预估成本"
+              label="Estimated Cost"
               value="$12.34"
               accent="amber"
               meta=""
@@ -256,7 +255,7 @@ describe('ModelPriceAttention UI Integration', () => {
             <UsageSummaryCardView
               icon="cost"
               showModelPriceAttention
-              label="预估成本"
+              label="Estimated Cost"
               value="$12.34"
               accent="amber"
               meta=""
@@ -285,14 +284,14 @@ describe('ModelPriceAttention UI Integration', () => {
               cards={[
                 {
                   icon: 'cost',
-                  label: '最高成本占比',
+                  label: 'Highest cost share',
                   value: '45.0%',
                   accent: 'amber',
                   meta: 'gpt-5.5',
                 },
                 {
                   icon: 'cost',
-                  label: '预估成本',
+                  label: 'Estimated Cost',
                   value: '$12.34',
                   accent: 'amber',
                   meta: '',
@@ -325,7 +324,7 @@ describe('ModelPriceAttention UI Integration', () => {
               cards={[
                 {
                   icon: 'cost',
-                  label: '总成本',
+                  label: 'Total cost',
                   value: '$12.34',
                   accent: 'amber',
                   meta: '',
@@ -342,24 +341,18 @@ describe('ModelPriceAttention UI Integration', () => {
   });
 
   describe('Locales consistency', () => {
-    it('defines model_price_settings_short as Model Prices across all locales', () => {
-      expect(zhCNLocale.usage_stats.model_price_settings_short).toBe('模型价格');
+    it('defines model_price_settings_short as Model Prices across supported locales', () => {
       expect(enLocale.usage_stats.model_price_settings_short).toBe('Model Prices');
-      expect(zhTWLocale.usage_stats.model_price_settings_short).toBe('模型定價');
       expect(ruLocale.usage_stats.model_price_settings_short).toBe('Цены моделей');
     });
 
-    it('defines pending_sync_badge across all locales', () => {
-      expect(zhCNLocale.model_prices.pending_sync_badge).toBe('待同步');
+    it('defines pending_sync_badge across supported locales', () => {
       expect(enLocale.model_prices.pending_sync_badge).toBe('New');
-      expect(zhTWLocale.model_prices.pending_sync_badge).toBe('待同步');
       expect(ruLocale.model_prices.pending_sync_badge).toBe('Новый');
     });
 
-    it('defines model_price_attention_tooltip across all locales', () => {
-      expect(zhCNLocale.usage_stats.model_price_attention_tooltip).toContain('{{count}}');
+    it('defines model_price_attention_tooltip across supported locales', () => {
       expect(enLocale.usage_stats.model_price_attention_tooltip).toContain('{{count}}');
-      expect(zhTWLocale.usage_stats.model_price_attention_tooltip).toContain('{{count}}');
       expect(ruLocale.usage_stats.model_price_attention_tooltip).toContain('{{count}}');
     });
   });

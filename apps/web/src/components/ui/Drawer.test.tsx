@@ -152,7 +152,7 @@ describe('Drawer overlay close guard', () => {
       );
     });
 
-    // open effect 通过 queueMicrotask 切换可见态
+    // The open effect switches visibility via queueMicrotask
     await act(async () => {
       await Promise.resolve();
     });
@@ -189,7 +189,7 @@ describe('Drawer overlay close guard', () => {
     const panel = mounted.root.findByProps({ role: 'dialog' });
 
     await act(async () => {
-      // 模拟：在面板内按下，在遮罩上释放（拖选文字场景）
+      // Simulate: press inside the panel and release on the overlay (text drag selection)
       overlay.props.onPointerDown(createPointerEvent(panel, overlay, { pointerId: 1 }));
       overlay.props.onPointerUp(createPointerEvent(overlay, overlay, { pointerId: 1 }));
     });
@@ -226,7 +226,7 @@ describe('Drawer overlay close guard', () => {
     const panel = mounted.root.findByProps({ role: 'dialog' });
 
     await act(async () => {
-      // 指针 1：面板内按下；指针 2：遮罩上按下；释放指针 1 在遮罩上 → 不应关闭
+      // Pointer 1: pressed inside panel; pointer 2: pressed on overlay; release pointer 1 on overlay → should not close
       overlay.props.onPointerDown(createPointerEvent(panel, overlay, { pointerId: 1 }));
       overlay.props.onPointerDown(createPointerEvent(overlay, overlay, { pointerId: 2 }));
       overlay.props.onPointerUp(createPointerEvent(overlay, overlay, { pointerId: 1 }));

@@ -1,48 +1,48 @@
-# 原生包部署
+# Native Packages
 
-不想使用 Docker 时，可以直接运行 CPAMP 原生包。它适合已有进程管理、systemd、launchd 或 Windows 服务托管习惯的环境。
+Use native packages when Docker is not part of your environment. They fit deployments already managed by systemd, launchd, Windows services, or another process supervisor.
 
-原生包模式仍然是 Manager Server 模式：二进制会托管 `/management.html`，本地保存 SQLite 数据，并使用 CPAMP 管理员密钥登录。它不是旧 CPA-Manager 的“给 CPA 端口面板外接 Usage Service”工作流。
+Native mode is still Manager Server mode: the binary serves `/management.html`, stores SQLite data locally, and uses the CPAMP Admin Key for login. It is not the old "external Usage Service for the CPA-port panel" workflow.
 
-如果只想安装 CPAMP 原生包，可以使用 [一键安装脚本](./installer.md)。脚本不会原生安装 CPA；完整新部署仍建议用 Docker。
+If you only want to install the CPAMP native package, you can use [One-Click Installer](./installer.md). The script does not install CPA natively; use Docker for a full new deployment.
 
-## 最短安装流程
+## Shortest Installation Path
 
-1. 确认 CPA 已经运行，并准备 CPA 地址和 CPA Management Key。
-2. 从 GitHub Release 下载与你系统和架构匹配的原生包。
-3. 解压后运行 `cpa-manager-plus`，或使用包内的后台控制脚本。
-4. 打开 `http://<host>:18317/management.html`。
-5. 使用日志中生成的 CPAMP 管理员密钥登录并连接 CPA。
+1. Confirm that CPA already runs and prepare its URL and CPA Management Key.
+2. Download the native package for your operating system and architecture from GitHub Releases.
+3. Extract and run `cpa-manager-plus`, or use the included background control script.
+4. Open `http://<host>:18317/management.html`.
+5. Log in with the generated CPAMP Admin Key from the logs and connect CPA.
 
-需要长期运行时，再选择 systemd、launchd、Windows 服务或其他进程管理方式。
+For long-running production use, choose systemd, launchd, Windows Service Manager, or another process manager afterward.
 
-## 前置要求
+## Requirements
 
-运行前先准备：
+Before running it, prepare:
 
-- CPA / CLI Proxy API 单独运行。
-- CPA Management API 已启用。
-- CPA Management Key。
-- CPAMP 数据目录持久化并纳入备份。
-- 同一个 CPA 用量队列只由一个 CPAMP Manager Server 消费。
+- CPA / CLI Proxy API running separately.
+- CPA Management API enabled.
+- A CPA Management Key.
+- A persistent and backed-up CPAMP data directory.
+- Exactly one CPAMP Manager Server consuming one CPA usage queue.
 
-推荐 CPA 版本：
+Recommended CPA version:
 
 ```text
 v7.1.39+
 ```
 
-HTTP 用量队列最低要求：
+Minimum for HTTP usage queue:
 
 ```text
 v6.10.8+
 ```
 
-## 下载
+## Download
 
-从 [GitHub Releases](https://github.com/seakee/CPA-Manager-Plus/releases/latest) 下载对应平台包。
+Download the package for your platform from [GitHub Releases](https://github.com/seakee/CPA-Manager-Plus/releases/latest).
 
-常见包名：
+Common package names:
 
 ```text
 cpa-manager-plus_<version>_linux_amd64.tar.gz
@@ -53,13 +53,13 @@ cpa-manager-plus_<version>_windows_amd64.zip
 cpa-manager-plus_<version>_windows_arm64.zip
 ```
 
-Linux 查看架构：
+Check Linux architecture:
 
 ```bash
 uname -m
 ```
 
-映射：
+Mapping:
 
 ```text
 x86_64  -> linux_amd64
@@ -67,9 +67,9 @@ aarch64 -> linux_arm64
 arm64   -> linux_arm64
 ```
 
-## 手动运行
+## Run Manually
 
-macOS / Linux：
+macOS / Linux:
 
 ```bash
 tar -xzf cpa-manager-plus_vX.Y.Z_linux_amd64.tar.gz
@@ -77,7 +77,7 @@ cd cpa-manager-plus_vX.Y.Z_linux_amd64
 ./cpa-manager-plus
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 Expand-Archive .\cpa-manager-plus_vX.Y.Z_windows_amd64.zip -DestinationPath .
@@ -85,46 +85,46 @@ cd .\cpa-manager-plus_vX.Y.Z_windows_amd64
 .\cpa-manager-plus.exe
 ```
 
-查看当前二进制版本不会启动 Manager Server，也不需要读取配置或数据库：
+Print the current binary version without starting Manager Server or reading its configuration or database:
 
 ```bash
 ./cpa-manager-plus --version
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 .\cpa-manager-plus.exe --version
 ```
 
-也可以使用简写参数 `-v`。
+The short `-v` flag is also supported.
 
-打开：
+Open:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-如果没有配置管理员密钥，进程会在日志中输出一次生成的 `cpamp_...`。请立即保存。
+If no admin key is configured, the process prints a generated `cpamp_...` key once. Save it immediately.
 
-也可以显式设置：
+You can also set it explicitly.
 
-macOS / Linux：
+macOS / Linux:
 
 ```bash
 CPA_MANAGER_ADMIN_KEY='replace-with-a-long-random-admin-key' ./cpa-manager-plus
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 $env:CPA_MANAGER_ADMIN_KEY = 'replace-with-a-long-random-admin-key'
 .\cpa-manager-plus.exe
 ```
 
-## 数据位置
+## Data Location
 
-默认情况下，原生包会在二进制旁边创建：
+By default, native packages create:
 
 ```text
 config.json
@@ -132,19 +132,21 @@ data/usage.sqlite
 data/data.key
 ```
 
-可通过环境变量覆盖：
+next to the binary.
+
+Override with:
 
 ```bash
 USAGE_DATA_DIR=/var/lib/cpa-manager-plus ./cpa-manager-plus
 ```
 
-或：
+or:
 
 ```bash
 USAGE_DB_PATH=/var/lib/cpa-manager-plus/usage.sqlite ./cpa-manager-plus
 ```
 
-需要备份：
+Back up:
 
 ```text
 data/usage.sqlite
@@ -153,13 +155,13 @@ data/usage.sqlite-shm
 data/data.key
 ```
 
-`data.key` 用来解密已保存的 CPA Management Key。丢失后只能重新保存 CPA 连接。
+`data.key` decrypts the saved CPA Management Key. If it is lost, save the CPA connection again.
 
-::: details 高级：Linux systemd 示例
+::: details Advanced: Linux systemd example
 
-## Linux systemd 示例
+## Linux systemd Example
 
-安装到固定目录：
+Install to a fixed directory:
 
 ```bash
 sudo mkdir -p /opt/cpa-manager-plus /var/lib/cpa-manager-plus
@@ -168,7 +170,7 @@ sudo useradd --system --no-create-home --shell /usr/sbin/nologin cpa-manager-plu
 sudo chown -R cpa-manager-plus:cpa-manager-plus /opt/cpa-manager-plus /var/lib/cpa-manager-plus
 ```
 
-创建 `/etc/systemd/system/cpa-manager-plus.service`：
+Create `/etc/systemd/system/cpa-manager-plus.service`:
 
 ```ini
 [Unit]
@@ -187,14 +189,14 @@ RestartSec=3
 
 Environment=HTTP_ADDR=0.0.0.0:18317
 Environment=USAGE_DATA_DIR=/var/lib/cpa-manager-plus
-# 推荐用环境文件或 secret manager 提供稳定密钥。
+# Recommended: provide a stable secret through an environment file or secret manager.
 # Environment=CPA_MANAGER_ADMIN_KEY=replace-with-a-long-random-admin-key
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-启动：
+Start:
 
 ```bash
 sudo systemctl daemon-reload
@@ -202,7 +204,7 @@ sudo systemctl enable --now cpa-manager-plus
 sudo systemctl status cpa-manager-plus
 ```
 
-查看日志：
+Logs:
 
 ```bash
 journalctl -u cpa-manager-plus -f
@@ -210,43 +212,43 @@ journalctl -u cpa-manager-plus -f
 
 :::
 
-## 首次 setup
+## First Setup
 
-打开：
+Open:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-填写：
+Enter:
 
 ```text
-管理员密钥:         日志中的 cpamp_... 或你配置的管理员密钥
-CPA URL:            http://127.0.0.1:8317、http://<cpa-host>:8317 或你的 CPA 地址
+Admin Key:          cpamp_... from logs, or your configured admin key
+CPA URL:            http://127.0.0.1:8317, http://<cpa-host>:8317, or your CPA URL
 CPA Management Key: CPA remote-management.secret-key
 ```
 
-setup 后：
+After setup:
 
-- 浏览器登录使用 CPAMP 管理员密钥。
-- CPA Management Key 会在服务端加密保存。
-- 新浏览器不再需要 CPA Management Key。
+- Browser login uses the CPAMP Admin Key.
+- CPA Management Key is stored server-side and encrypted.
+- New browsers no longer need the CPA Management Key.
 
-## 后台运行
+## Running In The Background
 
-原生包内置后台控制脚本，可以直接执行 `start`、`status`、`logs`、`restart` 和 `stop`。脚本会写入 PID 记录和日志文件，并对默认运行目录使用私有权限。详见 [原生包后台控制](./native-background-control.md)。
+Native packages include background control scripts for `start`, `status`, `logs`, `restart`, and `stop`. The scripts write PID records and log files, and protect the default runtime directories with private permissions. See [Native Background Control](./native-background-control.md).
 
-生产环境也可以使用 systemd、launchd、Windows 服务管理器或进程管理工具托管进程。无论使用哪种方式，都要保证数据目录持久化并纳入备份。
+For production, you can also run the process through systemd, launchd, Windows Service Manager, or another process manager. Whichever method you use, make sure the data directory is persistent and backed up.
 
-## 升级
+## Upgrade
 
-1. 停止原生进程。
-2. 备份数据目录，包括 `data.key`。
-3. 解压新包。
-4. 复制 `config.json` 和 `data/`，或继续使用 `USAGE_DATA_DIR` / `USAGE_DB_PATH`。
-5. 启动新二进制。
+1. Stop the native process.
+2. Back up the data directory, including `data.key`.
+3. Extract the new package.
+4. Copy over `config.json` and `data/`, or keep using `USAGE_DATA_DIR` / `USAGE_DB_PATH`.
+5. Start the new binary.
 
-systemd 示例：
+systemd example:
 
 ```bash
 sudo systemctl stop cpa-manager-plus
@@ -255,9 +257,9 @@ sudo cp -a cpa-manager-plus_vX.Y.Z_linux_amd64/* /opt/cpa-manager-plus/
 sudo systemctl start cpa-manager-plus
 ```
 
-升级不会要求手动迁移 SQLite。程序启动时会自动执行兼容迁移。
+Upgrades do not require manual SQLite migration. Compatible migrations run automatically at startup.
 
-## 验证
+## Verification
 
 ```bash
 curl http://127.0.0.1:18317/health
@@ -266,6 +268,6 @@ curl -H "Authorization: Bearer <CPAMP_ADMIN_KEY>" \
   http://127.0.0.1:18317/status
 ```
 
-检查 `configured`、`collector.lastError`、`lastConsumedAt`、`lastInsertedAt` 和 `eventCount`。
+Check `configured`, `collector.lastError`, `lastConsumedAt`, `lastInsertedAt`, and `eventCount`.
 
-如果监控页面为空，继续按 [请求监控排障](../troubleshooting/request-monitoring.md) 检查。
+If the monitoring page is empty, continue with [Request Monitoring Troubleshooting](../troubleshooting/request-monitoring.md).

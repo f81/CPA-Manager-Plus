@@ -6,8 +6,6 @@ import localStatusPanelSource from '@/features/monitoring/components/CodexInspec
 import serverInspectionPageSource from '@/features/monitoring/ServerCodexInspectionPage.tsx?raw';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 
 const legacyPagesRoot = ['@', 'pages'].join('/');
 
@@ -62,8 +60,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, 'Credential Management', 'Credential List'],
     [ru, 'Управление учётными данными', 'Список учётных данных'],
-    [zhCN, '凭证管理', '凭证列表'],
-    [zhTW, '憑證管理', '憑證清單'],
   ])('uses credential terminology and omits removed workspace copy', (locale, title, list) => {
     expect(locale.nav.accounts).toBe(title);
     expect(locale.accounts.title).toBe(title);
@@ -93,8 +89,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, 'Health Inspection'],
     [ru, 'Проверка состояния'],
-    [zhCN, '健康巡检'],
-    [zhTW, '健康巡檢'],
   ])('localizes the health inspection tab', (locale, expectedLabel) => {
     expect(locale.accounts.tab_health).toBe(expectedLabel);
   });
@@ -102,8 +96,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, ['Overview', 'Quota', 'Settings', 'Models', 'Diagnostics']],
     [ru, ['Обзор', 'Квота', 'Настройки', 'Модели', 'Диагностика']],
-    [zhCN, ['概览', '额度', '配置', '模型', '诊断']],
-    [zhTW, ['概覽', '額度', '設定', '模型', '診斷']],
   ])('uses concise credential detail tab labels', (locale, expectedLabels) => {
     expect([
       locale.accounts.detail_tab_overview,
@@ -114,7 +106,7 @@ describe('accounts workspace wiring', () => {
     ]).toEqual(expectedLabels);
   });
 
-  it.each([en, ru, zhCN, zhTW])('keeps credential-configuration copy complete', (locale) => {
+  it.each([en, ru])('keeps credential-configuration copy complete', (locale) => {
     const accounts = locale.accounts as Record<string, unknown>;
     [
       'detail_tab_config',
@@ -131,8 +123,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, 'OAuth Configuration'],
     [ru, 'Настройки OAuth'],
-    [zhCN, 'OAuth 配置'],
-    [zhTW, 'OAuth 設定'],
   ])('localizes the OAuth configuration tab', (locale, expectedLabel) => {
     expect(locale.accounts.tab_oauth).toBe(expectedLabel);
   });
@@ -140,8 +130,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, 'List', 'Relationship Diagram', 'Delete Rules'],
     [ru, 'Список', 'Схема связей', 'Удалить правила'],
-    [zhCN, '列表', '关系图', '删除规则'],
-    [zhTW, '清單', '關係圖', '刪除規則'],
   ])(
     'uses precise OAuth list, relationship and rule-deletion terminology',
     (locale, listLabel, diagramLabel, deleteLabel) => {
@@ -177,8 +165,6 @@ describe('accounts workspace wiring', () => {
         'Действия',
       ],
     ],
-    [zhCN, ['凭证', '套餐', '可用状态', '最近请求', '额度', '操作']],
-    [zhTW, ['憑證', '方案', '可用狀態', '最近請求', '額度', '操作']],
   ])('localizes the six credential list headers', (locale, expectedHeaders) => {
     expect([
       locale.accounts.list_header_credential,
@@ -193,8 +179,6 @@ describe('accounts workspace wiring', () => {
   it.each([
     [en, 'Edit priority', 'View mode'],
     [ru, 'Редактировать приоритет', 'Режим отображения'],
-    [zhCN, '编辑优先级', '视图模式'],
-    [zhTW, '編輯優先順序', '檢視模式'],
   ])('defines accounts priority_edit and view_mode_switcher across all locales', (locale, priorityEdit, viewModeSwitcher) => {
     expect(locale.accounts.priority_edit).toBe(priorityEdit);
     expect(locale.accounts.view_mode_switcher).toBe(viewModeSwitcher);

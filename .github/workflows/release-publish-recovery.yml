@@ -138,7 +138,6 @@ jobs:
           fi
 
           for release_path in \
-            "docs/release-notes/${RELEASE_TAG}-zh.md" \
             "docs/release-notes/${RELEASE_TAG}-en.md" \
             "docs/release-posts/${RELEASE_TAG}-telegram.html"; do
             if ! git diff --quiet "${release_sha}" origin/main -- "${release_path}"; then
@@ -381,8 +380,8 @@ jobs:
             exit 1
           fi
 
-          tagged_notes="${RUNNER_TEMP}/${RELEASE_TAG}-zh.md"
-          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-zh.md" > "${tagged_notes}"
+          tagged_notes="${RUNNER_TEMP}/${RELEASE_TAG}-en.md"
+          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-en.md" > "${tagged_notes}"
           if ! cmp -s "${tagged_notes}" "${artifact_root}/release-notes.md"; then
             echo "Artifact release-notes.md differs from the immutable tag content." >&2
             exit 1
@@ -708,7 +707,7 @@ jobs:
             exit 1
           fi
           body_path="${RUNNER_TEMP}/${RELEASE_TAG}-release-notes.md"
-          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-zh.md" > "${body_path}"
+          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-en.md" > "${body_path}"
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
 
@@ -1172,7 +1171,7 @@ jobs:
             exit 1
           fi
           body_path="${RUNNER_TEMP}/${RELEASE_TAG}-release-notes.md"
-          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-zh.md" > "${body_path}"
+          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-en.md" > "${body_path}"
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
 
@@ -1237,7 +1236,7 @@ jobs:
             exit 1
           fi
           body_path="${RUNNER_TEMP}/${RELEASE_TAG}-release-notes.md"
-          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-zh.md" > "${body_path}"
+          git show "${RELEASE_SHA}:docs/release-notes/${RELEASE_TAG}-en.md" > "${body_path}"
           node bin/release/verify-published-release.mjs \
             --mode metadata \
             --tag "${RELEASE_TAG}" \

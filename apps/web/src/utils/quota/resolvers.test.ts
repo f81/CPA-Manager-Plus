@@ -63,7 +63,7 @@ describe('resolveCodexChatgptAccountId', () => {
     ['workspace-a\t', 'workspace-a\t'],
     ['workspace-a\u2003', 'workspace-a\u2003'],
     ['workspace-a\u0000', 'workspace-a\u0000'],
-    ['工作区-a', '工作区-a'],
+    ['Workspace-a', 'Workspace-a'],
   ])('preserves opaque Workspace value %j', (value, expected) => {
     expect(resolveCodexChatgptAccountId({ name: 'codex.json', account_id: ` ${value} ` })).toBe(expected);
   });

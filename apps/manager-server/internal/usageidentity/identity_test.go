@@ -198,7 +198,7 @@ func TestNormalizeCodexWorkspaceSnapshotPreservesOpaqueIDs(t *testing.T) {
 		{value: "workspace-1\u2003", want: "workspace-1\u2003", ok: true},
 		{value: "workspace-1\x00", want: "workspace-1\x00", ok: true},
 		{value: "workspace 1", want: "workspace 1", ok: true},
-		{value: "工作区-1", want: "工作区-1", ok: true},
+		{value: "workspace-1", want: "workspace-1", ok: true},
 		{value: "   ", ok: false},
 	} {
 		got, ok := NormalizeCodexWorkspaceSnapshot(test.value)

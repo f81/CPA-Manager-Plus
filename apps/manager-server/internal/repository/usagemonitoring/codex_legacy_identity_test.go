@@ -259,7 +259,7 @@ func TestCodexLegacyIdentityEvidenceSurvivesRawDeletionAndCatchUp(t *testing.T) 
 		t.Fatalf("raw max = %d, want 0", rawMax)
 	}
 
-	// 6. 再次 CatchUpCodexLegacyIdentityEvidence
+	// 6. Run CatchUpCodexLegacyIdentityEvidence again
 	result, err := st.CatchUpCodexLegacyIdentityEvidence(ctx, 1000, 123456789)
 	if err != nil {
 		t.Fatalf("catch up after raw deletion: %v", err)
@@ -268,14 +268,14 @@ func TestCodexLegacyIdentityEvidenceSurvivesRawDeletionAndCatchUp(t *testing.T) 
 		t.Fatalf("catch up result pending = true, want false")
 	}
 
-	// 7. 断言：
-	// evidence row count 不减少
-	// status 不进入 clearing
-	// coverage 不回退
-	// target 不错误回退到 0
-	// structure_revision 不变化
+	// 7. Assertions:
+	// evidence row count does not decrease
+	// status does not enter clearing
+	// coverage does not regress
+	// target does not fall back to 0 incorrectly
+	// structure_revision does not change
 	// stored evidence available == true
-	// ResolveCodexLegacyAccountKey 仍得到原结果
+	// ResolveCodexLegacyAccountKey still returns the original result
 	var evidenceCountAfter int
 	if err := db.QueryRow("select count(*) from " + usageevent.CodexLegacyIdentityEvidenceTable).Scan(&evidenceCountAfter); err != nil {
 		t.Fatalf("count evidence after: %v", err)
@@ -309,7 +309,7 @@ func TestCodexLegacyIdentityEvidenceSurvivesRawDeletionAndCatchUp(t *testing.T) 
 		t.Fatalf("resolve key after: key=%q allowed=%v (want key=%q, allowed=true) err=%v", keyAfter, allowedAfter, keyBefore, err)
 	}
 
-	// 8. 验证 new raw tail 仍正常工作
+	// 8. Verify the new raw tail still works
 	if _, err := db.Exec(`insert into usage_events (
 		id, event_hash, timestamp_ms, timestamp, model, created_at_ms,
 		provider, auth_provider_snapshot, auth_file_snapshot, source,

@@ -1,10 +1,10 @@
 /**
- * 辅助工具函数
- * 从原项目 src/utils/array.js, dom.js, html.js 迁移
+ * Helper utilities
+ * Migrated from src/utils/array.js, dom.js, and html.js in the original project
  */
 
 /**
- * 规范化数组响应（处理后端可能返回非数组的情况）
+ * Normalize an array response (handles backends that may not return an array)
  */
 export function normalizeArrayResponse<T>(data: T | T[] | null | undefined): T[] {
   if (!data) return [];
@@ -32,7 +32,7 @@ export function getErrorMessage(error: unknown, fallback = 'Unknown error'): str
 }
 
 /**
- * 防抖函数
+ * Debounce function
  */
 export function debounce<This, Args extends unknown[], Return>(
   func: (this: This, ...args: Args) => Return,
@@ -47,7 +47,7 @@ export function debounce<This, Args extends unknown[], Return>(
 }
 
 /**
- * 节流函数
+ * Throttle function
  */
 export function throttle<This, Args extends unknown[], Return>(
   func: (this: This, ...args: Args) => Return,
@@ -65,7 +65,7 @@ export function throttle<This, Args extends unknown[], Return>(
 }
 
 /**
- * HTML 转义（防 XSS）
+ * HTML escaping (XSS prevention)
  */
 export function escapeHtml(text: string): string {
   const div = document.createElement('div');
@@ -74,14 +74,14 @@ export function escapeHtml(text: string): string {
 }
 
 /**
- * 生成唯一 ID
+ * Generate a unique ID
  */
 export function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 /**
- * 深拷贝对象
+ * Deep clone an object
  */
 export function deepClone<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') return obj;
@@ -100,7 +100,7 @@ export function deepClone<T>(obj: T): T {
 }
 
 /**
- * 延迟函数
+ * Delay function
  */
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

@@ -105,8 +105,8 @@ consider the following categories:
   and unusually dense real-world data.
 - **Variant states:** table/card or other display modes, plan/provider/model variants, quota-window
   counts, and feature-specific states changed by the release.
-- **Localization:** Chinese, English, Russian, and any other affected locale; explicitly inspect long
-  translated labels and overflow when layout-sensitive UI changed.
+- **Localization:** English and Russian; explicitly inspect long translated labels and overflow when
+  layout-sensitive UI changed.
 - **Appearance and layout:** light/dark/system where relevant, supported viewport widths, wrapping,
   clipping, unexpected horizontal scrolling, alignment, and unstable column/card sizing.
 - **Interaction:** search, filter, sort, navigation, back/return state, menus, dialogs, tooltips,

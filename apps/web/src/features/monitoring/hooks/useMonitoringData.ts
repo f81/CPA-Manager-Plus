@@ -1090,7 +1090,7 @@ export function useMonitoringData({
 
   return {
     loading: loading || analytics.loading,
-    error: [error, analytics.error, filterSelectorsAnalytics.error].filter(Boolean).join('；'),
+    error: [error, analytics.error, filterSelectorsAnalytics.error].filter(Boolean).join('; '),
     authFiles,
     authFilesLoaded,
     channels,

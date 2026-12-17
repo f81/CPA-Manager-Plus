@@ -145,196 +145,101 @@ handle_installer_exit() {
 trap handle_installer_exit EXIT
 
 text() {
-  case "${lang_code:-zh-CN}:$1" in
-    zh-CN:env_header) printf '检测到当前环境' ;;
+  case "${lang_code:-en-US}:$1" in
     en-US:env_header) printf 'Detected environment' ;;
-    zh-CN:os) printf '系统' ;;
     en-US:os) printf 'OS' ;;
-    zh-CN:arch) printf '架构' ;;
     en-US:arch) printf 'Architecture' ;;
-    zh-CN:wsl) printf 'WSL' ;;
     en-US:wsl) printf 'WSL' ;;
-    zh-CN:continue) printf '继续使用这个环境安装吗? 输入 yes/no' ;;
     en-US:continue) printf 'Continue with this environment? Enter yes/no' ;;
-    zh-CN:select_mode) printf '选择安装范围: 1) CPA + CPAMP 完整安装  2) 仅安装 CPAMP' ;;
     en-US:select_mode) printf 'Select install scope: 1) CPA + CPAMP stack  2) CPAMP only' ;;
-    zh-CN:select_method) printf '选择部署方式: 1) Docker  2) 二进制/native' ;;
     en-US:select_method) printf 'Select deployment method: 1) Docker  2) Native binary' ;;
-    zh-CN:install_dir) printf '安装目录' ;;
     en-US:install_dir) printf 'Install directory' ;;
-    zh-CN:cpamp_port) printf 'CPAMP 对外端口' ;;
     en-US:cpamp_port) printf 'Public CPAMP port' ;;
-    zh-CN:cpa_port) printf 'CPA 对外端口' ;;
     en-US:cpa_port) printf 'Public CPA port' ;;
-    zh-CN:cpamp_image) printf 'CPAMP Docker 镜像' ;;
     en-US:cpamp_image) printf 'CPAMP Docker image' ;;
-    zh-CN:cpa_image) printf 'CPA Docker 镜像' ;;
     en-US:cpa_image) printf 'CPA Docker image' ;;
-    zh-CN:version) printf 'CPAMP 版本' ;;
     en-US:version) printf 'CPAMP version' ;;
-    zh-CN:cpa_conn_mode) printf 'CPA 连接配置: 1) 现在填写并跳过首次 setup  2) 首次打开面板时填写' ;;
     en-US:cpa_conn_mode) printf 'CPA connection: 1) enter now and skip first setup  2) enter during first setup' ;;
-    zh-CN:cpa_url) printf 'CPA 地址' ;;
     en-US:cpa_url) printf 'CPA URL' ;;
-    zh-CN:cpa_key) printf 'CPA Management Key' ;;
     en-US:cpa_key) printf 'CPA Management Key' ;;
-    zh-CN:summary) printf '安装摘要' ;;
     en-US:summary) printf 'Install summary' ;;
-    zh-CN:install_mode_label) printf '安装范围' ;;
     en-US:install_mode_label) printf 'Install scope' ;;
-    zh-CN:deploy_method_label) printf '部署方式' ;;
     en-US:deploy_method_label) printf 'Deployment' ;;
-    zh-CN:directory_label) printf '安装目录' ;;
     en-US:directory_label) printf 'Directory' ;;
-    zh-CN:stack_mode) printf 'CPA + CPAMP 完整安装' ;;
     en-US:stack_mode) printf 'CPA + CPAMP stack' ;;
-    zh-CN:cpamp_mode) printf '仅安装 CPAMP' ;;
     en-US:cpamp_mode) printf 'CPAMP only' ;;
-    zh-CN:docker_method) printf 'Docker' ;;
     en-US:docker_method) printf 'Docker' ;;
-    zh-CN:native_method) printf '二进制/native' ;;
     en-US:native_method) printf 'Native binary' ;;
-    zh-CN:cpa_connection_label) printf 'CPA 连接配置' ;;
     en-US:cpa_connection_label) printf 'CPA connection' ;;
-    zh-CN:cpa_connection_setup) printf '首次打开面板时填写' ;;
     en-US:cpa_connection_setup) printf 'enter during first setup' ;;
-    zh-CN:cpa_connection_env) printf '现在一次性导入 SQLite 加密存储，跳过首次 setup' ;;
     en-US:cpa_connection_env) printf 'import once into encrypted SQLite storage and skip first setup' ;;
-    zh-CN:cpa_url_for_cpamp) printf 'CPAMP 使用的 CPA 地址' ;;
     en-US:cpa_url_for_cpamp) printf 'CPA URL for CPAMP' ;;
-    zh-CN:confirm) printf '确认执行? 输入 confirm 执行，modify 修改，abort 退出' ;;
     en-US:confirm) printf 'Proceed? Enter confirm to install, modify to change, abort to exit' ;;
-    zh-CN:unsupported_stack_native) printf '完整安装包含 CPA 时暂不支持 native。请改选 Docker，或选择仅安装 CPAMP。' ;;
     en-US:unsupported_stack_native) printf 'Native stack install is not supported yet. Choose Docker, or choose CPAMP only.' ;;
-    zh-CN:dry_run) printf 'Dry-run：不会写入文件或执行安装命令。' ;;
     en-US:dry_run) printf 'Dry run: no files will be written and no install commands will run.' ;;
-    zh-CN:write_file) printf '将写入文件' ;;
     en-US:write_file) printf 'Will write file' ;;
-    zh-CN:run_command) printf '将执行命令' ;;
     en-US:run_command) printf 'Will run command' ;;
-    zh-CN:done) printf '安装步骤已完成' ;;
     en-US:done) printf 'Install steps completed' ;;
-    zh-CN:dry_run_done) printf 'Dry-run 计划预览完成，未写入文件或启动服务' ;;
     en-US:dry_run_done) printf 'Dry-run plan completed; no files were written and no services were started' ;;
-    zh-CN:config_done) printf '部署配置已生成，服务尚未启动' ;;
     en-US:config_done) printf 'Deployment config generated; services have not been started' ;;
-    zh-CN:operation_skipped) printf '已保留现有部署，按要求跳过升级或修复命令' ;;
     en-US:operation_skipped) printf 'Existing deployment preserved; upgrade or repair commands were skipped' ;;
-    zh-CN:open_panel) printf '打开面板' ;;
     en-US:open_panel) printf 'Open panel' ;;
-    zh-CN:admin_key) printf 'CPAMP 管理员密钥' ;;
     en-US:admin_key) printf 'CPAMP Admin Key' ;;
-    zh-CN:admin_key_file) printf '管理员密钥文件' ;;
     en-US:admin_key_file) printf 'Admin key file' ;;
-    zh-CN:cpa_key_file) printf 'CPA Management Key 文件' ;;
     en-US:cpa_key_file) printf 'CPA Management Key file' ;;
-    zh-CN:demo_client_key_file) printf '演示客户端 API Key 文件' ;;
     en-US:demo_client_key_file) printf 'Demo client API key file' ;;
-    zh-CN:systemd_file) printf 'systemd service 文件' ;;
     en-US:systemd_file) printf 'systemd service file' ;;
-    zh-CN:next_setup) printf '首次打开面板后，在 setup 中填写 CPA 地址和 CPA Management Key。' ;;
     en-US:next_setup) printf 'After opening the panel, enter the CPA URL and CPA Management Key in setup.' ;;
-    zh-CN:next_full_stack) printf '完整 Docker 安装已将 CPA 连接导入 SQLite 加密存储，并配置演示客户端 API Key。打开面板后直接用 CPAMP 管理员密钥登录，不需要首次 setup。' ;;
     en-US:next_full_stack) printf 'The full Docker install imported the CPA connection into encrypted SQLite storage and configured a demo client API key. Log in with the CPAMP Admin Key; first setup is not required.' ;;
-    zh-CN:next_env_managed) printf 'CPA 连接已导入 SQLite，并使用 data.key 进行 AES-GCM 加密。打开面板后直接用 CPAMP 管理员密钥登录；后续轮换请在 Manager 配置页写入新密钥。' ;;
     en-US:next_env_managed) printf 'The CPA connection was imported into SQLite and AES-GCM encrypted with data.key. Log in with the CPAMP Admin Key; rotate the CPA key from Manager configuration.' ;;
-    zh-CN:cpa_import_failed) printf 'CPA 连接导入失败；旧运行时配置和临时 secret 已保留。' ;;
     en-US:cpa_import_failed) printf 'CPA connection import failed; the previous runtime config and temporary secret were preserved.' ;;
-    zh-CN:cpa_imported) printf 'CPA 连接已导入 SQLite 加密存储' ;;
     en-US:cpa_imported) printf 'CPA connection imported into encrypted SQLite storage' ;;
-    zh-CN:cpa_validation_failed) printf 'CPA 连接验证失败；临时密钥已保留，旧版升级将自动回滚。' ;;
     en-US:cpa_validation_failed) printf 'CPA connection validation failed; the temporary key was preserved and legacy upgrades will roll back.' ;;
-    zh-CN:cpa_temp_key_file) printf '临时 CPA Management Key 文件（导入成功后删除）' ;;
     en-US:cpa_temp_key_file) printf 'Temporary CPA Management Key file (removed after successful import)' ;;
-    zh-CN:cpa_skip_upgrade) printf '旧版 CPA env/secret 迁移仍待执行。检查计划后，请运行下面的完整升级命令；它会负责导入、配置收口、重启、验证和临时密钥清理。' ;;
     en-US:cpa_skip_upgrade) printf 'The legacy CPA env/secret migration is still pending. After reviewing the plan, run the full upgrade command below; it performs import, config cleanup, restart, verification, and temporary-key removal.' ;;
-    zh-CN:cpa_rollback_failed) printf 'CPA 连接迁移自动回滚未完全成功；请从 cpa-key-migration 备份恢复配置，并保留临时 secret 后重启服务。' ;;
     en-US:cpa_rollback_failed) printf 'Automatic CPA connection migration rollback did not fully succeed. Restore the cpa-key-migration backups, keep the temporary secret, and restart the service.' ;;
-    zh-CN:cpa_key_pending_cleanup) printf '检测到上次安装遗留的临时 CPA Management Key；本次将在健康、管理员和 CPA 代理验证全部通过后删除它。' ;;
     en-US:cpa_key_pending_cleanup) printf 'A temporary CPA Management Key from a previous installer run was detected; it will be removed after health, admin, and CPA proxy validation all pass.' ;;
-    zh-CN:cpa_import_retry_loaded) printf '检测到上次失败后保留的 CPA 连接导入状态；本次将自动重试离线导入。' ;;
     en-US:cpa_import_retry_loaded) printf 'A CPA connection import state retained after an earlier failure was detected; the offline import will be retried automatically.' ;;
-    zh-CN:cpa_import_state_cleanup_failed) printf '业务迁移已成功，但一次性 CPA 导入状态清理失败；状态和临时密钥均已保留以便安全重试。' ;;
     en-US:cpa_import_state_cleanup_failed) printf 'The migration succeeded, but the one-time CPA import state could not be removed; the state and temporary key were retained for a safe retry.' ;;
-    zh-CN:cpa_snapshot_cleanup_failed) printf '迁移已提交，但 Manager 数据快照清理失败；快照已保留，请稍后手动删除。' ;;
     en-US:cpa_snapshot_cleanup_failed) printf 'The migration was committed, but cleaning the Manager data snapshot failed; the snapshot was kept for manual removal.' ;;
-    zh-CN:cpa_runtime_backup_cleanup_failed) printf '迁移已提交，但本次 legacy CPA runtime rollback backup 清理失败；文件可能包含旧版 CPA secret，请手动删除。' ;;
     en-US:cpa_runtime_backup_cleanup_failed) printf 'The migration was committed, but a legacy CPA runtime rollback backup could not be removed; it may contain a legacy CPA secret and must be deleted manually.' ;;
-    zh-CN:cpa_key_cleanup_failed) printf '业务迁移已成功，但临时 CPA Management Key 清理失败；文件已保留，请稍后手动删除。' ;;
     en-US:cpa_key_cleanup_failed) printf 'The migration succeeded, but cleaning the temporary CPA Management Key failed; the file was retained for manual removal.' ;;
-    zh-CN:native_upgrade_pending) printf '旧版 native CPA 配置迁移仍待执行。检查计划后，请运行下面的完整升级命令；旧运行入口和密钥不会在预览阶段被修改。' ;;
     en-US:native_upgrade_pending) printf 'The legacy native CPA configuration migration is still pending. After reviewing the plan, run the full upgrade command below; the existing runtime entry and key are not changed during preview.' ;;
-    zh-CN:native_rollback_failed) printf 'Native 升级自动回滚未完全成功；旧运行入口备份和 CPA 密钥均已保留，请人工恢复并启动旧版本。' ;;
     en-US:native_rollback_failed) printf 'Automatic native upgrade rollback did not fully succeed. The previous runtime-entry backup and CPA key were preserved; restore and start the previous version manually.' ;;
-    zh-CN:skip_execute) printf '已生成配置，但按要求跳过启动命令。' ;;
     en-US:skip_execute) printf 'Configuration was generated, but start commands were skipped as requested.' ;;
-    zh-CN:port_busy) printf '端口可能已被占用' ;;
     en-US:port_busy) printf 'Port may already be in use' ;;
-    zh-CN:missing_command) printf '缺少命令' ;;
     en-US:missing_command) printf 'Missing command' ;;
-    zh-CN:existing_install) printf '检测到已有 CPA Manager Plus 部署' ;;
     en-US:existing_install) printf 'Existing CPA Manager Plus deployment detected' ;;
-    zh-CN:existing_volume) printf '检测到已有 Docker 数据卷' ;;
     en-US:existing_volume) printf 'Existing Docker data volume detected' ;;
-    zh-CN:select_existing_action) printf '选择操作: 1) 升级现有部署  2) 修复管理员登录  3) 重新生成配置  4) 退出' ;;
     en-US:select_existing_action) printf 'Select action: 1) upgrade existing deployment  2) repair admin login  3) regenerate config  4) exit' ;;
-    zh-CN:select_native_action) printf '检测到已有 native 部署。选择操作: 1) 安全升级并迁移旧 CPA 配置  2) 退出' ;;
     en-US:select_native_action) printf 'An existing native deployment was detected. Select action: 1) safely upgrade and migrate the legacy CPA configuration  2) exit' ;;
-    zh-CN:select_partial_action) printf '检测到不完整的部署配置。选择操作: 1) 备份并重新生成配置  2) 退出' ;;
     en-US:select_partial_action) printf 'Incomplete deployment config detected. Select action: 1) back up and regenerate config  2) exit' ;;
-    zh-CN:select_orphan_action) printf '安装目录缺少配置，但发现旧数据卷。选择操作: 1) 修复并继续使用旧数据  2) 使用新项目名全新安装（旧服务仍运行时请改端口）  3) 退出' ;;
     en-US:select_orphan_action) printf 'The install directory has no config, but an old data volume exists. Select action: 1) repair and keep old data  2) fresh install with a new project name (choose different ports if the old service is still running)  3) exit' ;;
-    zh-CN:operation_upgrade) printf '升级现有部署' ;;
     en-US:operation_upgrade) printf 'Upgrade existing deployment' ;;
-    zh-CN:operation_repair) printf '修复管理员登录' ;;
     en-US:operation_repair) printf 'Repair admin login' ;;
-    zh-CN:operation_regenerate) printf '重新生成部署配置' ;;
     en-US:operation_regenerate) printf 'Regenerate deployment config' ;;
-    zh-CN:operation_install) printf '首次安装' ;;
     en-US:operation_install) printf 'Fresh install' ;;
-    zh-CN:operation_label) printf '执行操作' ;;
     en-US:operation_label) printf 'Operation' ;;
-    zh-CN:noninteractive_existing) printf '检测到已有部署。非交互模式必须设置 CPAMP_OPERATION=upgrade、repair 或 regenerate。' ;;
     en-US:noninteractive_existing) printf 'An existing deployment was detected. Non-interactive mode requires CPAMP_OPERATION=upgrade, repair, or regenerate.' ;;
-    zh-CN:orphan_noninteractive) printf '检测到旧 Docker 数据卷但安装目录缺少配置。请设置 CPAMP_OPERATION=repair，或设置新的 CPAMP_PROJECT_NAME 后使用 CPAMP_OPERATION=install。' ;;
     en-US:orphan_noninteractive) printf 'An old Docker data volume exists but the install directory has no config. Set CPAMP_OPERATION=repair, or choose a new CPAMP_PROJECT_NAME with CPAMP_OPERATION=install.' ;;
-    zh-CN:orphan_mode_required) printf '非交互修复旧数据卷时必须设置 CPAMP_INSTALL_MODE=stack 或 cpamp，避免创建错误的服务组合。' ;;
     en-US:orphan_mode_required) printf 'Non-interactive orphan-volume repair requires CPAMP_INSTALL_MODE=stack or cpamp to avoid creating the wrong service combination.' ;;
-    zh-CN:repair_skip_execute) printf '旧数据卷修复必须执行数据库同步，不能使用 CPAMP_SKIP_EXECUTE=1；如只想预览，请使用 CPAMP_DRY_RUN=1。' ;;
     en-US:repair_skip_execute) printf 'Orphan-volume repair must execute the database sync and cannot use CPAMP_SKIP_EXECUTE=1; use CPAMP_DRY_RUN=1 for a preview.' ;;
-    zh-CN:repairing_admin) printf '正在把数据库管理员凭证同步为安装目录中的管理员密钥' ;;
     en-US:repairing_admin) printf 'Synchronizing the database admin credential with the install-directory admin key' ;;
-    zh-CN:auth_verified) printf '管理员密钥验证通过' ;;
     en-US:auth_verified) printf 'Admin key verification passed' ;;
-    zh-CN:auth_failed) printf 'CPAMP 已启动，但管理员密钥验证失败。数据库凭证可能与安装目录中的密钥不一致。' ;;
     en-US:auth_failed) printf 'CPAMP started, but admin key verification failed. The database credential may not match the install-directory key.' ;;
-    zh-CN:auth_repair_prompt) printf '是否停止 CPAMP 并自动修复管理员登录? 输入 yes/no' ;;
     en-US:auth_repair_prompt) printf 'Stop CPAMP and repair the admin login automatically? Enter yes/no' ;;
-    zh-CN:health_failed) printf 'CPAMP 容器未能在规定时间内通过健康检查。' ;;
     en-US:health_failed) printf 'The CPAMP container did not become healthy in time.' ;;
-    zh-CN:key_saved) printf '管理员密钥已保存' ;;
     en-US:key_saved) printf 'Admin key saved' ;;
-    zh-CN:key_view_command) printf '查看管理员密钥' ;;
     en-US:key_view_command) printf 'View admin key' ;;
-    zh-CN:key_reveal_prompt) printf '现在在终端显示完整管理员密钥吗? 请勿分享包含密钥的截图。输入 yes/no' ;;
     en-US:key_reveal_prompt) printf 'Show the full admin key in the terminal now? Do not share screenshots containing it. Enter yes/no' ;;
-    zh-CN:config_backup) printf '旧配置已备份到' ;;
     en-US:config_backup) printf 'Previous config backed up to' ;;
-    zh-CN:project_name) printf 'Docker Compose 项目名' ;;
     en-US:project_name) printf 'Docker Compose project name' ;;
-    zh-CN:project_name_empty) printf 'Docker Compose 项目名不能为空。' ;;
     en-US:project_name_empty) printf 'Docker Compose project name must not be empty.' ;;
-    zh-CN:docker_unavailable) printf 'Docker daemon 不可用。请启动 Docker 后重新运行安装器。' ;;
     en-US:docker_unavailable) printf 'Docker daemon is not available. Start Docker and run the installer again.' ;;
-    zh-CN:missing_config) printf '已有安装配置不完整，请选择重新生成配置。' ;;
     en-US:missing_config) printf 'The existing install directory is incomplete. Choose config regeneration.' ;;
-    zh-CN:repair_failed) printf '管理员密钥修复失败，CPAMP 已使用原数据库凭证重新启动。' ;;
     en-US:repair_failed) printf 'Admin key repair failed. CPAMP was restarted with the previous database credential.' ;;
-    zh-CN:repair_restart_failed) printf '管理员密钥已重置，但 CPAMP 重启失败。请在安装目录执行 docker compose up -d。' ;;
     en-US:repair_restart_failed) printf 'Admin key reset succeeded, but CPAMP failed to restart. Run docker compose up -d from the install directory.' ;;
-    zh-CN:repair_verify_failed) printf '管理员密钥修复后验证仍失败，请确认面板和修复命令使用同一个 Docker 数据卷。' ;;
     en-US:repair_verify_failed) printf 'Admin key repair completed, but verification still failed. Confirm that the panel and repair command use the same Docker volume.' ;;
-    zh-CN:legacy_native_layout) printf '检测到旧版 Native Manager 数据布局，继续使用安装目录中的持久化数据：%s' "$2" ;;
     en-US:legacy_native_layout) printf 'Detected a legacy native Manager data layout; using the installer-managed persistent data directory: %s' "$2" ;;
     *) printf '%s' "$1" ;;
   esac
@@ -439,24 +344,9 @@ detect_environment() {
 }
 
 choose_language() {
-  local choice=""
-
-  if [ -n "$lang_code" ]; then
-    case "$lang_code" in
-      zh|zh-CN|cn) lang_code="zh-CN" ;;
-      en|en-US) lang_code="en-US" ;;
-      *) die "Unsupported CPAMP_LANG: $lang_code" ;;
-    esac
-    return
-  fi
-
-  printf 'Choose language / 选择语言:\n'
-  printf '  1) 简体中文\n'
-  printf '  2) English\n'
-  choice="$(prompt_choice 'Language / 语言' '1' '1 2')"
-  case "$choice" in
-    2) lang_code="en-US" ;;
-    *) lang_code="zh-CN" ;;
+  case "${lang_code:-en-US}" in
+    en|en-US) lang_code="en-US" ;;
+    *) die "Unsupported CPAMP_LANG: $lang_code" ;;
   esac
 }
 

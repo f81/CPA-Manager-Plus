@@ -1,5 +1,5 @@
 /**
- * 认证文件与 OAuth 排除模型相关 API
+ * Auth files and OAuth excluded models API
  */
 
 import { apiClient, createScopedApiRequestConfig, type ApiClientRequestScope } from './client';
@@ -1493,7 +1493,7 @@ export const authFilesApi = {
     requestScope?: AuthFilesApiRequestScope
   ) => saveAuthFileText(name, JSON.stringify(json), {}, requestScope),
 
-  // OAuth 排除模型
+  // OAuth excluded models
   async getOauthExcludedModels(
     requestScope?: AuthFilesApiRequestScope
   ): Promise<Record<string, string[]>> {
@@ -1536,7 +1536,7 @@ export const authFilesApi = {
         )
       : apiClient.put('/oauth-excluded-models', normalizeOauthExcludedModels(map)),
 
-  // OAuth 模型别名
+  // OAuth model aliases
   async getOauthModelAlias(
     requestScope?: AuthFilesApiRequestScope
   ): Promise<Record<string, OAuthModelAliasEntry[]>> {
@@ -1603,7 +1603,7 @@ export const authFilesApi = {
     }
   },
 
-  // 获取认证凭证支持的模型
+  // Fetch models supported by the credential
   async getModelsForAuthFile(
     name: string,
     requestScope?: AuthFilesApiRequestScope
@@ -1619,7 +1619,7 @@ export const authFilesApi = {
     return normalizeAuthFileModelItems(models);
   },
 
-  // 获取指定 channel 的模型定义
+  // Fetch model definitions for the specified channel
   async getModelDefinitions(
     channel: string,
     requestScope?: AuthFilesApiRequestScope
@@ -1640,7 +1640,7 @@ export const authFilesApi = {
     return normalizeAuthFileModelItems(models);
   },
 
-  // 重置凭证配额与冷却状态 (清空 CPA 网关内存计时器与 .cds 冷却文件)
+  // Reset credential quota and cooldown state (clears CPA gateway in-memory timers and .cds cooldown files)
   resetQuota: async (
     authIndex: string,
     requestScope?: AuthFilesApiRequestScope

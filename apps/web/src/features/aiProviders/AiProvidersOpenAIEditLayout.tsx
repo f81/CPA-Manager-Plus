@@ -574,7 +574,7 @@ export function AiProvidersOpenAIEditLayout() {
           toCommittedOpenAIProviderSnapshot
         );
       } catch {
-        // 保存成功后刷新失败时，回退到本地计算结果，避免页面数据为空或回退
+        // If refresh fails after a successful save, fall back to the local calculation so the page does not go blank or revert
       }
 
       setProviders(syncedProviders);

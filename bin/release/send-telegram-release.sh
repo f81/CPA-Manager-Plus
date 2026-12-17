@@ -59,7 +59,7 @@ import json
 import sys
 
 print(json.dumps({
-    "inline_keyboard": [[{"text": "查看 Release", "url": sys.argv[1]}]],
+    "inline_keyboard": [[{"text": "View Release", "url": sys.argv[1]}]],
 }, ensure_ascii=False, separators=(",", ":")))
 PY
 )"

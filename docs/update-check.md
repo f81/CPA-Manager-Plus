@@ -1,38 +1,38 @@
-# 更新检查与一次性通知
+# Update Checks and One-Time Notifications
 
-Manager Server 负责检查 CPAMP 更新。面板读取服务端缓存；常规检查共享 60 秒全局冷却（normal checks share 60-second cooldown）；显式切换通道会强制执行一次立即检查（explicit channel changes force one immediate discovery）。后台首次延迟 5–59 秒，此后约每 6 小时检查一次；失败后退避 15–30 分钟。设置环境变量 `CPAMP_UPDATE_CHECK_ENABLED=false` 关闭后台检查，手动检查和切换通道仍可用。
+Manager Server checks for CPAMP updates. The panel reads the server-side cache; normal checks share a 60-second global cooldown, while explicit channel changes force one immediate discovery. Background checks start after a 5–59 second initial delay and then run roughly every 6 hours; failures back off for 15–30 minutes. Set `CPAMP_UPDATE_CHECK_ENABLED=false` to disable background checks; manual checks and channel switches remain available.
 
-Channel preference 为 auto、stable、rc、beta。auto 跟随服务端当前发行阶段，显式选择跨升级保存。未知构建不比较版本。当前版本高于通道目标时不推荐降级。跨大版本或要求迁移的更新展示指引，不提供直接替换镜像建议。V1 不自动安装，不覆盖并行维护线通知。
+Channel preference is `auto`, `stable`, `rc`, or `beta`. `auto` follows the server's current release stage; explicit choices persist across upgrades. Unknown builds do not compare versions. Downgrades are not recommended when the current version is newer than the channel target. Updates spanning major versions or requiring migration show guidance instead of suggesting an immediate image replacement. V1 does not auto-install and does not override notifications for parallel maintenance lines.
 
-更新状态保存到现有 SQLite settings，不修改 usage 历史。正常运行下，同一精确 tag 的元数据只成功下载一次；下载成功到持久化之间崩溃可能重复。备份恢复、数据目录复制和重建会影响去重口径。
+Update state is stored in existing SQLite settings without modifying usage history. Under normal operation, metadata for an exact tag is downloaded successfully only once; a crash between download and persistence may cause a repeat. Backup restore, data-directory copy, and rebuilds affect the deduplication scope.
 
-## 一次性通知
+## One-Time Notifications
 
-每个 Manager 实例对每个精确 tag 最多领取一次主动通知，所有管理员、标签页共享。后台发现不会领取通知；可见且已登录的页面领取后展示可关闭提示。软件更新页会记录该版本已被查看，不再叠加提示。关闭、查看、刷新、重启和手动检查均不重复弹出，版本卡片继续显示更新入口。新的 tag 可以再次通知。
+Each Manager instance claims an active notification at most once per exact tag, shared across all admins and tabs. Background discovery does not claim notifications; a visible, logged-in page claims it and shows a dismissible prompt. The software-update page records that the version was viewed and does not stack another prompt. Dismissing, viewing, refreshing, restarting, and manual checks never repeat the prompt, while the version card continues to show the update entry point. A new tag can notify again.
 
-领取记录先持久化，再返回浏览器；浏览器在领取后崩溃或响应丢失可能错过提示。此处选择不重复提醒，无法保证跨服务端和浏览器的严格恰好一次显示。用户仍可通过版本卡片查看。
+The claim record is persisted before returning to the browser; a browser crash or lost response after claiming may miss the prompt. This deliberately favors not repeating reminders over strict exactly-once display across server and browser. Users can still view the update from the version card.
 
-## 面板入口
+## Panel Entry Points
 
-Dashboard 版本卡片保留当前版本和「有更新」入口，当前版本仍链接到对应 Release。点击更新标记或通知正文进入「系统信息 → 软件更新」（`#/system/updates`）；系统信息页也提供常驻入口。
+The Dashboard version card keeps the current version and an "Update available" entry; the current version still links to the corresponding Release. Clicking the update badge or notification body opens System Info → Software Updates (`#/system/updates`); the System Info page also provides a permanent entry point.
 
-软件更新页集中展示目标版本、摘要、最近成功检查时间和手动检查按钮。部署步骤与通道设置默认收起，迁移要求和最低 CPA 版本直接展示。Docker 镜像可复制精确版本，原生部署链接到对应版本的安装包。检查失败或缓存过期时会明确标记已有信息，不显示「已是最新」。
+The Software Updates page shows the target version, summary, last successful check time, and a manual check button. Deployment steps and channel settings are collapsed by default, while migration requirements and the minimum CPA version are shown directly. Docker images can copy the exact version, and native deployments link to the matching installer asset. Failed checks or expired caches clearly mark existing information and do not show "up to date".
 
-### External 面板兼容
+### External Panel Compatibility
 
-- **Manager-hosted panel**：更新检查由 Manager Server 完成，完整支持 Channel、release-info、通知和软件更新页。
-- **已确认的 CPA-hosted/external panel**：为保持旧版兼容，仅由浏览器读取 public update-index.json 中的 Stable pointer，用于 Dashboard Stable 更新提示。
-- external fallback 不下载 release-info.json，不参与 Release Reach 计数，不提供 beta/rc Channel，也不进入完整软件更新页。请求失败时不保留旧 candidate。
-- 并发检查采用 latest-request-wins，较早请求晚返回时不会覆盖较新的 Stable 结果。
+- **Manager-hosted panel**: update checks are performed by Manager Server, with full support for channels, release-info, notifications, and the Software Updates page.
+- **Confirmed CPA-hosted/external panel**: for backward compatibility, only the browser reads the Stable pointer from public `update-index.json` for the Dashboard Stable update prompt.
+- External fallback does not download `release-info.json`, does not participate in Release Reach counts, does not provide beta/rc channels, and does not enter the full Software Updates page. Failed requests do not retain the previous candidate.
+- Concurrent checks use latest-request-wins; an older request returning late does not overwrite a newer Stable result.
 
-## 发布元数据
+## Release Metadata
 
-新版本的中文 Release Notes 中必须包含唯一 JSON 注释，供生成器使用，不增加另一套完整发行说明：
+Every new release's English Release Notes must contain a single JSON comment for the generator without introducing a second complete set of release notes:
 
 ```html
 <!-- cpamp-update
 {
-  "summary": {"zh": "本次更新摘要", "en": "Release summary"},
+  "summary": {"en": "Release summary"},
   "update": {
     "breaking": false,
     "migration_required": false,
@@ -44,18 +44,18 @@ Dashboard 版本卡片保留当前版本和「有更新」入口，当前版本�
 -->
 ```
 
-替换示例 tag，显式审查迁移和最低版本字段。新预发布标签使用 beta.N 或 rc.N。构建生成的 release-info.json 与所有资产一起校验并发布为不可变资产。恢复发布从精确资产恢复，不改写历史发行版。
+Replace the example tag and explicitly review the migration and minimum-version fields. New prerelease tags use `beta.N` or `rc.N`. The generated `release-info.json` is validated with all assets and published as an immutable asset. Recovery restores from exact assets without rewriting historical releases.
 
 ## Channel Index
 
-固定地址：`https://raw.githubusercontent.com/seakee/CPA-Manager-Plus/update-channel/update-index.json`。
+Fixed URL: `https://raw.githubusercontent.com/seakee/CPA-Manager-Plus/update-channel/update-index.json`.
 
-正常发布与 recovery 在发布成功后调用同一流程：校验不可变 Release、资产集合和摘要、源提交以及精确版本镜像；推进 Docker latest/preview/major.minor 和 GitHub Latest；最后原子提交 Index、候选缓存、撤回列表与安装器使用的 stable-version.txt。
+Normal releases and recovery call the same flow after a successful publish: validate the immutable Release, asset set and digests, source commit, and exact-version images; advance Docker `latest`/`preview`/`major.minor` and GitHub Latest; then atomically commit the Index, candidate cache, withdrawal list, and the `stable-version.txt` used by the installer.
 
-preview 跟随 beta Channel，RC 升级使用精确版本。Index 公布的 DockerHub 镜像必须实际可用，因此同步阶段需要 DockerHub 与 GHCR 都完整发布。某个注册表不可用时保留旧 Index，修复后使用独立恢复流程，不重新构建 Release。
+`preview` follows the beta channel; RC upgrades use exact versions. DockerHub images published by the Index must actually be available, so the sync stage requires both DockerHub and GHCR publication to complete. If a registry is unavailable, keep the old Index and use the independent recovery flow after fixing it without rebuilding the Release.
 
-首次启用可从包含元数据的 Beta、RC 或 Stable Release 开始。还没有 Stable 候选时，Index 的 stable 为 null，现有 latest 保持原值；Native 安装器可通过 CPAMP_VERSION 显式指定版本。历史无元数据版本不回填、不纳入候选。Index 尚未上线时，客户端显示检查失败。
+The first enablement can start from a Beta, RC, or Stable Release that contains metadata. When no Stable candidate exists yet, the Index `stable` field is `null` and the existing `latest` keeps its value; the native installer can specify a version explicitly via `CPAMP_VERSION`. Historical releases without metadata are not backfilled or included as candidates. If the Index is not yet online, clients show a check failure.
 
-在 main 上运行 Recover update channels 可独立修复 Index，输入 withdraw_release 撤回精确版本，restore_release 恢复候选。流程不发送 Telegram。所有发布流程共享 release-publish 并发组，非强制 Git ref 更新还会拒绝冲突；冲突后重跑并重新计算。撤回最后一个经过验证的 Stable 后，允许 stable 通道暂无可推荐版本（stable channel can temporarily have no candidate after withdrawal，客户端表达为 no_candidate），此时不再发布 stable-version.txt。
+Running Recover update channels on `main` can independently repair the Index; input `withdraw_release` withdraws an exact version and `restore_release` restores a candidate. This flow does not send Telegram messages. All release flows share the `release-publish` concurrency group; non-forced Git ref updates also reject conflicts, and conflicts must be rerun with recomputation. After withdrawing the last verified Stable, the stable channel is allowed to have no recommended version temporarily (the client expresses this as `no_candidate`), and `stable-version.txt` is no longer published.
 
-撤回不会删除精确版本或自动降级运行中的实例；没有替代目标的旧 minor 标签可能继续存在，不应作为该维护线仍受支持的承诺。
+Withdrawals do not delete exact versions or automatically downgrade running instances; old minor tags without a replacement target may remain and must not be treated as a commitment that the maintenance line is still supported.

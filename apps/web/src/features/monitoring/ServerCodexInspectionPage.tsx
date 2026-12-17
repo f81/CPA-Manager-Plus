@@ -314,7 +314,7 @@ const normalizeTimePoint = (value: string): string | null => {
 
 const splitTimePointTokens = (raw: string): string[] =>
   raw
-    .split(/[\s,;，；]+/)
+    .split(/[\s,;]+/)
     .map((value) => value.trim())
     .filter(Boolean);
 
@@ -1125,8 +1125,8 @@ export function ServerCodexInspectionPage({
           currentSelectedRunId != null &&
           response.items.some((run) => run.id === currentSelectedRunId);
         if (selectionStillValid) {
-          // 静默轮询时保留用户正在查看的历史详情,避免每 30s 重建详情导致结果表/日志
-          // 重渲染、打断操作;但正在运行的巡检或尚无详情时仍需刷新以获取最新进度。
+          // Preserve the historical detail the user is viewing during silent polling so rebuilding it every 30s does not
+          // re-render the result table/logs and interrupt interactions; still refresh for a running inspection or when no detail exists yet.
           const watchingRunning = isActiveRun(currentDetail?.run);
           if (!silent || !currentDetail || watchingRunning) {
             await loadRunDetail(serviceBase, currentSelectedRunId);
@@ -1538,7 +1538,7 @@ export function ServerCodexInspectionPage({
               synchronizationWarning,
             ]
               .filter(Boolean)
-              .join('；'),
+              .join('; '),
             'warning'
           );
         } else if (synchronizationWarning) {

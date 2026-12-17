@@ -295,7 +295,7 @@ textarea {
   border-color: var(--border);
   margin-bottom: $spacing-md;
 
-  // 确保后续内容换行显示
+  // Ensure following content wraps onto a new line
   + * {
     display: block;
   }

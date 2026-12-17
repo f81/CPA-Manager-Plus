@@ -57,16 +57,6 @@ const makeRequest = ({ unresolved = false } = {}) => async (url) => {
   };
 };
 
-const chinese = `# CPA Manager Plus ${tag}
-
-## Acknowledgements
-
-- @HuiCheng - 增加套餐剩余时间排序。
-- @camy-x - 保留手动模型价格。
-
----
-`;
-
 const english = `# CPA Manager Plus ${tag}
 
 ## Acknowledgements
@@ -79,10 +69,10 @@ const english = `# CPA Manager Plus ${tag}
 
 const telegram = `🚀 <b>v1.2.3</b>
 
-🤝 <b>致谢</b>
+🤝 <b>Acknowledgements</b>
 
-• <a href="https://github.com/HuiCheng">@HuiCheng</a> - 增加套餐剩余时间排序。
-• <a href="https://github.com/camy-x">@camy-x</a> - 保留手动模型价格。
+• <a href="https://github.com/HuiCheng">@HuiCheng</a> - Added plan-remaining sorting.
+• <a href="https://github.com/camy-x">@camy-x</a> - Preserved manual model prices.
 
 <a href="https://github.com/seakee/CPA-Manager-Plus/releases/tag/v1.2.3">GitHub Release</a>`;
 
@@ -130,7 +120,7 @@ describe('release acknowledgement validation', () => {
   const contributors = [{ login: 'HuiCheng' }, { login: 'camy-x' }];
 
   it('extracts contributor handles from formal notes and Telegram profile links', () => {
-    expect(extractMarkdownAcknowledgements(chinese)).toEqual({
+    expect(extractMarkdownAcknowledgements(english)).toEqual({
       present: true,
       handles: ['HuiCheng', 'camy-x'],
     });
@@ -140,9 +130,9 @@ describe('release acknowledgement validation', () => {
     });
   });
 
-  it('requires the exact external contributor set in all three release surfaces', () => {
+  it('requires the exact external contributor set in all release surfaces', () => {
     expect(
-      validateContributorAcknowledgements({ contributors, chinese, english, telegram })
+      validateContributorAcknowledgements({ contributors, english, telegram })
     ).toMatchObject({
       contributors: ['HuiCheng', 'camy-x'],
     });
@@ -150,7 +140,6 @@ describe('release acknowledgement validation', () => {
     expect(() =>
       validateContributorAcknowledgements({
         contributors,
-        chinese,
         english: english.replace('- @camy-x - Preserved manual model prices.\n', ''),
         telegram,
       })
@@ -159,7 +148,6 @@ describe('release acknowledgement validation', () => {
     expect(() =>
       validateContributorAcknowledgements({
         contributors,
-        chinese,
         english,
         telegram: telegram.replace('https://github.com/camy-x', 'https://github.com/someone-else'),
       })
@@ -168,13 +156,12 @@ describe('release acknowledgement validation', () => {
 
   it('rejects acknowledgement sections when there are no external contributors', () => {
     expect(() =>
-      validateContributorAcknowledgements({ contributors: [], chinese, english, telegram })
+      validateContributorAcknowledgements({ contributors: [], english, telegram })
     ).toThrow('must omit acknowledgements');
 
     expect(
       validateContributorAcknowledgements({
         contributors: [],
-        chinese: '# Release\n',
         english: '# Release\n',
         telegram: '<b>Release</b>',
       })

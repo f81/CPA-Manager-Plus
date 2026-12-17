@@ -8,7 +8,7 @@
   color: var(--text-primary);
 }
 
-/* 概览指标卡片区 */
+/* Overview metric cards */
 .summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -217,7 +217,7 @@
   }
 }
 
-/* 归档历史表格区域 */
+/* Archive history table */
 .history {
   border: 1px solid var(--glass-border, var(--border-color));
   border-radius: var(--app-radius-lg, 18px);
@@ -811,7 +811,7 @@
   font-weight: 500;
 }
 
-/* 任务运行抽屉内部展示 */
+/* Task run drawer content */
 
 .stepper {
   display: flex;

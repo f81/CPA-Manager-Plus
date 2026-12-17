@@ -4,7 +4,7 @@
 
 import type { AntigravityQuotaGroupDefinition, TypeColorSet } from '@/types';
 
-// Theme colors for type badges — 与 authFiles/constants.ts 保持同步
+// Theme colors for type badges — keep in sync with authFiles/constants.ts
 export const TYPE_COLORS: Record<string, TypeColorSet> = {
   qwen: {
     light: { bg: '#ede5fd', text: '#5530c7' },

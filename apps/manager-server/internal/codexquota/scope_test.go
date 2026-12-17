@@ -47,7 +47,7 @@ func TestResolveAdditionalScope(t *testing.T) {
 		},
 		{
 			name:       "non ascii label uses structural identity consistently",
-			limitName:  "未来额度",
+			limitName:  "Будущая квота",
 			wantScope:  FeatureScope("additional_p_18000_s_604800"),
 			wantPrefix: "additional-p-18000-s-604800",
 		},

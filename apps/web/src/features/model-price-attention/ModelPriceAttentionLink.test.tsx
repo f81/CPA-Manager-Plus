@@ -6,7 +6,7 @@ import * as attentionHook from './useModelPriceAttention';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-let mockShortLabel = '模型价格';
+let mockShortLabel = 'Model Prices';
 
 vi.mock('react-i18next', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-i18next')>();
@@ -15,13 +15,14 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({
       t: (key: string, options?: { count?: number; defaultValue?: string }) => {
         if (key === 'usage_stats.model_price_attention_tooltip') {
-          return `发现 ${options?.count} 个新模型待同步价格`;
+          const count = options?.count ?? 0;
+          return `Discovered ${count} new ${count === 1 ? 'model' : 'models'} awaiting price sync`;
         }
         if (key === 'usage_stats.model_price_settings_short') {
           return mockShortLabel;
         }
         if (key === 'usage_stats.model_price_settings') {
-          return '模型价格设置';
+          return 'Model Pricing Settings';
         }
         return options?.defaultValue || key;
       },
@@ -33,7 +34,7 @@ describe('ModelPriceAttentionLink', () => {
   let mockAttentionState: ReturnType<typeof attentionHook.useModelPriceAttention>;
 
   beforeEach(() => {
-    mockShortLabel = '模型价格';
+    mockShortLabel = 'Model Prices';
     mockAttentionState = {
       runtimeModels: [],
       unpricedModels: [],
@@ -85,11 +86,11 @@ describe('ModelPriceAttentionLink', () => {
       const root = renderer!.root;
       const link = root.findByProps({ 'data-testid': 'monitoring-model-prices-link' });
       expect(link.props.to).toBe('/model-prices');
-      expect(link.props.title).toBe('模型价格设置');
+      expect(link.props.title).toBe('Model Pricing Settings');
       expect(link.props['data-has-attention']).toBe(false);
 
       // Continues to render localized label in action-bar
-      const labelSpan = link.findAllByType('span').find((s) => s.children.includes('模型价格'));
+      const labelSpan = link.findAllByType('span').find((s) => s.children.includes('Model Prices'));
       expect(labelSpan).toBeDefined();
 
       // No attention dot
@@ -113,11 +114,11 @@ describe('ModelPriceAttentionLink', () => {
       const root = renderer!.root;
       const link = root.findByProps({ 'data-testid': 'monitoring-model-prices-link' });
       expect(link.props.to).toBe('/model-prices?filter=missing');
-      expect(link.props.title).toBe('发现 2 个新模型待同步价格');
+      expect(link.props.title).toBe('Discovered 2 new models awaiting price sync');
       expect(link.props['data-has-attention']).toBe(true);
 
       // Continues to render localized label in action-bar
-      const labelSpan = link.findAllByType('span').find((s) => s.children.includes('模型价格'));
+      const labelSpan = link.findAllByType('span').find((s) => s.children.includes('Model Prices'));
       expect(labelSpan).toBeDefined();
 
       // Has attention dot
@@ -160,17 +161,17 @@ describe('ModelPriceAttentionLink', () => {
       const root = renderer!.root;
       const link = root.findByProps({ 'data-testid': 'inline-model-price-attention-link' });
       expect(link.props.to).toBe('/model-prices?filter=missing');
-      expect(link.props.title).toBe('发现 1 个新模型待同步价格');
-      expect(link.props['aria-label']).toBe('发现 1 个新模型待同步价格');
+      expect(link.props.title).toBe('Discovered 1 new model awaiting price sync');
+      expect(link.props['aria-label']).toBe('Discovered 1 new model awaiting price sync');
 
       const dot = root.findByProps({ 'data-testid': 'model-price-attention-dot' });
       expect(dot).toBeDefined();
 
       // Does not render localized text span
       const spans = link.findAllByType('span');
-      const hasVisibleText = spans.some((s) => s.children.includes('模型价格'));
+      const hasVisibleText = spans.some((s) => s.children.includes('Model Prices'));
       expect(hasVisibleText).toBe(false);
-      expect(JSON.stringify(renderer!.toJSON())).not.toContain('模型价格');
+      expect(JSON.stringify(renderer!.toJSON())).not.toContain('Model Prices');
     });
 
     it('does not render even extremely long localized label into the inline tree', () => {

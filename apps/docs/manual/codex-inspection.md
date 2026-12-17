@@ -1,68 +1,68 @@
 ---
-title: 账号巡检（Codex / xAI）
-description: 使用 CPA Manager Plus 在本地或 Manager Server 定时巡检 Codex 和 xAI 账号，查看配额、凭证、workspace、billing 证据与安全动作。
+title: Account Inspection (Codex / xAI)
+description: Inspect Codex and xAI accounts locally or on a Manager Server schedule, including quota, credentials, workspace, billing evidence, and controlled actions.
 ---
 
-# 账号巡检（Codex / xAI）
+# Account Inspection (Codex / xAI)
 
-账号巡检用于判断账号为什么不能稳定服务请求。当前页面路由和部分 UI 仍保留 `Codex Inspection` 名称，但巡检目标已经覆盖 Codex 和 xAI。
+Account inspection explains why an account cannot reliably serve requests. The route and parts of the UI still use the `Codex Inspection` name, but inspection targets now include Codex and xAI.
 
-打开[账号巡检演示](https://seakee.github.io/CPA-Manager-Plus/#/demo/codex-inspection)可以查看虚构结果，不会向 Provider 发送请求。
+Open the [Account Inspection Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/codex-inspection) to inspect fictional results without contacting a provider.
 
-如果只是排查某一条请求，先看[请求监控](./monitoring.md)；确认问题集中在账号、凭证或额度后再进入巡检。
+For a single failed request, start with [Monitoring](./monitoring.md). Use inspection after the problem is narrowed to an account, credential, or quota signal.
 
-## 本地与服务端巡检
+## Local And Server Inspection
 
-- **本机巡检**：由当前浏览器会话执行，适合少量账号和临时诊断。
-- **服务端巡检**：由 Manager Server 执行，支持定时任务、历史、日志和统一动作策略。
+- **Local inspection** runs in the current browser session and is useful for a few accounts or temporary diagnostics.
+- **Server inspection** runs in Manager Server and supports schedules, history, logs, and shared action policy.
 
-服务端巡检前确认 CPA URL、CPA Management Key、Auth File 和稳定 `auth_index` 均可用。
+Before server inspection, confirm the CPA URL, CPA Management Key, auth files, and stable `auth_index` values.
 
-## Codex 检查内容
+## Codex Evidence
 
-- 账号计划、5 小时/周额度窗口、reset 和剩余额度。
-- OAuth Token 与认证状态。
-- Workspace 是否停用或不可用。
-- `usage_limit_reached` 等明确额度证据。
-- 是否建议保留、重新授权、禁用、启用或删除。
+- Plan, five-hour/weekly quota windows, reset, and remaining quota.
+- OAuth token and credential state.
+- Workspace availability or deactivation.
+- Explicit evidence such as `usage_limit_reached`.
+- Recommendations to keep, reauthorize, disable, enable, or delete.
 
-缺失字段保持未知，不会被当作健康或异常。
+Missing fields remain unknown; they are not converted into healthy or unhealthy states.
 
-## xAI 检查内容
+## xAI Evidence
 
-xAI 巡检优先使用不发送模型推理请求的只读证据：
+xAI inspection prefers read-only evidence that does not send a model inference request:
 
-- Grok Build / CLI OAuth 可查询时读取周额度、月度账单和账号状态。
-- 免费额度耗尽事件可进入受控的滚动 24 小时冷却。
-- 付费 `api.x.ai` OAuth 无法访问 CLI billing 时，可使用只读身份接口确认官方 API 身份。
-- 身份检查成功只代表凭证可访问身份接口，不代表具体模型、聊天路由、费用或剩余额度已经验证。
-- 不明确的 `403`、地区限制或模型权限不会被统一解释为凭证失效。
+- Grok Build / CLI OAuth may expose weekly quota, monthly billing, and account state.
+- Free-usage exhaustion events can enter a controlled rolling 24-hour cooldown.
+- When paid `api.x.ai` OAuth cannot access CLI billing, a read-only identity endpoint can verify official API identity.
+- Identity success proves only access to the identity endpoint; it does not prove a specific model, chat route, cost, or remaining quota.
+- Ambiguous `403`, regional restrictions, and model permissions are not automatically treated as invalid credentials.
 
-## 结果和动作
+## Results And Actions
 
-- **保留**：没有足够证据要求处理。
-- **重新授权**：OAuth 或认证状态明确失效。
-- **人工复核**：证据不足或可能涉及权限、地区和模型范围。
-- **禁用**：账号当前不适合参与新请求，并且策略允许。
-- **启用**：由同一巡检自动化禁用且已明确恢复。
-- **删除**：只有账号明确失效、文件不再共享且用户确认时执行。
+- **Keep**: no sufficient evidence requires action.
+- **Reauthorize**: OAuth or credential state is explicitly invalid.
+- **Review**: evidence is incomplete or may involve region, permission, or model scope.
+- **Disable**: the account should not receive new requests and policy permits the action.
+- **Enable**: the same inspection automation disabled the credential and now has explicit recovery evidence.
+- **Delete**: only after the account is clearly invalid, the file is not shared, and the user confirms.
 
-不要只看动作名称，要同时查看 Provider、原因代码、脱敏证据和最近请求表现。
+Read the provider, reason code, redacted evidence, and recent request behavior together with the action label.
 
-## 定时巡检与自动化边界
+## Scheduling And Automation Boundaries
 
-服务端可按间隔或每天指定时间运行。建议先使用仅记录或保守动作模式，观察结果后再启用自动禁用。
+Server inspection can run at fixed intervals or a daily time. Start with record-only or conservative actions before enabling automatic disables.
 
-所有自动恢复遵循“谁禁用、谁恢复”：
+All restores follow “the owner that disabled is the owner that may restore”:
 
-- 巡检只恢复由巡检自己禁用的凭证。
-- 配额冷却只恢复对应冷却记录禁用的凭证。
-- 手动禁用和账号处理队列禁用不会被巡检越权恢复。
+- Inspection only restores credentials disabled by inspection.
+- Quota cooldown only restores credentials disabled by that cooldown record.
+- Manual and account-action disables are not overridden by inspection.
 
-## 与其他页面的关系
+## Related Pages
 
-- 配额窗口和冷却：[凭证管理](./accounts.md)
-- OAuth 重新授权：[OAuth 登录](./oauth.md)
-- 凭证状态：[凭证管理](./accounts.md)
-- 反复认证失败：[账号处理队列](./account-actions.md)
-- 单条失败证据：[请求监控](./monitoring.md)
+- Quota windows and cooldowns: [Accounts](./accounts.md)
+- OAuth reauthorization: [OAuth Login](./oauth.md)
+- Credential state: [Accounts](./accounts.md)
+- Repeated credential failures: [Account Action Queue](./account-actions.md)
+- Individual request evidence: [Monitoring](./monitoring.md)

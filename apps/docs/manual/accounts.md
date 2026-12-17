@@ -1,89 +1,89 @@
 ---
-title: 凭证管理与账号状态
-description: 在统一 Accounts 工作区管理 CPA 凭证、账号健康、配额窗口、巡检结果、冷却和安全批量操作。
+title: Accounts And Credential Health
+description: Manage CPA credentials, account health, quota windows, inspection results, cooldowns, and safe bulk actions in the unified Accounts workspace.
 ---
 
-# 凭证管理与账号状态
+# Accounts And Credential Health
 
-`/accounts` 是 CPAMP 统一的凭证管理入口。它把原先分散的认证文件、账号配额和巡检状态合并到同一个工作区，用于回答：有哪些账号、是否启用、当前能否继续服务请求，以及哪些账号需要重新登录或人工处理。
+`/accounts` is CPAMP's unified credential-management entry. It combines the former auth-file, account-quota, and inspection state into one workspace that answers: which accounts exist, whether they are enabled, whether they can serve requests now, and which accounts need reauthentication or manual review.
 
-添加 OAuth 账号请使用 [OAuth 登录](./oauth.md)。账号保存后的导入、编辑、状态判断和排障都在凭证管理中完成。
+Use [OAuth Login](./oauth.md) to add OAuth accounts. Import, editing, status decisions, and troubleshooting after the credential is saved belong in Accounts.
 
-打开统一的[凭证管理演示](https://seakee.github.io/CPA-Manager-Plus/#/demo/accounts)可以查看虚构账号、配额、巡检和自动化状态。
+Open the unified [Accounts Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/accounts) to inspect fictional credentials, quota, inspection, and automation state.
 
-## 先看哪些信息
+## What To Check First
 
-- **凭证和 Provider**：确认账号属于 Codex、Claude、Vertex、Antigravity、Kimi、xAI、Devin 或其他来源。
-- **`auth_index`**：账号的稳定索引。用量、配额、巡检和账号处理都依赖它做关联。
-- **启用状态**：手动禁用的账号不会被自动恢复流程覆盖。
-- **备注、优先级和项目 ID**：用于区分账号用途和路由偏好。
-- **账号健康**：综合凭证状态、最新巡检、Provider 查询、响应 Header、冷却和待处理动作。
-- **配额窗口**：展示可确认的已用比例、reset、来源和观察时间；未知不代表无限可用。
+- **Credential and provider**: confirm whether the account belongs to Codex, Claude, Vertex, Antigravity, Kimi, xAI, Devin, or another source.
+- **`auth_index`**: the stable account index used to connect usage, quota, inspection, and account actions.
+- **Enabled state**: automated recovery does not override manually disabled accounts.
+- **Note, priority, and project ID**: use them to separate account purpose and routing preference.
+- **Account health**: combines credential state, the latest inspection, Provider queries, response Headers, cooldowns, and pending actions.
+- **Quota windows**: shows confirmed usage, reset, source, and observation time. Unknown does not mean unlimited.
 
-多账号环境中应保持 `auth_index` 稳定。只依赖文件名时，历史用量和运行状态可能无法准确关联到同一个账号。
+Keep `auth_index` stable in multi-account deployments. File-name-only identity is not sufficient for reliably joining history and operational state to one account.
 
-## 常用操作
+## Common Actions
 
-- 刷新凭证列表，或对单个凭证显式刷新 Provider 配额。
-- 粘贴 JSON、上传、下载、编辑、禁用、恢复或删除凭证。
-- 使用搜索、Provider、状态、计划、配额窗口和运行状态筛选账号。
-- 通过每行或每张卡片左上角的按钮钉住需要关注的凭证。钉住的凭证按钉住先后排在最前，可跨 Provider 和套餐，但仍受筛选条件约束；钉住状态只保存在当前浏览器，选择模式下隐藏。
-- 批量修改优先级或启用状态，并为选中的 Codex 凭证切换 WebSockets。
-- 查看账号概览、配置、支持模型、配额历史和诊断证据。
-- 在健康工作区运行本地或服务端 Codex/xAI 巡检。
+- Refresh the credential list or explicitly refresh Provider quota for one credential.
+- Paste JSON, upload, download, edit, disable, restore, or delete credentials.
+- Filter by search, provider, state, plan, quota window, or operational state.
+- Pin credentials you watch from the corner button on each row or card. Pinned credentials stay at the top in pin order across providers and plans, but filters still apply. Pins are stored only in the current browser and are hidden in selection mode.
+- Batch change priority or enabled state, and toggle WebSockets for selected Codex credentials.
+- Inspect overview, configuration, supported models, quota history, and diagnostic evidence.
+- Run local or Manager Server Codex/xAI inspection from the health workspace.
 
-不确定账号是否还要使用时，优先禁用，不要直接删除。禁用会保留历史关联；删除会降低后续巡检、配额和账号动作的可追踪性。
+If you are unsure whether an account is still needed, disable it before deleting it. Disable preserves history joins; deletion makes later inspection, quota, and action tracking harder.
 
-## 添加或更新凭证
+## Add Or Update Credentials
 
-1. OAuth 账号先到 [OAuth 登录](./oauth.md) 完成授权。
-2. 已有 JSON 时，可以粘贴或上传到 CPA。
-3. 保存后确认 Provider、账号、文件名和 `auth_index`。
-4. 发送一条低成本请求。
-5. 到 [请求监控](./monitoring.md) 确认请求使用了正确账号。
+1. Complete [OAuth Login](./oauth.md) for OAuth accounts.
+2. Paste or upload JSON when credentials already exist.
+3. Confirm the provider, account, file name, and `auth_index` after saving.
+4. Send one low-cost request.
+5. Open [Monitoring](./monitoring.md) and confirm the request used the expected account.
 
-官方 Sub2API 多账号导出会在浏览器中转换为独立的 CPA Codex 凭证。无账号、字段损坏或部分上传失败会显示明确结果，不会把顶层数组误存为一个普通凭证文件。
+Official Sub2API multi-account exports are converted in the browser into independent CPA Codex credentials. Empty exports, malformed fields, and partial upload failures produce explicit results; a top-level array is not silently saved as one ordinary credential file.
 
-## 配额与状态证据
+## Quota And Health Evidence
 
-账号状态可能来自：
+Account state may come from:
 
-- 用户主动触发的 Provider 配额查询。
-- Codex/xAI 本地或服务端巡检结果。
-- 最近成功请求中的安全响应 Header。
-- 请求失败摘要中的 `usage_limit_reached`、HTTP `401`、`402` 或 `429` 等信号。
-- Manager Server 保存的配额冷却和账号处理候选项。
+- Provider quota queries explicitly started by the user.
+- Local or Manager Server Codex/xAI inspection results.
+- Safe response Headers from recent successful requests.
+- Failure summaries such as `usage_limit_reached`, HTTP `401`, `402`, or `429`.
+- Manager Server quota cooldowns and account-action candidates.
 
-Provider 配额刷新始终由用户显式触发；打开页面、读取历史或被动加载 Header 不会自动轮询上游配额接口。Muse / Meta 配额刷新会读取当前物理认证文件中的 DCA，并通过 CPA 请求 Meta 配额接口；DCA 不会作为推理 API Key 使用。
+Provider quota refresh remains explicit. Opening Accounts, reading history, or passively loading Header evidence does not poll upstream quota endpoints. Muse / Meta quota refresh reads the DCA from the current physical auth file and asks Meta through CPA; the DCA is never used as an inference API key.
 
-CPAMP 按凭证身份和观察时间合并这些证据。较新的健康结果可以淘汰更旧的重新登录、限额、冷却和候选动作；较新的 `401` 或明确额度耗尽仍保持权威。重新登录完成后，旧凭证的巡检和配额证据不会重新附着到替换后的凭证。
+CPAMP reconciles evidence by credential identity and observation time. Newer healthy evidence can supersede older reauth, quota-limit, cooldown, and action-candidate state; a newer `401` or explicit quota exhaustion remains authoritative. After reauthentication, inspection and quota evidence from the replaced credential cannot reattach to the new credential.
 
-xAI OAuth 配额刷新成功后，会在后台通过 CPA 查询 `/user?include=subscription` 和 `/settings`，补齐 SuperGrok Heavy 等套餐名称。额度先显示，套餐查询失败不会清空已有数据，也不会改写认证文件。实时订阅结果优先于可能滞后的 settings 名称；套餐信息本身不证明所有模型可用，健康判断仍要求有效且足够新的额度或请求证据。套餐暂未识别时，已观测额度仍可在概览中查看。
+After a successful xAI OAuth quota refresh, CPAMP queries `/user?include=subscription` and `/settings` through CPA in the background to resolve plan names such as SuperGrok Heavy. Quota appears first; optional lookup failures retain existing data and do not edit auth files. The live subscription takes precedence over a potentially stale settings label. A plan name alone does not prove all models available: health still requires current quota or request evidence. Observed quota remains visible in the overview when the plan is unrecognized.
 
-| Provider       | 可能显示的证据                                         | 边界                                                           |
-| -------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-| Codex          | 5 小时/周窗口、reset、Header、workspace 和巡检状态     | 字段取决于账号计划和接口返回。                                 |
-| Claude         | 基础额度、周额度、模型级 scoped limits                 | scoped limits 可能重复、缺失或停用，CPAMP 按身份和新鲜度归并。 |
-| xAI/Grok OAuth | CLI billing 周/月数据、官方 API 身份、请求事件耗尽信号 | 官方 API 身份不等于可查询费用或剩余百分比。                    |
-| Muse / Meta    | `meta:window`、`meta:weekly`、reset/周期元数据           | 缺少用量比例时保持 unknown，不把缺失字段解释成 `0%`；DCA 仅用于账号/配额流程。 |
-| 其他 Provider  | CPA 凭证元数据或最近响应 Header                        | 不假设存在统一主动额度接口。                                   |
+| Provider        | Possible evidence                                                              | Boundary                                                                                            |
+| --------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Codex           | Five-hour/weekly windows, reset, Headers, workspace, and inspection state      | Fields depend on plan and API responses.                                                            |
+| Claude          | Base quota, weekly quota, and model-scoped limits                              | Scoped limits can be duplicated, missing, or inactive; CPAMP groups them by identity and freshness. |
+| xAI/Grok OAuth  | CLI billing weekly/monthly data, official API identity, and request exhaustion | Official API identity does not provide queryable cost or remaining percentages.                     |
+| Muse / Meta     | `meta:window`, `meta:weekly`, and reset/period metadata                         | Missing usage percentages remain unknown rather than becoming `0%`; DCA is limited to account/quota flows. |
+| Other providers | CPA credential metadata or recent response Headers                             | No common active quota API is assumed.                                                              |
 
-## 配额冷却与账号处理
+## Quota Cooldown And Account Actions
 
-启用配额冷却后，受支持账号出现明确耗尽信号时，CPAMP 可以临时禁用对应凭证，并在恢复时间后重新启用。自动恢复只处理由同一冷却记录禁用的账号，不会覆盖手动禁用、巡检禁用或认证故障禁用。
+When quota cooldown is enabled and a supported account reaches a strict exhaustion signal, CPAMP can temporarily disable the related credential and restore it after recovery. Auto-restore only affects credentials disabled by that cooldown record; it does not override manual, inspection-owned, or authentication-failure disables.
 
-配额冷却适合处理明确的额度耗尽，不适合登录失效、上游封禁或配置错误。后几类问题应通过 [账号处理队列](./account-actions.md) 或 [OAuth 登录](./oauth.md) 处理。
+Quota cooldown is for clear quota exhaustion, not expired login, upstream bans, or configuration errors. Use [Account Action Queue](./account-actions.md) or [OAuth Login](./oauth.md) for those cases.
 
-## 排障顺序
+## Troubleshooting Order
 
-1. 查看 [请求监控](./monitoring.md) 中的状态码和脱敏失败摘要。
-2. 检查凭证是否手动禁用、需要重新登录或处于冷却状态。
-3. 运行 [账号巡检](./codex-inspection.md)，核对 Provider、workspace、billing 和认证证据。
-4. 检查 [账号处理队列](./account-actions.md) 是否有待处理候选项。
-5. 如果没有配额数据，确认 Provider 是否支持主动查询，或是否只能通过 Header 被动观察。
+1. Read status codes and sanitized failure summaries in [Monitoring](./monitoring.md).
+2. Check whether the credential is manually disabled, needs reauth, or is cooling down.
+3. Run [Account Inspection](./codex-inspection.md) and review provider, workspace, billing, and authentication evidence.
+4. Check [Account Action Queue](./account-actions.md) for pending candidates.
+5. If quota is unavailable, confirm whether the provider supports active lookup or only passive Header observation.
 
-成本拆解不属于凭证管理，请使用 [用量分析](./usage-analytics.md)。
+Use [Usage Analytics](./usage-analytics.md) for cost breakdowns; cost is not part of credential management.
 
-## 安全建议
+## Security Notes
 
-凭证文件包含敏感信息。不要分享完整 JSON、OAuth Token、API Key、Management Key、`Set-Cookie` 或未脱敏 Authorization Header。排障时优先提供脱敏后的请求摘要、账号状态截图和日志时间点。
+Credential files contain sensitive data. Do not share full JSON, OAuth tokens, API keys, Management Keys, `Set-Cookie`, or unredacted Authorization Headers. For troubleshooting, share sanitized request summaries, account-state screenshots, and log timestamps.

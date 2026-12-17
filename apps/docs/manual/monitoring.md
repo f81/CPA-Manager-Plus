@@ -1,70 +1,70 @@
 ---
-title: CPA 请求监控与失败诊断
-description: 使用 CPA Manager Plus 按账号、调用方 API Key、Provider、模型、Trace、延迟、缓存和状态筛选持久化请求并分析脱敏失败证据。
+title: CPA Request Monitoring And Failure Diagnosis
+description: Persist and filter CPA requests by account, caller API key, provider, model, trace, latency, cache, and status while inspecting sanitized failure evidence.
 ---
 
-# CPA 请求监控与失败诊断
+# CPA Request Monitoring And Failure Diagnosis
 
-请求监控是排查请求失败的主入口。仪表盘告诉你“出问题了”，请求监控用来查“是哪类请求、哪个账号、哪个模型或哪个调用方出了问题”。
+Monitoring is the main entry point for request failures. Dashboard tells you something is wrong. Monitoring tells you which request type, account, model, or caller is involved.
 
-账号处理已经拆到 [账号处理队列](./account-actions.md)。这里先专注于请求事件本身。
+Account handling is documented separately in [Account Action Queue](./account-actions.md). This page focuses on request events.
 
-打开[请求监控演示](https://seakee.github.io/CPA-Manager-Plus/#/demo/monitoring)可以浏览虚构的账号概览、API Key 汇总和实时请求。
+Open the [Monitoring Demo](https://seakee.github.io/CPA-Manager-Plus/#/demo/monitoring) to browse fictional account overview, API key summary, and realtime request data.
 
-## 可用条件
+## Availability
 
-请求监控只在 Manager Server 托管的面板中可用，并且需要开启 CPA 用量发布。CPAMP 轻量面板不连接 Manager Server，也不读取它的 SQLite；需要监控时请打开 `http://<cpamp-host>:18317/management.html`。
+Monitoring is available only in the Manager Server-hosted panel and requires CPA usage publishing. The CPAMP Lightweight Panel does not connect to Manager Server or read its SQLite data; open `http://<cpamp-host>:18317/management.html` when monitoring is required.
 
-如果页面提示请求监控未启用，请先到 [配置中心](./configuration.md) 的 Manager Server 配置里启用请求监控。
+If the page says request monitoring is disabled, enable it in [Configuration](./configuration.md) under Manager Server configuration.
 
-## 页面视图
+## Views
 
-- 账号概览：先判断是不是某个账号集中失败。
-- API 密钥汇总：判断是不是某个调用方密钥造成异常流量或成本。
-- 实时请求：查看单条请求的模型、状态码、延迟、Token 和失败摘要。
-- 汇总卡片：查看总请求、失败数、成功率、延迟和 Token。
-- 过滤器：按时间、提供商、模型、项目、账号、API Key、状态、失败类型、延迟和缓存命中缩小范围。
+- Account Overview: start here to see whether failures concentrate on one account.
+- API Key Summary: see whether one caller key causes unusual traffic or cost.
+- Realtime Requests: inspect one request's model, status code, latency, tokens, and failure summary.
+- Summary cards: total requests, failures, success rate, latency, and tokens.
+- Filters: narrow by time, provider, model, project, account, API key, status, failure type, latency, and cache state.
 
-失败摘要会被脱敏。原始失败 body 只保存在本地 SQLite，不会通过普通 API 或 JSONL 导出暴露。
+Failure summaries are sanitized. Raw failure bodies stay in local SQLite and are not exposed through normal APIs or JSONL exports.
 
-## 常用排查流程
+## Common Investigation Flow
 
-1. 先选时间范围。排查刚发生的问题时用较短范围，复盘趋势时再扩大。
-2. 看汇总卡片，确认失败是否集中在某个状态码或模型。
-3. 打开账号概览，查看是否只有少数账号异常。
-4. 打开 API Key 汇总，判断是否某个调用方造成异常流量。
-5. 在实时请求里点开单条记录，查看模型、提供商、账号、耗时、Token 和失败摘要。
-6. 如果失败指向认证或配额，再进入 [凭证管理](./accounts.md) 或 [Codex 账号巡检](./codex-inspection.md)。
+1. Select the time range first. Use a short range for active incidents and a larger range for trend review.
+2. Check summary cards to see whether failures concentrate on a status code or model.
+3. Open Account Overview to see whether only a few accounts are unhealthy.
+4. Open API Key Summary to find abnormal callers.
+5. Open a realtime request row and inspect model, provider, account, latency, tokens, and failure summary.
+6. If the failure points to auth or quota, continue with [Accounts](./accounts.md) or [Codex Inspection](./codex-inspection.md).
 
-## 过滤器怎么用
+## Filters
 
-- **状态**：先区分成功、失败和异常状态码。
-- **提供商和模型**：判断是不是某个上游或模型别名配置错误。
-- **账号和认证文件**：定位问题账号，配合 `auth_index` 查看历史。
-- **API Key**：定位调用方，尤其适合排查成本突增。
-- **项目、请求类型和 Trace ID**：用于还原具体业务请求。
-- **延迟和缓存状态**：排查慢请求、缓存缺失或流式响应异常。
+- **Status**: split successful, failed, and unusual status codes.
+- **Provider and model**: find upstream or model-alias mistakes.
+- **Account and auth file**: inspect one account over time with `auth_index`.
+- **API Key**: find the caller behind traffic or cost spikes.
+- **Project, request type, and Trace ID**: reconstruct one business request.
+- **Latency and cache state**: inspect slow requests, cache misses, or streaming behavior.
 
-筛选结果可以作为下一步分析的入口。成本问题进入 [用量分析](./usage-analytics.md)，认证问题进入 [账号处理队列](./account-actions.md)。
+Filters should lead to the next action. Cost issues go to [Usage Analytics](./usage-analytics.md). Auth issues go to [Account Action Queue](./account-actions.md).
 
-调用方 API Key 默认保持遮罩。只有当前配置中仍然存在并且允许安全读取时，页面才会提供复制操作；历史或已删除密钥不会恢复原值。
+Caller API keys remain masked. Copy appears only when the key still exists in the current configuration and can be read safely; historical or deleted keys are not restored.
 
-## 监控为空
+## Empty Monitoring
 
-请求监控没有数据时，按这个顺序查：
+If Monitoring has no data, check this order:
 
-1. 客户端请求是否真的经过 CPA。
-2. CPA 用量发布是否开启。
-3. CPAMP 采集器是否运行。
-4. CPA 用量队列保留时间是否足够。
-5. 是否有多个 Manager Server 同时消费同一个 CPA 队列。
-6. RESP 模式是否直连 CPA `:8317`，而不是 HTTP 反向代理。
+1. Client requests actually go through CPA.
+2. CPA usage publishing is enabled.
+3. The CPAMP collector is running.
+4. CPA usage queue retention is long enough.
+5. More than one Manager Server is not consuming the same CPA queue.
+6. RESP mode connects directly to CPA `:8317`, not through an HTTP reverse proxy.
 
-详见 [请求监控排障](../troubleshooting/request-monitoring.md)。
+See [Request Monitoring Troubleshooting](../troubleshooting/request-monitoring.md).
 
-## 数据边界
+## Data Boundaries
 
-- 请求监控只展示 CPAMP 已采集到的数据，队列过期后无法补齐。
-- 多个 Manager Server 同时消费同一个 CPA 队列会造成数据缺失。
-- 成本是根据模型价格估算的，不等同于提供商账单。
-- 脱敏摘要适合排障，但不要把完整 Token、管理密钥或认证文件贴到问题反馈里。
+- Monitoring only shows events CPAMP collected. Expired queue data cannot be recovered.
+- Multiple Manager Servers consuming one CPA queue can cause missing data.
+- Cost is estimated from model prices, not provider billing.
+- Sanitized summaries are useful for troubleshooting, but do not share tokens, management keys, or auth files.

@@ -14,14 +14,12 @@ import {
 
 const releaseTag = 'v1.2.3';
 const releasePaths = {
-  chinese: `docs/release-notes/${releaseTag}-zh.md`,
   english: `docs/release-notes/${releaseTag}-en.md`,
   telegram: `docs/release-posts/${releaseTag}-telegram.html`,
 };
 
 const validMetadata = {
   summary: {
-    zh: '更新说明',
     en: 'Release update',
   },
   update: {
@@ -35,23 +33,15 @@ const validMetadata = {
   },
 };
 
-const makeChineseNotes = (metadata = validMetadata) => `# CPA Manager Plus ${releaseTag}
-
-[English ->](https://github.com/seakee/CPA-Manager-Plus/blob/${releaseTag}/docs/release-notes/${releaseTag}-en.md)
+const makeEnglishNotes = (metadata = validMetadata) => `# CPA Manager Plus ${releaseTag}
 
 <!-- cpamp-update
 ${typeof metadata === 'string' ? metadata : JSON.stringify(metadata, null, 2)}
 -->
 `;
 
-const chineseNotes = makeChineseNotes();
+const englishNotes = makeEnglishNotes();
 const notesWithoutMetadata = `# CPA Manager Plus ${releaseTag}
-
-[English ->](https://github.com/seakee/CPA-Manager-Plus/blob/${releaseTag}/docs/release-notes/${releaseTag}-en.md)
-`;
-const englishNotes = `# CPA Manager Plus ${releaseTag}
-
-[中文 ->](https://github.com/seakee/CPA-Manager-Plus/blob/${releaseTag}/docs/release-notes/${releaseTag}-zh.md)
 `;
 const telegramPost = '<b>v1.2.3</b>\n\n• Release update';
 
@@ -76,20 +66,19 @@ describe('release tag validation', () => {
 });
 
 describe('release content validation', () => {
-  it('requires reciprocal tag-pinned language links', () => {
-    expect(
-      validateReleaseNotes({ tag: releaseTag, chinese: chineseNotes, english: englishNotes })
-    ).toMatchObject({
-      chineseCharacters: expect.any(Number),
+  it('validates English release notes and rejects relative release-note links', () => {
+    expect(validateReleaseNotes({ tag: releaseTag, english: englishNotes })).toEqual({
       englishCharacters: expect.any(Number),
     });
     expect(() =>
       validateReleaseNotes({
         tag: releaseTag,
-        chinese: chineseNotes,
-        english: englishNotes.replace(`/blob/${releaseTag}/`, '/blob/v0.0.0/'),
+        english: `${englishNotes}\n[notes](./release-notes/${releaseTag}-en.md)\n`,
       })
-    ).toThrow('English release notes must link');
+    ).toThrow('tag-pinned GitHub blob URLs');
+    expect(() => validateReleaseNotes({ tag: releaseTag, english: '  \n' })).toThrow(
+      'English release notes are empty'
+    );
   });
 
   it('rejects unsupported Telegram markup and Markdown-only sections', () => {
@@ -98,16 +87,15 @@ describe('release content validation', () => {
       characters: expect.any(Number),
     });
     expect(() => validateTelegramHtml('<script>alert(1)</script>')).toThrow('unsupported HTML');
-    expect(() => validateTelegramHtml('<b>发布截图</b>')).toThrow('Markdown-only');
+    expect(() => validateTelegramHtml('## Release screenshots')).toThrow('Markdown-only');
     expect(() => validateTelegramHtml('<a href="http://example.com">link</a>')).toThrow('HTTPS');
     expect(() => validateTelegramHtml('<b>R&D</b>')).toThrow('invalid or unescaped');
     expect(() => validateTelegramHtml('<b>A > B</b>')).toThrow('unescaped >');
     expect(() => validateTelegramHtml('<b>&bogus;</b>')).toThrow('invalid or unescaped');
   });
 
-  it('requires all three release files before publishing', () => {
+  it('requires all required release files before publishing', () => {
     const contents = new Map([
-      [releasePaths.chinese, chineseNotes],
       [releasePaths.english, englishNotes],
       [releasePaths.telegram, telegramPost],
     ]);
@@ -123,9 +111,8 @@ describe('release content validation', () => {
     );
   });
 
-  it('requires valid cpamp-update metadata in Chinese release notes', () => {
+  it('requires valid cpamp-update metadata in English release notes', () => {
     const contents = new Map([
-      [releasePaths.chinese, chineseNotes],
       [releasePaths.english, englishNotes],
       [releasePaths.telegram, telegramPost],
     ]);
@@ -138,19 +125,19 @@ describe('release content validation', () => {
     });
 
     // Missing metadata block fails.
-    contents.set(releasePaths.chinese, notesWithoutMetadata);
+    contents.set(releasePaths.english, notesWithoutMetadata);
     expect(() => validateReleaseContent({ tag: releaseTag, readFile, fileExists })).toThrow(
       'Release notes require exactly one cpamp-update JSON comment'
     );
 
     // Malformed JSON fails.
-    contents.set(releasePaths.chinese, makeChineseNotes('{ invalid json'));
+    contents.set(releasePaths.english, makeEnglishNotes('{ invalid json'));
     expect(() => validateReleaseContent({ tag: releaseTag, readFile, fileExists })).toThrow();
 
     // Missing required field (breaking) fails.
     const missingBreaking = JSON.parse(JSON.stringify(validMetadata));
     delete missingBreaking.update.breaking;
-    contents.set(releasePaths.chinese, makeChineseNotes(missingBreaking));
+    contents.set(releasePaths.english, makeEnglishNotes(missingBreaking));
     expect(() => validateReleaseContent({ tag: releaseTag, readFile, fileExists })).toThrow(
       'Explicit update flags required'
     );
@@ -158,7 +145,6 @@ describe('release content validation', () => {
 
   it('validates every release tag represented by changed release paths and fails on bad metadata', () => {
     const contents = new Map([
-      [releasePaths.chinese, chineseNotes],
       [releasePaths.english, englishNotes],
       [releasePaths.telegram, telegramPost],
     ]);
@@ -177,7 +163,7 @@ describe('release content validation', () => {
     });
 
     // changed-content gate fails when metadata is missing
-    contents.set(releasePaths.chinese, notesWithoutMetadata);
+    contents.set(releasePaths.english, notesWithoutMetadata);
     expect(() =>
       validateChangedReleaseContent({
         changedFiles: Object.values(releasePaths),
@@ -186,10 +172,17 @@ describe('release content validation', () => {
       })
     ).toThrow('Release notes require exactly one cpamp-update JSON comment');
 
-    contents.set(releasePaths.chinese, chineseNotes);
+    contents.set(releasePaths.english, englishNotes);
     expect(() =>
       validateChangedReleaseContent({
         changedFiles: ['docs/release-notes/README.md'],
+        readFile,
+        fileExists,
+      })
+    ).toThrow('Unexpected release content path');
+    expect(() =>
+      validateChangedReleaseContent({
+        changedFiles: [`docs/release-notes/${releaseTag}-zh.md`],
         readFile,
         fileExists,
       })

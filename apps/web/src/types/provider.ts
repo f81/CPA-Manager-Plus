@@ -1,6 +1,6 @@
 /**
- * AI 提供商相关类型
- * 基于原项目 src/modules/ai-providers.js
+ * AI provider-related types
+ * Based on src/modules/ai-providers.js in the original project
  */
 
 /** Internal UI-to-serializer marker; never serialized into CPA configuration. */

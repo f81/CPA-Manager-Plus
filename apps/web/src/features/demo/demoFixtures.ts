@@ -909,7 +909,7 @@ const demoAuthFiles: AuthFilesResponse = {
       account_snapshot: 'Platform Team',
       account_id: 'acct_codex_team',
       priority: 90,
-      note: '生产主力通道 · VIP集群',
+      note: 'Primary production channel · VIP cluster',
       id_token: {
         plan_type: 'team',
         chatgpt_subscription_active_until: demoResetIso(23 * day),
@@ -936,7 +936,7 @@ const demoAuthFiles: AuthFilesResponse = {
       label: 'codex',
       account_id: 'acct_codex_email',
       priority: 88,
-      note: '研发支持个人席位',
+      note: 'R&D support individual seat',
       id_token: {
         plan_type: 'plus',
         chatgpt_subscription_active_until: demoResetIso(5 * day),
@@ -961,7 +961,7 @@ const demoAuthFiles: AuthFilesResponse = {
       account_snapshot: 'Pro 20x Workspace',
       account_id: 'acct_codex_pro_20x',
       priority: 84,
-      note: '高并发推理池 · 临期需续费',
+      note: 'High-concurrency inference pool · renewal due soon',
       id_token: {
         plan_type: 'pro',
         chatgpt_subscription_active_until: demoResetIso(2 * day),
@@ -979,7 +979,7 @@ const demoAuthFiles: AuthFilesResponse = {
       authIndex: 'codex-fallback-02',
       disabled: true,
       status: 'cooldown',
-      statusMessage: '5 小时配额已耗尽，处于 CPAMP 冷却保护中',
+      statusMessage: '5-hour quota exhausted; under CPAMP cooldown protection',
       size: 4710,
       modified: now() - 6 * hour,
       account: 'Automation Pool',
@@ -987,7 +987,7 @@ const demoAuthFiles: AuthFilesResponse = {
       account_snapshot: 'Automation Pool',
       account_id: 'acct_codex_auto',
       priority: -10,
-      note: '夜间降级兜底池',
+      note: 'Night fallback pool',
       id_token: {
         plan_type: 'team',
         chatgpt_subscription_active_until: demoResetIso(12 * day),
@@ -1008,7 +1008,7 @@ const demoAuthFiles: AuthFilesResponse = {
       authIndex: 'codex-expired-oauth-03',
       disabled: false,
       status: 'auth_error',
-      statusMessage: 'OAuth 授权凭据已失效，请重新登录授权',
+      statusMessage: 'OAuth authorization credential expired; please sign in again',
       size: 4688,
       modified: now() - 5 * hour,
       account: 'Design Tools Seat',
@@ -1016,7 +1016,7 @@ const demoAuthFiles: AuthFilesResponse = {
       account_snapshot: 'Design Tools Seat',
       account_id: 'acct_codex_design',
       priority: 35,
-      note: '离职人员留存凭证',
+      note: 'Offboarding user retained credential',
       id_token: { plan_type: 'free' },
       success: 284,
       failed: 29,
@@ -1035,7 +1035,7 @@ const demoAuthFiles: AuthFilesResponse = {
       label: 'Claude Team',
       account_snapshot: 'Research Team',
       priority: 80,
-      note: '算法组 Claude 专享专线',
+      note: 'Algorithms team Claude dedicated line',
       plan_type: 'pro',
       success: 1520,
       failed: 9,
@@ -5488,7 +5488,7 @@ const buildDemoServerInspectionLogs = (
   const logs: CodexInspectionRunDetail['logs'] = [
     createLog(
       'info',
-      '凭证健康巡检开始',
+      'Credential health inspection started',
       {
         triggerType: run.triggerType,
         triggerKey: run.triggerKey,
@@ -5498,7 +5498,7 @@ const buildDemoServerInspectionLogs = (
     ),
     createLog(
       'info',
-      '凭证健康巡检集合已准备',
+      'Credential health inspection set prepared',
       {
         totalFiles: run.totalFiles,
         probeSetCount: run.probeSetCount,
@@ -5526,7 +5526,7 @@ const buildDemoServerInspectionLogs = (
     logs.push(
       createLog(
         demoCodexInspectionLogLevel(item),
-        '账号探测完成',
+        'Account probe completed',
         buildDemoCodexInspectionLogDetail(item),
         item.createdAtMs
       )
@@ -5536,7 +5536,7 @@ const buildDemoServerInspectionLogs = (
   logs.push(
     createLog(
       'success',
-      '凭证健康巡检完成',
+      'Credential health inspection completed',
       buildDemoInspectionCompletionDetail(run),
       run.finishedAtMs ?? run.updatedAtMs
     )
@@ -6252,14 +6252,14 @@ const getDemoQuotaStoreStateByFileName = (
       windows: [
         {
           id: 'five-hour',
-          label: '5 小时限额',
+          label: '5-hour limit',
           usedPercent: 55,
           ...demoQuotaReset(2 * hour + 18 * minute, baseNow),
           limitWindowSeconds: 18_000,
         },
         {
           id: 'weekly',
-          label: '周限额',
+          label: 'Weekly limit',
           usedPercent: 9,
           ...demoQuotaReset(3 * day + 8 * hour, baseNow),
           limitWindowSeconds: 604_800,
@@ -6280,14 +6280,14 @@ const getDemoQuotaStoreStateByFileName = (
       windows: [
         {
           id: 'five-hour',
-          label: '5 小时限额',
+          label: '5-hour limit',
           usedPercent: 48,
           ...demoQuotaReset(3 * hour + 15 * minute, baseNow),
           limitWindowSeconds: 18_000,
         },
         {
           id: 'weekly',
-          label: '周限额',
+          label: 'Weekly limit',
           usedPercent: 56,
           ...demoQuotaReset(4 * day + 12 * hour, baseNow),
           limitWindowSeconds: 604_800,
@@ -6327,21 +6327,21 @@ const getDemoQuotaStoreStateByFileName = (
       windows: [
         {
           id: 'five-hour',
-          label: '5 小时限额',
+          label: '5-hour limit',
           usedPercent: 88,
           ...demoQuotaReset(2 * hour + 45 * minute, baseNow),
           limitWindowSeconds: 18_000,
         },
         {
           id: 'weekly',
-          label: '周限额',
+          label: 'Weekly limit',
           usedPercent: 68,
           ...demoQuotaReset(5 * day + 6 * hour, baseNow),
           limitWindowSeconds: 604_800,
         },
         {
           id: 'monthly',
-          label: '月限额',
+          label: 'Monthly limit',
           usedPercent: 35,
           ...demoQuotaReset(24 * day + 6 * hour, baseNow),
           limitWindowSeconds: 2_592_000,
@@ -6368,14 +6368,14 @@ const getDemoQuotaStoreStateByFileName = (
       windows: [
         {
           id: 'five-hour',
-          label: '5 小时限额',
+          label: '5-hour limit',
           usedPercent: 100,
           ...demoQuotaReset(68 * minute, baseNow),
           limitWindowSeconds: 18_000,
         },
         {
           id: 'weekly',
-          label: '周限额',
+          label: 'Weekly limit',
           usedPercent: 72,
           ...demoQuotaReset(2 * day + 4 * hour, baseNow),
           limitWindowSeconds: 604_800,
@@ -6391,7 +6391,7 @@ const getDemoQuotaStoreStateByFileName = (
       failedAtMs: baseNow - 3 * minute,
       errorStatus: 401,
       error:
-        '额度获取失败：401 Your authentication token has been invalidated. Please try signing in again.',
+        'Failed to fetch quota: 401 Your authentication token has been invalidated. Please try signing in again.',
       windows: [],
     },
   },

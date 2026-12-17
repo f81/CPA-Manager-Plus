@@ -1,8 +1,8 @@
 /**
- * 本地存储混淆工具函数（可逆）
- * 从原项目 src/utils/secure-storage.js 迁移
+ * Local storage obfuscation utilities (reversible)
+ * Migrated from src/utils/secure-storage.js in the original project
  *
- * IMPORTANT: 这不是安全边界。浏览器端长期持久化的密钥仍应视为可被读取。
+ * IMPORTANT: This is not a security boundary. Long-lived browser-persisted keys must still be treated as readable.
  */
 
 const ENC_PREFIX_V1 = 'enc::v1::';
@@ -79,7 +79,7 @@ function fromBase64(base64: string): Uint8Array {
 }
 
 /**
- * 加密数据（统一输出 enc::v2::）
+ * Encrypt data (always outputs enc::v2::)
  */
 export function obfuscateData(value: string): string {
   if (!value) return value;
@@ -95,7 +95,7 @@ export function obfuscateData(value: string): string {
 }
 
 /**
- * 解密数据（按 prefix 分流支持 v1 与 v2）
+ * Decrypt data (supports v1 and v2 by prefix)
  */
 export function deobfuscateData(payload: string): string {
   if (!payload || typeof payload !== 'string') {
@@ -132,7 +132,7 @@ export function deobfuscateData(payload: string): string {
 export type ObfuscationVersion = 'v1' | 'v2' | null;
 
 /**
- * 识别混淆数据版本
+ * Detect the obfuscated data version
  */
 export function getObfuscationVersion(value: string): ObfuscationVersion {
   if (!value || typeof value !== 'string') return null;
@@ -142,7 +142,7 @@ export function getObfuscationVersion(value: string): ObfuscationVersion {
 }
 
 /**
- * 检查是否已混淆（同时识别 v1 / v2）
+ * Check whether data is already obfuscated (detects v1 and v2)
  */
 export function isObfuscated(value: string): boolean {
   return getObfuscationVersion(value) !== null;

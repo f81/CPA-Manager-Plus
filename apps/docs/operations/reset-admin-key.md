@@ -1,44 +1,44 @@
-# 重置管理员密钥
+# Reset Admin Key
 
-忘记 CPAMP 管理员密钥时，用这页重置完整 Docker / 原生 Manager Server 模式的登录密钥。它不会重置 CPA Management Key，也不能恢复丢失的 `data.key`。
+Use this page when you have lost the CPAMP Admin Key for Full Docker or native Manager Server mode. It does not reset the CPA Management Key and cannot recover a lost `data.key`.
 
-重置命令会直接修改本地 SQLite 数据库。执行前请先停止 Manager Server，避免服务运行中继续写入 SQLite。
+The reset command modifies the local SQLite database directly. Stop Manager Server before running it so the service does not keep writing to SQLite.
 
-如果设置了 `CPA_MANAGER_ADMIN_KEY` 或 `CPA_MANAGER_ADMIN_KEY_FILE`，Manager Server 每次启动都会重新应用该值，并覆盖此命令写入的密钥。这种情况下请直接修改配置值并重启。
+If `CPA_MANAGER_ADMIN_KEY` or `CPA_MANAGER_ADMIN_KEY_FILE` is set, Manager Server re-applies that value on every start and overrides a key written by this command. In that case, change the configured value and restart instead.
 
-## 最短恢复流程
+## Shortest Recovery Path
 
-1. 停止 Manager Server 并备份数据目录。
-2. 在对应 Docker 或原生包环境中运行 `reset-admin-key`。
-3. 只记录终端输出的新 CPAMP 管理员密钥，不要把它提交到仓库或发到聊天中。
-4. 重启 Manager Server。
-5. 打开 `:18317/management.html`，用新密钥登录并确认 CPA 连接正常。
+1. Stop Manager Server and back up its data directory.
+2. Run `reset-admin-key` in the matching Docker or native environment.
+3. Record the new CPAMP Admin Key from the terminal, but never commit or share it.
+4. Restart Manager Server.
+5. Open `:18317/management.html`, log in with the new key, and confirm the CPA connection.
 
-下面的命令按部署方式分类。只执行与你当前部署匹配的一组。
+The commands below are grouped by deployment. Run only the group that matches your setup.
 
-::: details 高级：命令内部行为
+::: details Advanced: command internals
 
-## 命令作用
+## What The Command Does
 
-`cpa-manager-plus reset-admin-key` 会替换 Manager Server SQLite 中的 `settings.admin_credential_v1`，写入新的盐和 HMAC 摘要。
+`cpa-manager-plus reset-admin-key` replaces `settings.admin_credential_v1` in the Manager Server SQLite database with a new salt and HMAC digest.
 
-- 不指定密钥时，会生成一个 `cpamp_...` 管理员密钥。
-- 指定密钥时，只保存摘要，命令不会把指定密钥回显到输出。
-- 命令不会启动 HTTP 服务、采集器或后台任务。
-- 命令不需要 CPA Management Key，也不需要 `data.key`。
+- If no key is provided, it generates a `cpamp_...` admin key.
+- If a key is provided, only its digest is saved. The command does not echo the provided key.
+- The command does not start the HTTP service, collector, or background jobs.
+- The command does not need the CPA Management Key or `data.key`.
 
-也可以使用别名 `reset-admin-password`。
+The alias `reset-admin-password` is also available.
 
 :::
 
-## 执行前检查
+## Before You Run It
 
-1. 停止 Manager Server。
-2. 备份完整数据目录，包含 `usage.sqlite`、`usage.sqlite-wal`、`usage.sqlite-shm` 和 `data.key`。
-3. 确认命令指向真实的 Manager Server 数据库：
-   - Docker 默认：`/data/usage.sqlite`
-   - 原生包默认：二进制旁边的 `data/usage.sqlite`
-   - 自定义部署：`USAGE_DB_PATH` 的值
+1. Stop Manager Server.
+2. Back up the full data directory, including `usage.sqlite`, `usage.sqlite-wal`, `usage.sqlite-shm`, and `data.key`.
+3. Confirm the command points to the real Manager Server database:
+   - Docker default: `/data/usage.sqlite`
+   - Native package default: `data/usage.sqlite` next to the binary
+   - Custom deployment: the value of `USAGE_DB_PATH`
 
 ## Docker Compose
 
@@ -48,7 +48,7 @@ docker compose -f docker-compose.manager.yml run --rm cpa-manager-plus reset-adm
 docker compose -f docker-compose.manager.yml up -d cpa-manager-plus
 ```
 
-命令会输出一次新生成的密钥：
+The command prints the newly generated key once:
 
 ```text
 CPA Manager Plus admin key reset.
@@ -56,9 +56,9 @@ New admin key: cpamp_...
 Save this value now. It will not be shown again.
 ```
 
-### 一键安装脚本创建的 Docker 部署
+### One-Click Installer Docker Deployments
 
-如果 Docker 部署由 `install-cpamp.sh` 创建，优先让安装器完成停止、重置、重启和登录验证：
+If `install-cpamp.sh` created the Docker deployment, prefer letting the installer stop the service, reset the credential, restart, and verify login:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/seakee/CPA-Manager-Plus/main/bin/install-cpamp.sh
@@ -67,9 +67,9 @@ CPAMP_INSTALL_DIR="$HOME/cpa-manager-plus" \
 bash install-cpamp.sh
 ```
 
-修复流程会把 SQLite 中的管理员凭证同步为安装目录中的 `secrets/cpamp-admin-key`，因此文件中的密钥和实际登录密钥会保持一致。它不会删除 Docker 数据卷、CPA Management Key 或请求历史。
+The repair flow synchronizes the SQLite admin credential with `secrets/cpamp-admin-key` in the install directory, so the file and actual login key remain aligned. It does not delete the Docker data volume, CPA Management Key, or request history.
 
-非交互环境需要明确确认：
+Non-interactive environments require explicit confirmation:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/seakee/CPA-Manager-Plus/main/bin/install-cpamp.sh
@@ -91,11 +91,11 @@ docker run --rm \
 docker start cpa-manager-plus
 ```
 
-如果使用 GitHub Container Registry 镜像，把 `seakee/cpa-manager-plus:latest` 替换为 `ghcr.io/seakee/cpa-manager-plus:latest`。
+If you use the GitHub Container Registry image, replace `seakee/cpa-manager-plus:latest` with `ghcr.io/seakee/cpa-manager-plus:latest`.
 
-## 指定管理员密钥
+## Provide A Specific Admin Key
 
-推荐使用 `--admin-key-file`，避免密钥进入 shell history：
+Prefer `--admin-key-file` so the key does not enter shell history:
 
 ```bash
 printf '%s\n' 'replace-with-a-long-random-admin-key' > /srv/new-cpamp-admin-key.txt
@@ -108,30 +108,30 @@ docker run --rm \
 docker start cpa-manager-plus
 ```
 
-## 原生包
+## Native Packages
 
-macOS / Linux：
+macOS / Linux:
 
 ```bash
 ./cpa-manager-plus reset-admin-key
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 .\cpa-manager-plus.exe reset-admin-key
 ```
 
-如果 SQLite 数据库不在默认数据目录，显式指定路径：
+If the SQLite database is not in the default data directory, pass the path explicitly:
 
 ```bash
 ./cpa-manager-plus reset-admin-key --db-path /path/to/usage.sqlite
 ```
 
-## 排障
+## Troubleshooting
 
-- `SQLite database not found`：当前命令没有运行在真实配置环境中。请传入 `--db-path`，或挂载正确的 Docker volume / 宿主机目录。
-- `is empty` / `does not look like a CPA Manager Plus Manager Server database`：路径指向了错误文件或新建的空文件。
-- `database is locked`：Manager Server 或其他进程仍在使用 SQLite。停止相关进程后重试。
-- 重置后仍无法登录：确认面板访问的是同一个 Manager Server。
-- 生成的新密钥没有保存：在 Manager Server 停止状态下重新执行命令，会生成另一个随机密钥。
+- `SQLite database not found`: the command is not running against the real configured environment. Pass `--db-path`, or mount the correct Docker volume or host directory.
+- `is empty` / `does not look like a CPA Manager Plus Manager Server database`: the path points to the wrong file or a newly created empty file.
+- `database is locked`: Manager Server or another process is still using SQLite. Stop related processes and retry.
+- Login still fails after reset: confirm the panel is accessing the same Manager Server.
+- The new generated key was not saved: run the command again while Manager Server is stopped. It will generate another random key.

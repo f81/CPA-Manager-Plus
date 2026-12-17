@@ -19,7 +19,7 @@ const (
 	defaultInspectionLeaseDuration = 30 * time.Second
 	maxLifecycleBusyRetries        = 5
 	recoveryLogWriteTimeout        = 2 * time.Second
-	userCancelledFallbackReason    = "用户主动取消巡检"
+	userCancelledFallbackReason    = "Cancelled by user"
 )
 
 // withSQLiteBusyRetry deliberately applies only to lifecycle writes. Ordinary
@@ -172,7 +172,7 @@ func (r *repository) acquireRunOnce(
 			return AcquireRunResult{}, err
 		} else if err == nil && model.IsCodexInspectionRunActive(oldStatus) {
 			finished := now
-			message := "服务重启或任务租约过期，巡检已中断"
+			message := "Service restarted or task lease expired; inspection interrupted"
 			statusResult, err := tx.ExecContext(ctx, `update codex_inspection_runs set status = ?, finished_at_ms = ?, error = ?, updated_at_ms = ? where id = ? and status in (?, ?) and exists (
 				select 1 from codex_inspection_leases
 				where id = 1 and run_id = ? and owner_id = ? and lease_expires_at_ms <= ?
@@ -654,7 +654,7 @@ func (r *repository) RecoverStaleRuns(ctx context.Context, nowMS int64, reason s
 		nowMS = time.Now().UnixMilli()
 	}
 	if strings.TrimSpace(reason) == "" {
-		reason = "服务重启或任务租约过期，巡检已中断"
+		reason = "Service restarted or task lease expired; inspection interrupted"
 	}
 	var recovered []model.CodexInspectionRun
 	err := withSQLiteBusyRetry(ctx, func() error {
@@ -831,11 +831,11 @@ func normalizeFinalLifecycleLog(entry model.CodexInspectionLog, status, errorTex
 	switch status {
 	case model.CodexInspectionStatusCancelled:
 		entry.Level = "warning"
-		entry.Message = "凭证健康巡检已取消"
+		entry.Message = "Credential health inspection cancelled"
 		detail["reason"] = "user_cancel"
 	case model.CodexInspectionStatusInterrupted:
 		entry.Level = "warning"
-		entry.Message = "凭证健康巡检已中断"
+		entry.Message = "Credential health inspection interrupted"
 		if reason, _ := detail["reason"].(string); strings.TrimSpace(reason) == "" || reason == "none" {
 			detail["reason"] = "interrupted"
 		}

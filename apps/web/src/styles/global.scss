@@ -1,5 +1,5 @@
 /**
- * 全局样式
+ * Global styles
  */
 
 @use './variables.scss' as *;
@@ -50,7 +50,7 @@ h4 {
   letter-spacing: -0.01em;
 }
 
-// 滚动条样式
+// Scrollbar styles
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -71,7 +71,7 @@ h4 {
   }
 }
 
-// 通用工具类
+// Shared utility classes
 .container {
   width: 100%;
   max-width: 1280px;
@@ -92,13 +92,13 @@ h4 {
   font-size: 0.9231em; // 13px when the base size is 14px
 }
 
-// 统一的键盘焦点环
+// Unified keyboard focus ring
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-// 通用过渡
+// Shared transitions
 .fade-enter {
   opacity: 0;
 }

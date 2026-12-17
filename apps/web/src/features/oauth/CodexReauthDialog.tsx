@@ -198,7 +198,7 @@ export function CodexReauthDialog({
         setCallbackSubmitting(false);
         setCallbackStatus('success');
         setCallbackError(warning);
-        showNotification(`${t('codex_reauth.success')}；${warning}`, 'warning');
+        showNotification(`${t('codex_reauth.success')}; ${warning}`, 'warning');
       }
     },
     [clearPolling, isCurrentOperation, onSuccess, showNotification, t]

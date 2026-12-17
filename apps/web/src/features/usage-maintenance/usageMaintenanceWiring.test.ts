@@ -3,8 +3,6 @@ import layoutSource from '@/components/layout/MainLayout.tsx?raw';
 import routesSource from '@/router/MainRoutes.tsx?raw';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 import {
   createDemoUsageArchive,
   getDemoUsageArchives,
@@ -73,7 +71,7 @@ describe('usage maintenance app wiring', () => {
 
   it('keeps all supported locales aligned', () => {
     const expectedKeys = Object.keys(en.usage_maintenance).sort();
-    for (const locale of [ru, zhCN, zhTW]) {
+    for (const locale of [ru]) {
       expect(Object.keys(locale.usage_maintenance).sort()).toEqual(expectedKeys);
       expect(locale.nav.usage_maintenance).toBeTruthy();
       expect(locale.nav.usage_maintenance_short).toBeTruthy();

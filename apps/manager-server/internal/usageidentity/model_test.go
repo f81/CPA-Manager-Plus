@@ -75,7 +75,7 @@ func TestSQLAnalyticsModelExpressionMatchesGoForSupportedShapes(t *testing.T) {
 		"custom-model(auto-tuned)",
 		"custom(model)(high)",
 		`custom"quoted\\model(high)`,
-		"自定义（模型）(high)",
+		"Custom (model) (high)",
 		"custom-model( high)",
 		"custom-model(high )",
 		" custom-model(max) ",

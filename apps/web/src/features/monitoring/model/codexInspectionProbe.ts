@@ -156,7 +156,7 @@ const resolveDeactivatedWorkspaceProbeAction = (
   usedPercent: number | null
 ): CodexInspectionDecision => ({
   action: 'delete',
-  actionReason: '接口返回 402，工作区已停用，建议删除账号',
+  actionReason: 'API returned 402: workspace deactivated; recommend deleting account',
   usedPercent,
   isQuota: false,
 });
@@ -188,21 +188,21 @@ const resolveUnauthorizedProbeAction = (
     case 'expired':
       return {
         action: 'reauth',
-        actionReason: '接口返回 401，登录已过期，建议重新登录账号',
+        actionReason: 'API returned 401: login expired; recommend signing in again',
         usedPercent,
         isQuota: false,
       };
     case 'invalidated':
       return {
         action: 'reauth',
-        actionReason: '接口返回 401，认证令牌已失效，建议重新登录账号',
+        actionReason: 'API returned 401: auth token invalidated; recommend signing in again',
         usedPercent,
         isQuota: false,
       };
     default:
       return {
         action: 'reauth',
-        actionReason: '接口返回 401，认证失败，建议重新登录账号',
+        actionReason: 'API returned 401: authentication failed; recommend signing in again',
         usedPercent,
         isQuota: false,
       };
@@ -225,14 +225,14 @@ const resolveLegacyProbeAction = (
     if (account.disabled) {
       return {
         action: 'keep',
-        actionReason: overThreshold ? '额度超阈值，但账号已禁用' : '额度已耗尽，但账号已禁用',
+        actionReason: overThreshold ? 'Quota exceeds threshold, but account is disabled' : 'Quota exhausted, but account is disabled',
         usedPercent,
         isQuota,
       };
     }
     return {
       action: 'disable',
-      actionReason: overThreshold ? '额度超阈值，建议禁用账号' : '额度已耗尽，建议禁用账号',
+      actionReason: overThreshold ? 'Quota exceeds threshold; recommend disabling account' : 'Quota exhausted; recommend disabling account',
       usedPercent,
       isQuota,
     };
@@ -240,7 +240,7 @@ const resolveLegacyProbeAction = (
   if (statusCode === 200 && account.disabled && usedPercent !== null) {
     return {
       action: 'enable',
-      actionReason: '账号恢复健康，建议重新启用',
+      actionReason: 'Account recovered; recommend re-enabling',
       usedPercent,
       isQuota: false,
     };
@@ -248,14 +248,14 @@ const resolveLegacyProbeAction = (
   if (statusCode === 200 && account.disabled) {
     return {
       action: 'keep',
-      actionReason: '额度信息不完整，无法确认恢复，保留账号',
+      actionReason: 'Quota information incomplete; cannot confirm recovery, keeping account',
       usedPercent,
       isQuota: false,
     };
   }
   return {
     action: 'keep',
-    actionReason: '无需处理',
+    actionReason: 'No action needed',
     usedPercent,
     isQuota: false,
   };
@@ -281,7 +281,7 @@ const resolveWindowAwareProbeAction = (
   if (!longWindow || longWindowUsedPercent === null) {
     return {
       action: 'keep',
-      actionReason: '额度信息不完整，保留账号',
+      actionReason: 'Quota information incomplete; keeping account',
       usedPercent: deriveCodexRateLimitUsedPercent(rateLimit),
       isQuota: false,
     };
@@ -289,7 +289,7 @@ const resolveWindowAwareProbeAction = (
 
   const fiveHourUsedPercent = getCodexQuotaWindowUsedPercent(fiveHourWindow);
   const longWindowLabel =
-    longWindow === weeklyWindow ? '周额度' : longWindow === monthlyWindow ? '月额度' : '长期额度';
+    longWindow === weeklyWindow ? 'Weekly quota' : longWindow === monthlyWindow ? 'Monthly quota' : 'Long-term quota';
   const longWindowOverThreshold = longWindowUsedPercent >= threshold;
   const fiveHourOverThreshold = fiveHourUsedPercent !== null && fiveHourUsedPercent >= threshold;
 
@@ -301,14 +301,14 @@ const resolveWindowAwareProbeAction = (
     if (account.disabled) {
       return {
         action: 'keep',
-        actionReason: `${longWindowLabel}达到阈值，但账号已禁用`,
+        actionReason: `${longWindowLabel} reached threshold, but account is disabled`,
         usedPercent: longWindowUsedPercent,
         isQuota: true,
       };
     }
     return {
       action: 'disable',
-      actionReason: `${longWindowLabel}达到阈值，建议禁用账号`,
+      actionReason: `${longWindowLabel} reached threshold; recommend disabling account`,
       usedPercent: longWindowUsedPercent,
       isQuota: true,
     };
@@ -318,14 +318,14 @@ const resolveWindowAwareProbeAction = (
     if (fiveHourOverThreshold) {
       return {
         action: 'keep',
-        actionReason: `5 小时额度仍达到阈值，${longWindowLabel}可用但继续保持禁用`,
+        actionReason: `5-hour quota still exceeds threshold; ${longWindowLabel} is available but account stays disabled`,
         usedPercent: longWindowUsedPercent,
         isQuota: true,
       };
     }
     return {
       action: 'enable',
-      actionReason: `${longWindowLabel}仍可用，建议立即启用账号`,
+      actionReason: `${longWindowLabel} is available; recommend enabling account immediately`,
       usedPercent: longWindowUsedPercent,
       isQuota: false,
     };
@@ -334,7 +334,7 @@ const resolveWindowAwareProbeAction = (
   if (fiveHourOverThreshold) {
     return {
       action: 'keep',
-      actionReason: `5 小时额度达到阈值，但${longWindowLabel}仍可用，暂不禁用账号`,
+      actionReason: `5-hour quota reached threshold, but ${longWindowLabel} is available; not disabling account for now`,
       usedPercent: longWindowUsedPercent,
       isQuota: false,
     };
@@ -342,7 +342,7 @@ const resolveWindowAwareProbeAction = (
 
   return {
     action: 'keep',
-    actionReason: `${longWindowLabel}仍可用，无需处理`,
+    actionReason: `${longWindowLabel} is available; no action needed`,
     usedPercent: longWindowUsedPercent,
     isQuota: false,
   };
@@ -395,16 +395,16 @@ export const inspectSingleAccount = async (
     return {
       ...account,
       action: 'keep',
-      actionReason: '缺少 auth_index，保留账号',
+      actionReason: 'Missing auth_index; keeping account',
       statusCode: null,
       usedPercent: null,
       isQuota: false,
       autoRecoverEligible: false,
-      error: '缺少 auth_index',
+      error: 'Missing auth_index',
       planType: resolveCodexPlanType(account.raw),
       quotaWindows: [],
       errorKind: 'missing_auth_index',
-      errorDetail: '缺少 auth_index',
+      errorDetail: 'Missing auth_index',
     };
   }
 
@@ -441,16 +441,16 @@ export const inspectSingleAccount = async (
           body: truncateInspectionDetail(result.bodyText),
         }
       );
-      const errorDetail = truncateInspectionDetail(result.bodyText) || '探测响应缺少 status_code';
+      const errorDetail = truncateInspectionDetail(result.bodyText) || 'Probe response missing status_code';
       return {
         ...account,
         action: 'keep',
-        actionReason: '探测响应缺少 status_code，保留账号',
+        actionReason: 'Probe response missing status_code; keeping account',
         statusCode: null,
         usedPercent: null,
         isQuota: false,
         autoRecoverEligible: false,
-        error: '响应缺少 status_code',
+        error: 'Response missing status_code',
         planType,
         quotaWindows,
         errorKind: 'missing_status',
@@ -479,7 +479,7 @@ export const inspectSingleAccount = async (
     const autoRecoverEligible = decision.action === 'enable' && account.autoRecoverOwned;
     const actionReason =
       decision.action === 'enable' && !autoRecoverEligible
-        ? `${decision.actionReason}；禁用来源不受巡检管理，仅允许手动启用`
+        ? `${decision.actionReason}; disable source is not managed by inspection; manual enable only`
         : decision.actionReason;
 
     const successLevel =
@@ -529,8 +529,8 @@ export const inspectSingleAccount = async (
           : truncateInspectionDetail(result.bodyText),
     };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error || '探测失败');
-    const errorDetail = truncateInspectionDetail(errorMessage) || '探测失败';
+    const errorMessage = error instanceof Error ? error.message : String(error || 'Probe failed');
+    const errorDetail = truncateInspectionDetail(errorMessage) || 'Probe failed';
     onLog?.(
       'warning',
       t('monitoring.codex_inspection_log_request_error', {
@@ -546,7 +546,7 @@ export const inspectSingleAccount = async (
     return {
       ...account,
       action: 'keep',
-      actionReason: '探测异常，保留账号',
+      actionReason: 'Probe failed; keeping account',
       statusCode: null,
       usedPercent: null,
       isQuota: false,

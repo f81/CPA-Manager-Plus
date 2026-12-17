@@ -1,9 +1,9 @@
 @use '@/styles/variables.scss' as *;
 
 /**
- * AccountHealthBadge 共享样式
- * 通过全局 className (.healthBadge / .healthBadgeOk ...) 输出,
- * 让列表 / 抽屉 / 卡片各处消费同一组严重度色板。
+ * Shared AccountHealthBadge styles
+ * Emitted via global class names (.healthBadge / .healthBadgeOk ...),
+ * so lists, drawers, and cards all consume the same severity palette.
  */
 
 :global(.healthBadge) {

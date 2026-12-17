@@ -1,79 +1,79 @@
-# 2026-07-10 性能优化报告
+# Performance Optimization Report — July 10, 2026
 
-本文记录自 2026-07-10 开始、并在 2026-07-15 完成的 Manager Server、Dashboard、请求监控、Usage Analytics 和 Model Prices 性能优化，包括问题原因、实现方式、测试口径和实测结果。报告于 2026-07-16 补充后续阶段及当前 `main` 的复测数据。
+This report documents the Manager Server, Dashboard, Request Monitoring, Usage Analytics, and Model Prices performance work started on July 10 and completed on July 15, 2026. It covers the causes, implementation strategy, benchmark methodology, and measured results. The report was updated on July 16 with the later stages and fresh measurements from current `main`.
 
-## 执行摘要
+## Executive Summary
 
-本轮优化分为十个阶段：
+The work was delivered in ten stages:
 
-1. PR #319：限制无界内存、请求和 SQLite 连接资源。
-2. PR #320：Dashboard 核心统计改用增量小时汇总。
-3. PR #323：Usage Analytics 按当前 Tab 请求最小数据集。
-4. Usage Analytics Hourly Rollup Phase 2B：严格无筛选的长窗口核心统计复用小时汇总。
-5. Usage Analytics Compact Summary：跳过当前 Tab 不需要的 Summary 子查询。
-6. Credential Timeline SQL 预聚合与按需加载：只为选中凭据读取时间线。
-7. Usage Analytics Hourly Rollup Projected Read：按调用方需要裁剪小时汇总字段。
-8. Latency Percentile Compact Read：使用整数投影读取延迟和 TTFT 样本。
-9. Dashboard Refresh Bounded Concurrency：并行执行独立 Dashboard 读取。
-10. Monitoring 完整请求复用重复维度统计，并以有界并发执行独立 SQLite 读取。
+1. PR #319 bounded memory, request, and SQLite connection resources.
+2. PR #320 moved Dashboard core metrics to incremental hourly rollups.
+3. PR #323 scoped Usage Analytics requests to the active tab.
+4. Usage Analytics Hourly Rollup Phase 2B reused hourly rollups for strictly unfiltered long-window core metrics.
+5. Usage Analytics Compact Summary skipped Summary subqueries not required by the active tab.
+6. Credential Timeline SQL preaggregation and on-demand loading read timelines only for the selected credential.
+7. Usage Analytics Hourly Rollup Projected Read selected only the rollup dimensions required by the caller.
+8. Latency Percentile Compact Read used integer projections for latency and TTFT samples.
+9. Dashboard Refresh Bounded Concurrency executed independent Dashboard reads concurrently.
+10. Complete Monitoring requests reused duplicate dimension statistics and executed independent SQLite reads with bounded concurrency.
 
-在 100,000 条测试事件下，以打开 Usage Analytics Overview 的有效工作量为口径：
+Using the effective work required to open Usage Analytics Overview on a 100,000-event dataset:
 
-| 指标 | 优化前 legacy 路径 | 当前路径 | 综合变化 |
+| Metric | Legacy path | Current path | Combined change |
 |---|---:|---:|---:|
-| 请求耗时 | 约 7.00s | 约 1.12s | 降低约 84% |
-| 单次内存分配 | 约 215MB | 约 5.23MB | 降低约 97.6% |
+| Request time | about 7.00s | about 1.12s | about 84% lower |
+| Allocation per operation | about 215MB | about 5.23MB | about 97.6% lower |
 
-legacy 路径会请求全部 Tab 和完整筛选数据；当前路径只执行 Overview 实际需要的主查询和 selector 请求。当前 `main` 三次复测为约 1.119～1.126s、5.23MB/op。因此该结果代表用户打开 Overview 时的有效工作量变化，而不是两组完全相同 SQL 的对比。
+The legacy path requested every tab and the complete filter dataset. The current path executes only the main Overview query and selector request. Three fresh current-main runs measured about 1.119–1.126s and 5.23MB/op. This comparison represents the user-visible Overview workload rather than two identical SQL workloads.
 
-## 测试口径说明
+## Benchmark Interpretation
 
-- `ns/op` 或耗时：一次 benchmark 操作的执行时间。
-- `B/op`：一次操作期间累计分配的字节数，不等于进程最终 RSS。
-- `allocs/op`：一次操作产生的分配次数。
-- pprof `inuse_space`：GC 后仍然存活的堆对象，更适合判断是否存在 retained heap 或事件切片泄漏。
-- 所有核心 benchmark 使用 100,000 条合成 usage events，覆盖 12 个模型、多个账号/API Key、成功/失败、Token 和延迟数据。
+- `ns/op` or duration is the execution time for one benchmark operation.
+- `B/op` is total allocation during one operation; it is not the final process RSS.
+- `allocs/op` is the number of allocations during one operation.
+- pprof `inuse_space` shows heap objects still alive after GC and is more useful for identifying retained event slices or leaks.
+- Core benchmarks use 100,000 synthetic usage events across 12 models, multiple accounts and API keys, successes and failures, tokens, and latency samples.
 
-## 阶段一：内存压力治理
+## Stage 1: Memory Pressure Controls
 
-### 问题原因
+### Cause
 
-程序从较低初始 RSS 增长到数百 MB，未定位到单一经典内存泄漏点。主要问题是多个线性或无界资源路径叠加：
+The growth from a small initial RSS to hundreds of megabytes was not traced to one classic leak. It came from several linear or unbounded resource paths being exercised together:
 
-- Usage 导入、导出一次性构建完整数据集。
-- Monitoring 长时间保留持续增长的事件数组。
-- 多份展示快照可能间接保留事件数据。
-- SQLite 最大连接数不受限，每个连接可能持有独立缓存。
-- Model Prices 下载完整 usage payload，只为统计模型调用次数。
-- 重复或已过期的 Analytics 请求继续执行。
-- 延迟百分位计算在 Go 堆中保留较大的样本窗口。
+- Usage import and export built complete datasets in memory.
+- Monitoring retained a continuously growing event array.
+- Multiple presentation snapshots could indirectly retain event-derived data.
+- SQLite had no maximum open connection limit, allowing per-connection caches to multiply.
+- Model Prices downloaded the full usage payload only to count model calls.
+- Duplicate or stale Analytics requests continued running.
+- Latency percentile calculation retained large sample windows in the Go heap.
 
-### 优化内容
+### Changes
 
-| 优化项 | 优化前 | 优化后 |
+| Area | Before | After |
 |---|---|---|
-| Usage 导出 | 完整结果构建后返回 | 从固定数据库快照逐行写入 |
-| Usage 导入 | 完整 payload 解析后写入 | 每 256 条提交一批 |
-| SQLite 连接 | 最大连接数不受限 | 最多 4 个 open、2 个 idle，5 分钟 idle lifetime |
-| Monitoring 事件 | 可持续增长 | 最多保留 2,000 条 |
-| Monitoring 分页 | 宽结果持续累积 | 每页 500 条 |
-| 展示快照 | 多份派生状态可能保留事件 | 最多 4 份，快照不保存事件行 |
-| 自动刷新 | 页面不可见时仍可能继续 | 默认 30 秒，页面隐藏时暂停 |
-| Analytics 请求 | 重复或旧请求可能继续 | Abort、节流和 in-flight 去重 |
-| Model Prices | 最多下载 50,000 条完整事件 | 返回按模型聚合的轻量统计 |
-| P95 Summary | Go 堆保留完整样本 | SQLite window query 计算 |
+| Usage export | Build the complete response | Stream rows from a fixed database snapshot |
+| Usage import | Parse the complete payload before persistence | Commit batches of 256 events |
+| SQLite pool | Unlimited maximum open connections | 4 open, 2 idle, 5-minute idle lifetime |
+| Monitoring events | Could continue growing | Retain at most 2,000 events |
+| Monitoring page size | Wide results accumulated | 500 events per page |
+| Presentation snapshots | Derived state could retain rows | At most 4 snapshots without event rows |
+| Auto refresh | Could continue while hidden | 30-second default and pause while hidden |
+| Analytics requests | Duplicate and stale work could continue | Abort, throttle, and in-flight deduplication |
+| Model Prices | Download up to 50,000 complete events | Return model-level usage summaries |
+| Summary P95 | Retain a full Go sample window | Calculate with a SQLite window query |
 
-### 为什么会降低内存
+### Why Memory Improved
 
-导入工作集由 `O(总事件数)` 变为 `O(256)`；前端事件、展示快照和 SQLite 连接都有明确上限。大请求结束后，不再有完整 JSON、全部事件数组或多连接缓存持续放大 RSS。
+The import working set changed from `O(total events)` to `O(256)`. Frontend events, presentation snapshots, and SQLite connections now have explicit limits. Complete JSON payloads, full event arrays, and an expanding set of connection caches no longer amplify RSS after large operations.
 
-在当前 100,000 条测试数据包含 12 个模型的情况下，Model Prices 的结果规模从最多 50,000 条完整事件降为约 12 条模型统计行，返回行数约缩小 4,167 倍。该阶段没有保存统一的端到端前后耗时 benchmark，因此不对整体 RSS 给出不准确的固定下降数字。
+On the current 100,000-event benchmark dataset with 12 models, the Model Prices result shape changes from up to 50,000 complete event rows to about 12 model summary rows—roughly 4,167 times fewer rows. This stage did not preserve one unified end-to-end before/after benchmark, so the report does not claim an unsupported fixed RSS reduction.
 
-## 阶段二：Dashboard Hourly Rollup
+## Stage 2: Dashboard Hourly Rollup
 
-### 问题原因
+### Cause
 
-Dashboard 每次刷新会针对同一个时间窗口重复扫描 `usage_events`：
+Each Dashboard refresh repeatedly scanned the same `usage_events` window for:
 
 ```text
 aggregate
@@ -82,17 +82,17 @@ aggregate
 + hourly timeline
 ```
 
-查询成本近似为 `查询数量 × 原始事件数量`，数据增长后 CPU、SQLite I/O 和页面延迟同步增长。
+The cost was approximately `query count × raw event count`, so CPU, SQLite I/O, and page latency grew with retained history.
 
-### 优化内容
+### Changes
 
-新增 UTC 小时汇总，按以下维度保存稳定统计：
+A UTC hourly rollup stores stable metrics by:
 
 ```text
 hour + model + billing model + service tier
 ```
 
-汇总字段包括调用数、成功/失败、各类 Token、延迟 sum/count 和 zero-token calls。读取策略为：
+It contains calls, success/failure, token categories, latency sum/count, and zero-token calls. Reads use:
 
 ```text
 raw leading edge
@@ -100,333 +100,333 @@ raw leading edge
 + raw trailing edge
 ```
 
-价格不会写入 rollup，而是在读取时使用当前 Model Prices 重新计算。checkpoint 未追平、rollup 关闭或读取异常时，查询自动回退 raw events。
+Cost is calculated from current model prices at read time. Pending checkpoints, disabled rollups, or read errors safely fall back to raw events.
 
-### 100k 测试结果
+### 100k Results
 
-| 路径 | 耗时 | 变化 |
+| Path | Duration | Change |
 |---|---:|---:|
-| Raw events | 约 774ms | 基线 |
-| Hourly rollup | 约 2.66ms | 约快 291 倍 |
-| 延迟降幅 |  | 约 99.7% |
+| Raw events | about 774ms | baseline |
+| Hourly rollup | about 2.66ms | about 291 times faster |
+| Latency reduction |  | about 99.7% |
 
-连续 20 次 rollup benchmark 稳定在约 2.66ms/op、556KB/op。heap profile 结束时 in-use 约 2.9MB，未发现 100,000 条事件切片被长期保留。
+Twenty consecutive rollup runs remained near 2.66ms/op and 556KB/op. The ending heap profile showed about 2.9MB in use with no retained 100,000-event slice.
 
-## 阶段三：Usage Analytics 按 Tab 裁剪
+## Stage 3: Active-Tab Usage Analytics Requests
 
-### 问题原因
+### Cause
 
-优化前，无论用户打开 Overview、Trends、Models、API Keys、Credentials 还是 Heatmap，前端都会请求几乎完整的 Analytics 数据集和筛选选项。隐藏 Tab 的 SQL 仍会执行。
+Before this change, opening Overview, Trends, Models, API Keys, Credentials, or Heatmap requested nearly the complete Analytics dataset and full filter options. SQL for hidden tabs still executed.
 
-### 优化内容
+### Changes
 
-- 每个 Tab 只发送实际需要的 include 矩阵。
-- Filter selectors 从主 Analytics 请求中拆分。
-- Selector 只读取 model、API key、provider 和 auth file 的 distinct 值。
-- Tab 切换不重复加载稳定 selectors。
-- Selector 失败不阻塞主内容。
-- 同时发送兼容标志，旧 Manager Server 仍可返回完整 filter options。
+- Each tab sends the minimum include matrix required by its UI.
+- Filter selectors are loaded independently from the main Analytics request.
+- The selector path only reads distinct model, API key, provider, and auth file values.
+- Switching tabs does not reload stable selectors.
+- Selector failure does not block the main content.
+- Compatibility flags preserve behavior with older Manager Server versions.
 
-### 100k 测试结果
+### 100k Results
 
-| 请求类型 | 耗时 | 单次分配 |
+| Request | Duration | Allocation |
 |---|---:|---:|
-| Legacy full | 约 7.00s | 约 215MB |
-| Overview initial | 约 3.63s | 约 34MB |
-| 专项 Tab | 约 2.34～3.10s | 未单独记录 |
-| Filter selectors | 约 402ms | 约 25KB |
+| Legacy full | about 7.00s | about 215MB |
+| Overview initial | about 3.63s | about 34MB |
+| Specialized tabs | about 2.34–3.10s | not recorded separately |
+| Filter selectors | about 402ms | about 25KB |
 
-Overview 耗时降低约 48%，分配降低约 84%。专项 Tab 耗时降低约 56%～67%。
+Overview time decreased by about 48% and allocation by about 84%. Specialized tab time decreased by approximately 56%–67%.
 
-## 阶段四：Usage Analytics Hourly Rollup Phase 2B
+## Stage 4: Usage Analytics Hourly Rollup Phase 2B
 
-### 问题原因
+### Cause
 
-按 Tab 裁剪后，Overview 等页面仍需要对 raw events 执行当前周期、上一周期、model stats 和 timeline 扫描。这些核心查询仍随历史事件总量增长。
+After active-tab query shaping, Overview and related pages still scanned raw events for current-period and previous-period aggregates, model stats, and timelines. These core queries continued to scale with total history.
 
-### 优化内容
+### Changes
 
-新增 Dashboard 和 Monitoring 共用的 hourly reader，统一处理：
+A shared Dashboard and Monitoring hourly reader now owns:
 
-- checkpoint 和 latest event 完整性检查。
-- 完整 UTC 小时读取。
-- 首尾 raw edge 补偿。
-- Aggregate、model stats 和 timeline 合并。
-- 限频 fallback 诊断。
+- Checkpoint and latest-event completeness checks.
+- Complete UTC hour reads.
+- Raw leading and trailing edge compensation.
+- Aggregate, model-stat, and timeline merging.
+- Rate-limited fallback diagnostics.
 
-只有严格无筛选请求使用 rollup：
+Only strictly unfiltered requests use rollups:
 
-- 无 search query 或 API key search。
-- 无 model、provider、account、auth file、API key、project、source 或 header filters。
-- 包含成功与失败事件。
-- 无 latency/cache status 条件。
+- No search query or API key search.
+- No model, provider, account, auth file, API key, project, source, or header filters.
+- Both successful and failed events are included.
+- No latency or cache-status filter.
 
-以下统计使用 rollup：
+Rollup-backed metrics:
 
-- 当前和上一周期 aggregate。
-- Model stats 和按当前价格计算的 cost。
-- 可无损表达的 hour/day timeline。
-- Average latency。
+- Current-period and previous-period aggregates.
+- Model stats and cost calculated with current prices.
+- Losslessly representable hour/day timelines.
+- Average latency.
 
-以下统计继续读取 raw events：
+Metrics intentionally left on raw events:
 
-- P95 latency 和 P95 TTFT。
-- Rolling 30m RPM/TPM。
-- Task buckets、active days 和 zero-token models。
-- API Key、Credential、Channel、Account 和 Heatmap 等高维统计。
-- 所有搜索或筛选请求。
+- P95 latency and P95 TTFT.
+- Rolling 30-minute RPM/TPM.
+- Task buckets, active days, and zero-token models.
+- API key, credential, channel, account, and heatmap dimensions.
+- Every searched or filtered request.
 
-### 时区正确性
+### Timezone Correctness
 
-Raw analytics 与 rollup reader 共用同一个时区 bucket 规则。每个 UTC 小时会检查区间首尾是否映射到同一目标 bucket：
+Raw Analytics and the rollup reader use one shared timezone bucket rule. Every complete UTC hour is checked to ensure its first and last millisecond map to the same target bucket:
 
-- UTC、整小时时区和通常的 DST 边界可使用 rollup。
-- 半小时或 45 分钟时区无法无损表达时，timeline 自动回退 raw。
-- Timeline 回退不会阻止 Summary 和 Model Stats 使用安全的 rollup 数据。
+- UTC, whole-hour offsets, and normal DST boundaries can use rollups.
+- Half-hour or 45-minute zones fall back to raw timelines when a UTC hour cannot be represented losslessly.
+- Timeline fallback does not prevent Summary and Model Stats from using safe rollup data.
 
-测试覆盖 UTC、Asia/Shanghai、Asia/Kolkata、America/New_York DST spring/fall、partial hour、price change、checkpoint pending、disabled 和空模型语义。
+Tests cover UTC, Asia/Shanghai, Asia/Kolkata, America/New_York DST spring/fall, partial hours, price changes, pending checkpoints, disabled rollups, and empty-model semantics.
 
-### 100k Overview 三次测试
+### 100k Overview — Three Runs
 
-| 路径 | 平均耗时 | B/op | allocs/op |
+| Path | Average duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| Raw | 约 3.21s | 34.43MB | 约 269 万 |
-| Rollup | 约 2.48s | 20.24MB | 约 97 万 |
-| 变化 | 降低约 23% | 降低约 41% | 降低约 64% |
+| Raw | about 3.21s | 34.43MB | about 2.69 million |
+| Rollup | about 2.48s | 20.24MB | about 0.97 million |
+| Change | about 23% lower | about 41% lower | about 64% lower |
 
-### 100k 核心路径三次测试
+### 100k Rollup-Owned Core Path — Three Runs
 
-该口径只包含 Phase 2B 实际负责的 aggregate、model stats 和 timeline：
+This scope includes only the aggregate, model-stat, and timeline work owned by Phase 2B:
 
-| 路径 | 平均耗时 | B/op | allocs/op |
+| Path | Average duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| Raw | 约 777ms | 23.70MB | 约 186 万 |
-| Rollup | 约 39ms | 9.51MB | 约 14.2 万 |
-| 变化 | 约快 20 倍 | 降低约 60% | 降低约 92% |
+| Raw | about 777ms | 23.70MB | about 1.86 million |
+| Rollup | about 39ms | 9.51MB | about 142 thousand |
+| Change | about 20 times faster | about 60% lower | about 92% lower |
 
-核心路径约快 20 倍，但 Overview 整体只快约 23%，是因为 P95、TTFT、task、active days、API Key 和 Channel 等保留的 raw 查询已经成为主要耗时来源。
+The rollup-owned path is about 20 times faster, while the complete Overview request is about 23% faster because P95, TTFT, task, active-day, API key, and channel queries remain on raw events and now dominate the remaining time.
 
-## 阶段五：Usage Analytics Compact Summary
+## Stage 5: Usage Analytics Compact Summary
 
-### 问题原因
+### Cause
 
-Usage Analytics 各 Tab 虽然已经按需裁剪主数据集，但原有 Summary 合同仍会执行 rolling 30m、task buckets、active days、zero-token models 和 percentile 等完整子查询。多数 Tab 只显示调用数、Token、成本和平均延迟，仍为不可见指标支付查询成本。
+Usage Analytics already scoped the main dataset by tab, but the original Summary contract still ran rolling 30m, task buckets, active days, zero-token models, and percentile subqueries. Most tabs only display calls, tokens, cost, and average latency, so they still paid for hidden metrics.
 
-### 优化内容
+### Changes
 
-- 新增向后兼容的 `compact` Summary profile；未显式请求时继续保持完整合同。
-- 所有 Usage Analytics Tab 使用 compact profile。
-- 只有 Overview 请求 P95 latency 和 P95 TTFT；其他 Tab 跳过 percentile 查询。
-- Request Monitoring 等既有消费者继续使用完整 Summary，不改变响应语义。
+- Added a backward-compatible `compact` Summary profile; the full contract remains the default.
+- All Usage Analytics tabs use the compact profile.
+- Only Overview requests P95 latency and P95 TTFT; other tabs skip percentile queries.
+- Request Monitoring and existing consumers continue using the full Summary contract.
 
-### 100k 当前 main 三次复测
+### Fresh 100k Results On Current main, Three Runs
 
-| 路径 | 平均耗时 | B/op | allocs/op |
+| Path | Average duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| Full Summary | 约 1.66s | 约 3.77MB | 约 31.0 万 |
-| Compact Summary + percentiles | 约 775ms | 约 31KB | 约 506 |
-| Compact Summary，无 percentiles | 约 21.5ms | 约 22.8KB | 399 |
+| Full Summary | about 1.66s | about 3.77MB | about 310k |
+| Compact Summary with percentiles | about 775ms | about 31KB | about 506 |
+| Compact Summary without percentiles | about 21.5ms | about 22.8KB | 399 |
 
-保留 percentile 时耗时降低约 53%，分配降低约 99%；不需要 percentile 的 Tab，Summary 耗时降低约 98.7%。
+With percentiles retained, duration fell about 53% and allocation about 99%. Tabs that do not need percentiles reduced Summary duration by about 98.7%.
 
-## 阶段六：Credential Timeline SQL 预聚合与按需加载
+## Stage 6: Credential Timeline SQL Preaggregation And On-Demand Loading
 
-### 问题原因
+### Cause
 
-Credentials Tab 原本会读取范围内的凭据事件并在 Go 中逐条构建所有凭据的时间线，即使用户最终只查看其中一个凭据。事件数量和凭据数量增长后，隐藏时间线成为额外的扫描、传输和分配成本。
+The Credentials tab previously read credential events and constructed timelines for every credential in Go even when the user viewed only one credential. Hidden timelines added scans, transfer, and allocation as event and credential counts increased.
 
-### 优化内容
+### Changes
 
-- 把 Credential Timeline 的小时聚合下推到 SQLite，并保留首尾 partial raw edge。
-- 共用 UTC 小时可表达性检查；半小时、45 分钟时区和无法无损表达的范围安全回退 raw。
-- 新增精确 `credential_ids` 筛选，兼容 auth file、auth index、source hash 和 source-only identity。
-- 前端先加载凭据排行，只有用户选中凭据后才发起对应 Timeline 请求。
-- 保留取消、stale response 防护、加载状态和错误反馈。
+- Moved hourly Credential Timeline aggregation into SQLite while preserving partial raw edges.
+- Shared UTC-hour representability checks; fractional-offset zones and non-lossless ranges safely fall back to raw events.
+- Added exact `credential_ids` filtering for auth file, auth index, source hash, and source-only identities.
+- The frontend loads credential rankings first and requests a timeline only for the selected credential.
+- Cancellation, stale-response protection, loading state, and error feedback remain intact.
 
-### 100k 当前 main 三次复测
+### Fresh 100k Results On Current main, Three Runs
 
-| 请求 | 平均耗时 | B/op | allocs/op |
+| Request | Average duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| Credentials 排行与 Summary | 约 524ms | 约 847KB | 约 1.19 万 |
-| 单个选中凭据 Timeline | 约 50.0ms | 约 340KB | 约 3,275 |
-| 两阶段合计 | 约 565ms | 约 1.19MB | 约 1.52 万 |
+| Credential ranking and Summary | about 524ms | about 847KB | about 11.9k |
+| One selected credential timeline | about 50.0ms | about 340KB | about 3,275 |
+| Two-stage total | about 565ms | about 1.19MB | about 15.2k |
 
-首次进入 Credentials 时只执行第一行；第二行仅在存在选中凭据且需要时间线时执行，避免为未查看的凭据构建 Timeline。
+Opening the tab executes only the first row. The second request runs only when a selected credential needs a timeline, avoiding timeline construction for credentials the user does not inspect.
 
-## 阶段七：Hourly Rollup Projected Read
+## Stage 7: Hourly Rollup Projected Read
 
-### 问题原因
+### Cause
 
-Phase 2B 已经用小时汇总替代大量 raw scan，但 reader 仍会加载完整的 `hour + model + billing model + service tier` 行并构建完整 snapshot。只需要 model 聚合或 UTC day timeline 的调用方仍承担无关维度和中间对象的分配。
+Phase 2B replaced many raw scans with hourly rollups, but the reader still loaded complete `hour + model + billing model + service tier` rows and built a full snapshot. Model-only and UTC-day callers still allocated unrelated dimensions and intermediate objects.
 
-### 优化内容
+### Changes
 
-- 增加 model-only 和 UTC daily projection。
-- 按 Summary、Model Stats 和 Timeline 的实际组合选择紧凑 snapshot。
-- 保留 partial raw edge、价格重算、checkpoint 检查和时区 fallback。
-- 不修改 schema 和 API。
+- Added model-only and UTC daily projections.
+- Selected compact snapshots based on the requested Summary, Model Stats, and Timeline combination.
+- Preserved partial raw edges, current-price calculation, checkpoint checks, and timezone fallback.
+- No schema or API changes were required.
 
-### 100k 核心路径当前 main 三次复测
+### Fresh 100k Core Results On Current main, Three Runs
 
-| 路径 | 平均耗时 | B/op | allocs/op |
+| Path | Average duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| Raw | 约 830ms | 23.78MB | 约 186.5 万 |
-| Projected rollup | 约 24.0ms | 611KB | 7,900 |
-| 相对 Raw | 约快 34.6 倍 | 降低约 97.4% | 降低约 99.6% |
+| Raw | about 830ms | 23.78MB | about 1.865m |
+| Projected rollup | about 24.0ms | 611KB | 7,900 |
+| Versus raw | about 34.6 times faster | about 97.4% lower | about 99.6% lower |
 
-与 Phase 2B 当时的 rollup 结果（约 39ms、9.51MB/op）相比，投影读取又把耗时降低约 38%，分配降低约 94%。
+Compared with the Phase 2B rollup result of about 39ms and 9.51MB/op, projected reads reduced duration by another 38% and allocation by about 94%.
 
-## 阶段八：Latency Percentile Compact Read
+## Stage 8: Latency Percentile Compact Read
 
-### 问题原因
+### Cause
 
-Latency 和 TTFT percentile 查询经 `database/sql` 读取可空数值时，会产生 integer → string → float 的逐行转换和临时对象。Trends、Models 和 Overview 的 percentile 路径因此保留了不必要的分配。
+Nullable latency and TTFT samples read through `database/sql` created per-row integer-to-string-to-float conversions and temporary objects. Percentile paths in Trends, Models, and Overview retained unnecessary allocations.
 
-### 优化内容与结果
+### Changes And Results
 
-- SQLite 只投影有效的整数 latency/TTFT 样本。
-- Go 端直接读取紧凑整数并保持 nearest-rank 语义。
-- 覆盖 DST、非整小时时区、筛选、NULL 样本和 10k/100k 数据。
-- Trends 和 Models 的分配从约 7.20MB/op 降至约 4.80MB/op，降低约 33%，响应和筛选语义不变。
+- SQLite projects only valid integer latency and TTFT samples.
+- Go reads compact integers directly while preserving nearest-rank semantics.
+- Coverage includes DST, fractional-offset zones, filters, NULL samples, and 10k/100k datasets.
+- Trends and Models allocation fell from about 7.20MB/op to about 4.80MB/op, a reduction of about 33%, with unchanged response and filtering semantics.
 
-当前 `main` 三次复测中，Trends 约 532～544ms、4.81MB/op，Models 约 543～560ms、4.80MB/op，与优化记录的紧凑分配水平一致。
+Fresh current-main runs kept Trends near 532–544ms and 4.81MB/op, and Models near 543–560ms and 4.80MB/op.
 
-## 阶段九：Dashboard Refresh 有界并发
+## Stage 9: Dashboard Refresh Bounded Concurrency
 
-### 问题原因
+### Cause
 
-小时汇总已大幅降低 Dashboard 核心统计成本，但 rolling 30m、health timeline、recent failures、channel stats 和 failure sources 等独立读取仍串行执行。数据量增大后，这些 recent/raw 查询成为刷新关键路径。
+Hourly rollups made Dashboard core metrics cheap, but rolling 30m, health timeline, recent failures, channel stats, and failure sources still ran serially. These recent/raw queries became the refresh critical path as data volume grew.
 
-### 优化内容与结果
+### Changes And Results
 
-- 在现有四连接 SQLite 连接池内并行执行独立 Dashboard 查询。
-- 保留 context cancellation 和 first-error propagation。
-- 不增加常驻 recent-event cache，不改变响应合同。
-- 合入时的 10k、100k、1m benchmark 分别降低完整刷新延迟约 37%、44% 和 50%。
+- Independent Dashboard queries run concurrently within the existing four-connection SQLite pool.
+- Context cancellation and first-error propagation are preserved.
+- No resident recent-event cache or response-contract change was added.
+- Merge-time 10k, 100k, and 1m benchmarks reduced full-refresh latency by about 37%, 44%, and 50%, respectively.
 
-当前 `main` 三次单次复测结果：
+Fresh single-operation runs on current `main`:
 
-| 数据量 | 完整刷新耗时 | B/op | allocs/op |
+| Event count | Full refresh duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| 10k | 约 39.7～43.2ms | 约 1.63MB | 约 2.05 万 |
-| 100k | 约 403～405ms | 约 1.64MB | 约 2.18 万 |
+| 10k | about 39.7–43.2ms | about 1.63MB | about 20.5k |
+| 100k | about 403–405ms | about 1.64MB | about 21.8k |
 
-分配量随事件规模基本稳定，耗时仍主要来自必须扫描 recent/raw 范围的查询。
+Allocation remains nearly flat as event count grows; time is still dominated by queries that must scan recent/raw ranges.
 
-## 阶段十：Monitoring 完整请求去重与有界并发
+## Stage 10: Complete Monitoring Request Deduplication And Bounded Concurrency
 
-### 问题原因
+### Cause
 
-Request Monitoring 会在一次 analytics 请求中同时加载 Summary、Timeline、小时分布、Model/Channel/Account/API Key 统计、失败来源、task buckets、filter options 和事件分页。这些独立读取原本串行执行，且无筛选请求的 `filter_options` 会再次计算主响应已经请求的 account、API key、channel 和 model 统计。
+Request Monitoring loads Summary, Timeline, hourly distribution, model/channel/account/API-key statistics, failure sources, task buckets, filter options, and event pagination in one analytics request. These independent reads previously ran sequentially. For an unfiltered request, `filter_options` also recalculated account, API-key, channel, and model statistics already requested by the main response.
 
-在 100k、30 天 UTC 的 Monitoring include profile 中：
+In the 100k, 30-day UTC Monitoring include profile:
 
-- 完整请求约 5.44s。
-- 移除 `filter_options` 后约 3.38s。
-- 单独 `filter_options` 约 2.09s。
+- The complete request took about 5.44s.
+- Removing `filter_options` reduced it to about 3.38s.
+- `filter_options` alone took about 2.09s.
 
-### 优化内容
+### Changes
 
-- 主 filter 与 filter-options 基准 filter 等价时，复用已加载的 model、channel、account 和 API key 原始统计。
-- Filter options 直接复用主响应构建后的行，保证数值与 tie ordering 完全一致。
-- Timeline percentile、小时分布、高维统计、filter options、recent failures 和 events page 使用可取消的查询组预取。
-- 后台预取最多并发 2 个读取；加上前台 Summary/task 路径，单请求最多占用 3 个 SQLite 连接，为四连接池中的其他工作保留 1 个连接。
-- 第一个查询错误会取消同组任务；响应仅在全部查询完成后单线程组装。
-- 不新增 schema、rollup 表、常驻 cache 或 API 字段。对于 filter-options 基准范围会清除的维度或状态筛选，选项继续独立计算并保持原有语义；仅搜索请求仍可复用，因为基准范围会保留搜索条件。
+- Reuse loaded model, channel, account, and API-key source statistics when the main filter and filter-options base filter are equivalent.
+- Reuse the built main-response rows inside filter options so both values and tie ordering are identical.
+- Prefetch timeline percentiles, hourly distribution, high-dimensional statistics, filter options, recent failures, and the events page through a cancellable query group.
+- Limit background prefetch to two concurrent reads. Together with the foreground summary/task path, one request uses at most three SQLite connections, leaving one connection in the four-connection pool available for other work.
+- Cancel sibling work after the first query error and assemble the response on one goroutine only after all reads complete.
+- Add no schema, rollup table, resident cache, or API field. Requests with dimension or status filters that the filter-options base scope clears continue to calculate those options independently, preserving the original option semantics. Search-only requests remain reusable because search is retained in that base scope.
 
-### 100k Monitoring include-profile 测试
+### 100k Monitoring Include-Profile Results
 
-| 路径 | 耗时 | B/op | allocs/op |
+| Path | Duration | B/op | allocs/op |
 |---|---:|---:|---:|
-| 优化前 | 约 5.44s | 16.26MB | 约 98.4 万 |
-| 优化后 | 约 1.69～1.81s | 15.14MB | 约 95.8 万 |
-| 变化 | 降低约 67%～69% | 降低约 7% | 降低约 3% |
+| Before | about 5.44s | 16.26MB | about 984 thousand |
+| After | about 1.69–1.81s | 15.14MB | about 958 thousand |
+| Change | about 67%–69% lower | about 7% lower | about 3% lower |
 
-20 次连续测试保持在约 1.69s/op、15.14MB/op，未新增跨请求持有的缓存或事件数组。
+Twenty consecutive runs remained near 1.69s/op and 15.14MB/op. The change adds no cross-request cache or retained event array.
 
-另一次优化后 benchmark 使用 curl 范围（`from_ms=1`、`Asia/Shanghai` 和相同 include payload），结果约为 1.815s/op、26.02MB/op、109.3 万 allocs/op。更宽的时间范围会增加分配量，但在该数据集上没有显著增加耗时。
+A separate post-change benchmark using the curl scope (`from_ms=1`, `Asia/Shanghai`, and the same include payload) completed at about 1.815s/op, 26.02MB/op, and 1.093 million allocs/op. The wider time range increases allocation, but not elapsed time materially on this dataset.
 
-### 58,686 条真实数据验证
+### 58,686-Event Real-Data Validation
 
-在 `bin/tmp/db/data` 的 disposable SQLite backup 上，完成 cache-accounting migration 和 dashboard rollup 追平后：
+On a disposable SQLite backup of `bin/tmp/db/data`, after completing the cache-accounting migration and dashboard-rollup catch-up:
 
-- Monitoring 第一轮查询整形后的完整请求基线约 5.80s。
-- 本阶段 service 耗时稳定在 2.21～2.38s。
-- 相对上一阶段再降低约 59%～62%。
-- 7.58MB JSON 响应的序列化仅约 16ms，剩余耗时仍主要来自 SQLite 查询。
-- 原始 `bin/tmp/db/data` 未被修改。
+- The complete request baseline after the first Monitoring query-shaping pass was about 5.80s.
+- This stage completed the service call in 2.21–2.38s.
+- That is another reduction of approximately 59%–62% from the previous stage.
+- Serializing the 7.58MB JSON response took only about 16ms, so SQLite reads still dominate the remaining time.
+- The original `bin/tmp/db/data` was not modified.
 
-## 内存与稳定性验证
+## Memory And Stability Validation
 
-- 10 次和 200 次连续 100k rollup benchmark 保持稳定。
-- 200 次测试约 38～40ms/op。
-- 最终 heap profile in-use 约 5MB。
-- in-use top 中没有 CPAMP hourly reader 或完整事件切片。
-- 未观察到随请求次数持续增长的 retained heap。
+- Ten-run and 200-run 100k rollup benchmarks remained stable.
+- The 200-run benchmark stayed near 38–40ms/op.
+- The final heap profile showed about 5MB in use.
+- No CPAMP hourly reader or complete event slice appeared in the in-use top.
+- No retained heap growth was observed as the request count increased.
 
-`B/op` 表示请求期间累计分配，不代表这些内存会持续保留。pprof in-use 结果更接近是否存在泄漏的判断依据。
+`B/op` measures cumulative request allocation and does not mean the memory remains resident. The pprof in-use result is the more relevant leak signal.
 
-## 整体性能为什么提升
+## Why The Combined System Is Faster
 
-优化前的主要成本近似为：
+The main cost previously resembled:
 
 ```text
-全部 Tab 数据 × 多组查询 × 全部原始事件
+all tab datasets × multiple queries × all raw events
 ```
 
-优化后变为：
+It now resembles:
 
 ```text
-当前 Tab 所需数据
+active-tab data
 ×
-完整小时汇总行
+complete hourly rollup rows
 +
-首尾少量 raw events
+small raw edges
 +
-无法汇总的专项指标
+specialized metrics that cannot be rolled up safely
 ```
 
-复杂度变化可以概括为：
+The architectural changes are:
 
-- `O(全部事件)` 内存保留变为 `O(固定批次/固定上限)`。
-- 全 Tab 查询变为当前 Tab 查询。
-- 重复 raw scan 变为小时 rollup。
-- 完整事件响应变为聚合响应。
-- 无界连接和缓存变为明确资源预算。
-- stale 请求继续执行变为 cancel、throttle 和 dedupe。
+- `O(all events)` retained memory became `O(fixed batch/fixed limit)`.
+- All-tab queries became active-tab queries.
+- Repeated raw scans became hourly-rollup reads.
+- Complete event responses became aggregate responses.
+- Unlimited connections and caches became explicit resource budgets.
+- Stale work became cancel, throttle, and deduplication.
 
-## 验证结果
+## Verification
 
-最终通过：
+The final implementation passed:
 
-- Manager Server 全量测试。
-- Go race 全量测试。
-- `go vet ./...`。
-- 86 个 Vitest 文件、719 个测试。
-- VitePress 文档构建。
-- 多时区、DST、fallback 和价格变更测试。
-- 多轮代码审查，最终无阻断发现。
+- The complete Manager Server test suite.
+- The complete Go race suite.
+- `go vet ./...`.
+- 86 Vitest files and 719 tests.
+- The VitePress documentation build.
+- Timezone, DST, fallback, and price-change tests.
+- Multiple code-review passes with no blocking findings remaining.
 
-## 运行与回滚
+## Runtime And Rollback
 
-小时汇总默认开启。临时关闭时设置：
+Hourly rollup is enabled by default. To disable it temporarily:
 
 ```bash
 USAGE_DASHBOARD_HOURLY_ROLLUP_ENABLED=false
 ```
 
-修改后重启 Manager Server。Dashboard 和 Usage Analytics 会回退 raw events。除 Manager Server 指南说明的启动时一次性格式升级外，关闭该运行时开关本身不会删除当前格式的 rollup 数据。该开关不接入 UI。
+Restart Manager Server after changing the variable. Dashboard and Usage Analytics will use raw events while disabled. Except for the one-time startup format upgrade documented in the Manager Server guide, disabling this runtime switch does not delete current-format rollup data. The switch is intentionally not exposed in the UI.
 
-更多配置见 [Manager Server 指南](./manager-server.md)。
+See the [Manager Server Guide](./manager-server.md) for the full runtime reference.
 
-## 后续方向
+## Recommended Next Step
 
-当前 Compact Summary、credential timeline SQL 预聚合与按需加载、hourly rollup 投影读取、latency percentile 紧凑读取、Dashboard/Monitoring 有界并发和高维请求裁剪均已完成。剩余耗时主要依赖必须保留 raw 语义的查询：
+Compact Summary, Credential Timeline SQL preaggregation and on-demand loading, projected hourly rollup reads, compact latency-percentile reads, bounded Dashboard/Monitoring concurrency, and high-dimensional request shaping are now implemented. The remaining time depends primarily on queries that must preserve raw-event semantics:
 
-- P95 latency 和 P95 TTFT。
-- Task buckets。
-- Active days。
-- Zero-token models。
-- Overview 的 API Key 和 Channel 高维聚合。
+- P95 latency and P95 TTFT.
+- Task buckets.
+- Active days.
+- Zero-token models.
+- Overview API key and channel dimensions.
 
-继续优化前应先在更大真实数据上重新 profile。若 filter option distinct 或某个高维聚合稳定占据主导，再选择单一查询整形或专用维度 rollup；现有证据仍不支持引入 bounded recent event cache。
+Re-profile on a larger real dataset before adding another optimization layer. If filter-option distinct reads or one high-dimensional aggregate consistently dominates, prefer a focused query-shaping change or a dedicated dimension rollup. Current evidence still does not justify a bounded recent-event cache.

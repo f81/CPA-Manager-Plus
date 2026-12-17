@@ -69,7 +69,7 @@ export async function resolveUsageServiceBase(
         return candidate;
       }
     } catch {
-      // 普通 CPA 面板或不可达的 Usage Service 都继续尝试下一个候选地址。
+      // Regular CPA panels or unreachable Usage Service instances both fall through to the next candidate address.
     }
   }
 

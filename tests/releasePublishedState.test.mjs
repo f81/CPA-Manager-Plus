@@ -31,7 +31,7 @@ const makeReleaseFixture = () => {
             'a'.repeat(40),
             '<!-- cpamp-update\n' +
               JSON.stringify({
-                summary: { zh: '更新', en: 'Update' },
+                summary: { en: 'Update' },
                 update: {
                   breaking: false,
                   migration_required: false,

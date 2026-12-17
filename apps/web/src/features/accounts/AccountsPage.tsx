@@ -3678,7 +3678,7 @@ export function AccountsPage() {
       }
       showNotification(
         t('accounts.reauth_unsupported', {
-          defaultValue: '该 Provider 暂不支持从凭证工作区重新认证：{{provider}}',
+          defaultValue: 'This provider does not support re-authentication from the credentials workspace yet: {{provider}}',
           provider: action.provider,
         }),
         'info'
@@ -6775,7 +6775,7 @@ export function AccountsPage() {
             showNotification(
               t('accounts.quota_refresh_rate_limited_skipped', {
                 count: rateLimitSkippedCount,
-                defaultValue: `因 Provider 请求频率限制，已跳过 ${rateLimitSkippedCount} 个凭证`,
+                defaultValue: `Skipped ${rateLimitSkippedCount} credentials due to provider rate limits`,
               }),
               'warning'
             );
@@ -7026,7 +7026,7 @@ export function AccountsPage() {
     } catch {
       // Keep the last successful usage while this refresh fails. The existing
       // target-range filter still rejects changed credentials or quota cycles.
-      // 失败静默降级，不阻塞列表显示
+      // Fail silently and fall back without blocking list rendering
     } finally {
       if (listWindowUsageReqIdRef.current === requestId) {
         if (listWindowUsageAbortRef.current === controller) {
@@ -7308,7 +7308,7 @@ export function AccountsPage() {
                 showNotification(
                   t('codex_quota.reset_nothing_to_reset', {
                     name: displayName,
-                    defaultValue: `${displayName} 当前无需重置额度`,
+                    defaultValue: `${displayName} does not need a quota reset right now`,
                   }),
                   'warning'
                 );
@@ -7316,7 +7316,7 @@ export function AccountsPage() {
                 const message =
                   outcome ||
                   t('codex_quota.reset_invalid_outcome', {
-                    defaultValue: '返回数据缺少有效重置状态',
+                    defaultValue: 'Response data is missing a valid reset state',
                   });
                 showNotification(
                   t('codex_quota.reset_failed', { name: displayName, message }),
@@ -7496,7 +7496,7 @@ export function AccountsPage() {
               showNotification(
                 t('codex_quota.reset_gateway_failed', {
                   name: displayName,
-                  defaultValue: `${displayName} 已完成重置，但同步网关冷却失败，请稍后重试或手动刷新网关。`,
+                  defaultValue: `${displayName} was reset, but syncing gateway cooldown failed. Retry later or refresh the gateway manually.`,
                 }),
                 'warning'
               );
@@ -7605,7 +7605,7 @@ export function AccountsPage() {
         const result = await patchPriorityRows([row], parsed);
         if (result && result.failed > 0) {
           showNotification(
-            t('accounts.priority_update_failed', { defaultValue: '更新优先级失败' }),
+            t('accounts.priority_update_failed', { defaultValue: 'Failed to update priority' }),
             'error'
           );
         }
@@ -7613,7 +7613,7 @@ export function AccountsPage() {
         showNotification(
           error instanceof Error
             ? error.message
-            : t('accounts.priority_update_failed', { defaultValue: '更新优先级失败' }),
+            : t('accounts.priority_update_failed', { defaultValue: 'Failed to update priority' }),
           'error'
         );
       } finally {
@@ -7676,7 +7676,7 @@ export function AccountsPage() {
         const result = await patchNoteRows([row], trimmed);
         if (result && result.failed > 0) {
           showNotification(
-            t('accounts.note_update_failed', { defaultValue: '更新备注失败' }),
+            t('accounts.note_update_failed', { defaultValue: 'Failed to update note' }),
             'error'
           );
         }
@@ -7684,7 +7684,7 @@ export function AccountsPage() {
         showNotification(
           error instanceof Error
             ? error.message
-            : t('accounts.note_update_failed', { defaultValue: '更新备注失败' }),
+            : t('accounts.note_update_failed', { defaultValue: 'Failed to update note' }),
           'error'
         );
       } finally {
@@ -8203,7 +8203,7 @@ export function AccountsPage() {
       <div
         className={styles.viewModeSwitcher}
         role="group"
-        aria-label={t('accounts.view_mode_switcher', { defaultValue: '视图模式' })}
+        aria-label={t('accounts.view_mode_switcher', { defaultValue: 'View mode' })}
       >
         <button
           type="button"
@@ -9317,7 +9317,7 @@ export function AccountsPage() {
                                 <span className={remainingDaysClass}>
                                   {t('accounts.list_plan_remaining_days', {
                                     days: remainingDays,
-                                    defaultValue: `${remainingDays} 天`,
+                                    defaultValue: `${remainingDays} days`,
                                   })}
                                 </span>
                               </span>
@@ -9328,12 +9328,12 @@ export function AccountsPage() {
                             className={`${styles.accountPlanBadge} ${remainingDaysClass}`}
                             title={t('accounts.list_plan_remaining_days_tooltip', {
                               days: remainingDays,
-                              defaultValue: `剩余 ${remainingDays} 天`,
+                              defaultValue: `${remainingDays} days remaining`,
                             })}
                           >
                             {t('accounts.list_plan_remaining_days', {
                               days: remainingDays,
-                              defaultValue: `${remainingDays} 天`,
+                              defaultValue: `${remainingDays} days`,
                             })}
                           </span>
                         ) : null;
@@ -9358,7 +9358,7 @@ export function AccountsPage() {
                             }
                           }}
                           aria-label={`${t('accounts.detail_quota_reset_records', {
-                            defaultValue: '重置记录',
+                            defaultValue: 'Reset history',
                           })}: ${ctx.codexResetCreditsCount}`}
                         >
                           <span
@@ -9372,7 +9372,7 @@ export function AccountsPage() {
                           </strong>
                           <span className={styles.accountResetCreditsLabel}>
                             {t('accounts.quota_reset_credits_unit', {
-                              defaultValue: '次重置',
+                              defaultValue: 'resets',
                             })}
                           </span>
                         </span>
@@ -9386,7 +9386,7 @@ export function AccountsPage() {
                           data-account-priority-input={row.selectionKey}
                           className={styles.accountPriorityInput}
                           value={editingPriorityState.value}
-                          aria-label={t('accounts.priority_edit', { defaultValue: '编辑优先级' })}
+                          aria-label={t('accounts.priority_edit', { defaultValue: 'Edit priority' })}
                           disabled={inlinePrioritySaving}
                           onClick={(e) => e.stopPropagation()}
                           onDoubleClick={(e) => e.stopPropagation()}
@@ -9421,7 +9421,7 @@ export function AccountsPage() {
                           title={
                             row.runtimeOnly
                               ? t('accounts.col_priority')
-                              : `${t('accounts.col_priority')} ${ctx.item.identity.priority} (${t('accounts.priority_edit', { defaultValue: '编辑优先级' })})`
+                              : `${t('accounts.col_priority')} ${ctx.item.identity.priority} (${t('accounts.priority_edit', { defaultValue: 'Edit priority' })})`
                           }
                           aria-label={`${t('accounts.col_priority')} ${ctx.item.identity.priority}`}
                           disabled={row.runtimeOnly}
@@ -9450,8 +9450,8 @@ export function AccountsPage() {
                         data-account-note-input={row.selectionKey}
                         className={styles.accountGridCardNoteInput}
                         value={editingNoteState.value}
-                        placeholder={t('accounts.note_placeholder_empty', { defaultValue: '备注' })}
-                        aria-label={t('accounts.note_edit', { defaultValue: '编辑备注' })}
+                        placeholder={t('accounts.note_placeholder_empty', { defaultValue: 'Note' })}
+                        aria-label={t('accounts.note_edit', { defaultValue: 'Edit note' })}
                         disabled={inlineNoteSaving}
                         onClick={(e) => e.stopPropagation()}
                         onDoubleClick={(e) => e.stopPropagation()}
@@ -9492,7 +9492,7 @@ export function AccountsPage() {
                           !row.note?.trim() ? styles.accountGridCardNotePlaceholder : ''
                         }`}
                       >
-                        {row.note?.trim() || t('accounts.note_placeholder_empty', { defaultValue: '备注' })}
+                        {row.note?.trim() || t('accounts.note_placeholder_empty', { defaultValue: 'Note' })}
                       </span>
                     </div>
                   ) : (
@@ -9505,8 +9505,8 @@ export function AccountsPage() {
                       }`}
                       title={
                         row.note?.trim()
-                          ? `${t('auth_files.note_label')}: ${row.note.trim()} (${t('accounts.note_edit', { defaultValue: '编辑备注' })})`
-                          : `${t('accounts.note_edit', { defaultValue: '编辑备注' })}`
+                          ? `${t('auth_files.note_label')}: ${row.note.trim()} (${t('accounts.note_edit', { defaultValue: 'Edit note' })})`
+                          : `${t('accounts.note_edit', { defaultValue: 'Edit note' })}`
                       }
                       onClick={(e) => {
                         e.stopPropagation();
@@ -9526,7 +9526,7 @@ export function AccountsPage() {
                           !row.note?.trim() ? styles.accountGridCardNotePlaceholder : ''
                         }`}
                       >
-                        {row.note?.trim() || t('accounts.note_placeholder_empty', { defaultValue: '备注' })}
+                        {row.note?.trim() || t('accounts.note_placeholder_empty', { defaultValue: 'Note' })}
                       </span>
                     </div>
                   )}
@@ -9782,12 +9782,12 @@ export function AccountsPage() {
                         className={styles.accountPlanRemaining}
                         title={t('accounts.list_plan_remaining_days_tooltip', {
                           days: ctx.subscriptionPresentation.remainingDays,
-                          defaultValue: `剩余 ${ctx.subscriptionPresentation.remainingDays} 天`,
+                          defaultValue: `${ctx.subscriptionPresentation.remainingDays} days remaining`,
                         })}
                       >
                         {t('accounts.list_plan_remaining_days', {
                           days: ctx.subscriptionPresentation.remainingDays,
-                          defaultValue: `${ctx.subscriptionPresentation.remainingDays} 天`,
+                          defaultValue: `${ctx.subscriptionPresentation.remainingDays} days`,
                         })}
                       </span>
                     ) : null}
@@ -9812,7 +9812,7 @@ export function AccountsPage() {
                           data-account-priority-input={row.selectionKey}
                           className={styles.accountPriorityInput}
                           value={editingPriorityState.value}
-                          aria-label={t('accounts.priority_edit', { defaultValue: '编辑优先级' })}
+                          aria-label={t('accounts.priority_edit', { defaultValue: 'Edit priority' })}
                           disabled={inlinePrioritySaving}
                           onClick={(e) => e.stopPropagation()}
                           onDoubleClick={(e) => e.stopPropagation()}
@@ -9847,7 +9847,7 @@ export function AccountsPage() {
                           title={
                             row.runtimeOnly
                               ? t('accounts.col_priority')
-                              : `${t('accounts.col_priority')} ${ctx.item.identity.priority} (${t('accounts.priority_edit', { defaultValue: '编辑优先级' })})`
+                              : `${t('accounts.col_priority')} ${ctx.item.identity.priority} (${t('accounts.priority_edit', { defaultValue: 'Edit priority' })})`
                           }
                           aria-label={`${t('accounts.col_priority')} ${ctx.item.identity.priority}`}
                           disabled={row.runtimeOnly}
@@ -9880,7 +9880,7 @@ export function AccountsPage() {
                   {(() => {
                     const resetCreditsAriaSuffix =
                       ctx.hasCodexResetCredits && ctx.codexResetCreditsCount !== null
-                        ? `. ${t('accounts.detail_quota_reset_records', { defaultValue: '重置记录' })}: ${ctx.codexResetCreditsCount}`
+                        ? `. ${t('accounts.detail_quota_reset_records', { defaultValue: 'Reset history' })}: ${ctx.codexResetCreditsCount}`
                         : '';
                     return renderAccountDetailTrigger({
                       isSelectionMode,
@@ -10218,8 +10218,8 @@ export function AccountsPage() {
                   type="button"
                   className={styles.drawerFileNameCopy}
                   onClick={() => copyTextWithNotification(selectedRow.fileName)}
-                  title={t('common.copy', { defaultValue: '点击复制' })}
-                  aria-label={`${t('common.copy', { defaultValue: '点击复制' })} ${getDisplayFileName(selectedRow.fileName)}`}
+                  title={t('common.copy', { defaultValue: 'Click to copy' })}
+                  aria-label={`${t('common.copy', { defaultValue: 'Click to copy' })} ${getDisplayFileName(selectedRow.fileName)}`}
                 >
                   {getDisplayFileName(selectedRow.fileName)}
                   <IconCopy size={12} />
@@ -10275,12 +10275,12 @@ export function AccountsPage() {
           {selectedRow.disabled ? (
             <div className={styles.drawerDisabledNotice} role="status">
               <span>
-                {t('accounts.detail_disabled_notice_title', { defaultValue: '账号已禁用' })}
+                {t('accounts.detail_disabled_notice_title', { defaultValue: 'Account disabled' })}
               </span>
               <p>
                 {t('accounts.detail_disabled_notice_desc', {
                   defaultValue:
-                    '此账号当前不接收业务请求，但仍可刷新额度和维护配置。点击底部“启用”按钮可恢复请求路由。',
+                    'This account currently receives no business requests, but quotas can still be refreshed and configuration maintained. Click the "Enable" button at the bottom to restore request routing.',
                 })}
               </p>
             </div>

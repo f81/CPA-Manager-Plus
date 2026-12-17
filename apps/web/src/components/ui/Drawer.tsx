@@ -18,13 +18,13 @@ interface DrawerProps {
   open: boolean;
   title?: ReactNode;
   onClose: () => void;
-  /** 返回 false 时取消本次关闭；异步检查会在关闭动画开始前完成。 */
+  /** Return false to cancel this close; async checks finish before the close animation starts. */
   onBeforeClose?: () => boolean | Promise<boolean>;
   footer?: ReactNode;
-  /** 桌面端面板宽度，移动端自动转为底部全宽弹层 */
+  /** Panel width on desktop; automatically becomes a full-width bottom sheet on mobile */
   width?: number | string;
   className?: string;
-  /** 可选的正文滚动容器引用，供需要在内容切换时归零滚动位置的调用方使用。 */
+  /** Optional body scroll container ref for callers that need to reset scroll position when content changes. */
   bodyRef?: Ref<HTMLDivElement>;
 }
 
@@ -144,7 +144,7 @@ export function Drawer({
       if (closeRequestTokenRef.current !== requestToken || allowed === false) return;
       startClose(true);
     } catch {
-      // 关闭前检查失败时保持抽屉打开，避免意外丢失用户输入。
+      // Keep the drawer open when the pre-close check fails to avoid accidentally losing user input.
     } finally {
       if (closeRequestTokenRef.current === requestToken) {
         closeRequestPendingRef.current = false;
@@ -152,8 +152,8 @@ export function Drawer({
     }
   }, [onBeforeClose, startClose]);
 
-  // 按 pointerId 配对：仅当同一指针在遮罩上按下且在遮罩上释放时才关闭。
-  // 避免「面板内拖选到遮罩释放」与多指针交错状态互相覆盖。
+  // Pair by pointerId: close only when the same pointer presses on the overlay and releases on the overlay.
+  // Avoids a drag from inside the panel released on the overlay or interleaved pointers overwriting each other's state.
   const handleOverlayPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.button === 0) {
       overlayPointerIdsRef.current.add(event.pointerId);

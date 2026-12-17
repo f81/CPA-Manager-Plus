@@ -278,39 +278,20 @@ export interface QuotaResetRelativeOptions {
   style?: 'long' | 'short';
 }
 
-const normalizeQuotaResetLocale = (locale?: string): 'zh-CN' | 'zh-TW' | 'en' | 'ru' => {
-  if (!locale) return 'zh-CN';
+const normalizeQuotaResetLocale = (locale?: string): 'en' | 'ru' => {
+  if (!locale) return 'en';
   const lower = locale.toLowerCase();
-  if (lower.startsWith('zh-tw') || lower.startsWith('zh-hk') || lower.startsWith('zh-hant')) {
-    return 'zh-TW';
-  }
-  if (lower.startsWith('zh')) {
-    return 'zh-CN';
-  }
-  if (lower.startsWith('en')) {
-    return 'en';
-  }
   if (lower.startsWith('ru')) {
     return 'ru';
   }
-  return 'zh-CN';
+  return 'en';
 };
 
 const formatRelativeUnit = (
   count: number,
   unit: 'd' | 'h' | 'm',
-  localeType: 'zh-CN' | 'zh-TW' | 'en' | 'ru'
+  localeType: 'en' | 'ru'
 ): string => {
-  if (localeType === 'zh-CN') {
-    if (unit === 'd') return `${count} 天后`;
-    if (unit === 'h') return `${count} 小时后`;
-    return `${count} 分钟后`;
-  }
-  if (localeType === 'zh-TW') {
-    if (unit === 'd') return `${count} 天後`;
-    if (unit === 'h') return `${count} 小時後`;
-    return `${count} 分鐘後`;
-  }
   if (localeType === 'en') {
     if (unit === 'd') return `in ${count} ${count === 1 ? 'day' : 'days'}`;
     if (unit === 'h') return `in ${count} ${count === 1 ? 'hour' : 'hours'}`;
@@ -321,9 +302,7 @@ const formatRelativeUnit = (
   return `через ${count} мин.`;
 };
 
-const formatSubMinuteRelative = (localeType: 'zh-CN' | 'zh-TW' | 'en' | 'ru'): string => {
-  if (localeType === 'zh-CN') return '<1 分钟后';
-  if (localeType === 'zh-TW') return '<1 分鐘後';
+const formatSubMinuteRelative = (localeType: 'en' | 'ru'): string => {
   if (localeType === 'en') return 'in <1 min';
   return '< 1 мин.';
 };
@@ -354,7 +333,7 @@ export function formatQuotaResetRelative(
     resolvedLocaleOrOptions = nowMsOrLocale;
   }
 
-  let locale = 'zh-CN';
+  let locale = 'en';
   let style: 'long' | 'short' = 'long';
   if (typeof resolvedLocaleOrOptions === 'string') {
     locale = resolvedLocaleOrOptions;
@@ -422,15 +401,11 @@ export interface QuotaRemainingPercentParts {
 export const getQuotaRemainingPercentLabel = (locale?: string): string => {
   const localeType = normalizeQuotaResetLocale(locale);
   switch (localeType) {
-    case 'zh-TW':
-      return '剩餘';
-    case 'en':
-      return 'Rem';
     case 'ru':
       return 'Ост.';
-    case 'zh-CN':
+    case 'en':
     default:
-      return '剩余';
+      return 'Rem';
   }
 };
 

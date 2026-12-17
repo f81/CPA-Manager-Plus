@@ -36,7 +36,7 @@
   flex-shrink: 0;
 }
 
-/* 1. 核心决策指标看板 (Hero Metric Card) */
+/* 1. Hero metric card */
 .heroCard {
   display: flex;
   flex-direction: column;
@@ -132,7 +132,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 元信息条 (Meta Row) */
+/* Meta row */
 .metaRow {
   display: flex;
   align-items: center;
@@ -245,7 +245,7 @@
   background: color-mix(in srgb, var(--error-color, #ef4444) 10%, transparent);
 }
 
-/* 2. 结构化对比网格 (Comparison Grid) */
+/* 2. Structured comparison grid */
 .comparisonGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -360,8 +360,8 @@
   min-width: 0;
 }
 
-/* 3. 确认复选框卡片 (Checkbox Card) */
-/* 注意：SelectionCheckbox 根节点是 label，此处通过 :global 或直接重写实现卡片包裹效果 */
+/* 3. Confirmation checkbox card */
+/* Note: SelectionCheckbox's root node is a label; use :global or direct overrides for the card wrapper. */
 .checkboxCard {
   display: flex !important;
   align-items: flex-start !important;
@@ -382,7 +382,7 @@
     border-color: color-mix(in srgb, var(--error-color, #ef4444) 40%, var(--border-color));
   }
 
-  /* 复选框盒子居左上对齐并支持危险红强调色 */
+  /* Align the checkbox box to the top-left and support a danger-red accent */
   span[class*="box"] {
     margin-top: 1px;
     flex-shrink: 0;
@@ -413,7 +413,7 @@
   font-weight: 700;
 }
 
-/* 响应式调整 */
+/* Responsive adjustments */
 @media (max-width: 580px) {
   .heroPrimary {
     grid-template-columns: 1fr;

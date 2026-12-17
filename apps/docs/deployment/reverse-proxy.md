@@ -1,42 +1,42 @@
-# 反向代理
+# Reverse Proxy
 
-如果你想用同一个域名访问 CPAMP 面板和 CPA API，就需要明确分流规则。HTTP 面板和 HTTP API 可以走反向代理；RESP Pub/Sub / RESP pop 不能走普通 HTTP 反向代理。
+Use a reverse proxy when one domain needs to serve both the CPAMP panel and CPA APIs. HTTP panels and HTTP APIs can be proxied; RESP Pub/Sub and RESP pop cannot go through a normal HTTP reverse proxy.
 
-本文按同域名部署来说明：
+This guide uses a same-domain setup:
 
-- CPA Manager Plus 面板：`https://your-domain.com/management.html`
-- CPA / CLI Proxy API：`https://your-domain.com/v1/...`
-- CPA OAuth 回调、Codex API、Amp 路由等 CPA 侧接口
+- CPA Manager Plus panel: `https://your-domain.com/management.html`
+- CPA / CLI Proxy API: `https://your-domain.com/v1/...`
+- CPA OAuth callbacks, Codex API, Amp routes, and other CPA-side endpoints
 
-本文适用于 Full Docker / Manager Server 模式。CPAMP 轻量面板由 CPA 自己托管 `/management.html`，通常不需要这套混合分流。
+This applies to Full Docker / Manager Server mode. CPA itself serves `/management.html` for the CPAMP Lightweight Panel, so this mixed routing is usually unnecessary.
 
-## 先选场景
+## Choose Your Scenario
 
-| 目标                                  | 推荐方式                                             |
-| ------------------------------------- | ---------------------------------------------------- |
-| 只代理 CPAMP 轻量面板                 | 所有管理页面和接口都转发到 CPA，不使用本页的混合分流 |
-| CPAMP 和 CPA 使用不同域名             | 最简单：CPAMP 转发到 `18317`，CPA 转发到 `8317`      |
-| CPAMP 面板和 CPA API 必须使用同一域名 | 继续使用本页的路径分流配置                           |
+| Goal                                        | Recommended approach                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Proxy only the CPAMP Lightweight Panel      | Send all management pages and APIs to CPA; do not use mixed routing |
+| Use separate domains for CPAMP and CPA      | Simplest: send CPAMP to `18317` and CPA to `8317`                   |
+| Use one domain for CPAMP panel and CPA APIs | Continue with the path-routing configuration on this page           |
 
-大多数用户建议为 CPAMP 和 CPA 使用不同域名或子域名。只有必须共用域名时，才需要理解下面的完整路径表。
+For most deployments, use separate domains or subdomains for CPAMP and CPA. Read the full route table only when both must share one domain.
 
-## 路径边界
+## Route Boundaries
 
-| 流量                                         | 推荐后端         | 说明                                                                                                                                              |
-| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/management.html`                           | CPAMP `:18317`   | Manager Server 托管的管理面板。                                                                                                                   |
-| `/favicon.ico`、`/apple-touch-icon.png`      | CPAMP `:18317`   | 旧版 Safari / iOS 的站点图标根路径 fallback；现代 Safari 可直接使用面板内嵌图标。                                                                 |
-| `/usage-service/*`                           | CPAMP `:18317`   | Manager Server 模式探测和配置接口。                                                                                                               |
-| `/v0/management/*`                           | CPAMP `:18317`   | CPAMP 先处理用量、模型价格、别名、仪表盘、请求监控、Codex 账号巡检；其他管理接口再由 CPAMP 代理到 CPA。                                           |
-| `/v0/resource/plugins/*`                     | CPAMP `:18317`   | CPAMP 面板中的插件页面资源；CPAMP 会按需代理到 CPA。                                                                                              |
-| `/v8/management/config/api-keys[/*]`         | CPAMP `:18317`   | 插件页面读取 CPA v8 provider Key 分组（含分组名称和 `auth_index`）。CPAMP 只转发 `GET`，且只接受管理员密钥；CPAMP 不转发其他 `/v8/management/*`。 |
-| `/models`                                    | CPAMP `:18317`   | setup 后由 CPAMP 兼容代理到 CPA。                                                                                                                 |
-| `/v1/*`、`/v1beta/*`、`/backend-api/codex/*` | CPA `:8317`      | 实际模型 API、Codex API 和提供商请求。                                                                                                            |
-| OAuth 回调                                   | CPA `:8317`      | 例如 `/anthropic/callback`、`/codex/callback`。                                                                                                   |
-| 未明确归属的新路径                           | CPA `:8317`      | 避免阻断 CPA 未来新增接口。                                                                                                                       |
-| RESP Pub/Sub / RESP pop                      | 直连 CPA `:8317` | 不能经过 HTTP 反向代理。                                                                                                                          |
+| Traffic                                      | Recommended backend | Notes                                                                                                                                                                                                  |
+| -------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/management.html`                           | CPAMP `:18317`      | Manager Server-hosted management panel.                                                                                                                                                                |
+| `/favicon.ico`, `/apple-touch-icon.png`      | CPAMP `:18317`      | Root icon fallbacks for older Safari / iOS; modern Safari can use the icons embedded in the panel.                                                                                                     |
+| `/usage-service/*`                           | CPAMP `:18317`      | Manager Server mode detection and config APIs.                                                                                                                                                         |
+| `/v0/management/*`                           | CPAMP `:18317`      | CPAMP handles usage, model-prices, aliases, dashboard, monitoring, and codex-inspection first; other management APIs are then proxied by CPAMP to CPA.                                                 |
+| `/v0/resource/plugins/*`                     | CPAMP `:18317`      | Plugin page resources used by the CPAMP panel. CPAMP proxies them to CPA when needed.                                                                                                                  |
+| `/v8/management/config/api-keys[/*]`         | CPAMP `:18317`      | Plugin pages read CPA v8 provider key groups, including group names and `auth_index`. CPAMP forwards `GET` only and accepts the admin key only; CPAMP does not forward other `/v8/management/*` paths. |
+| `/models`                                    | CPAMP `:18317`      | Compatibility proxy to CPA after setup.                                                                                                                                                                |
+| `/v1/*`, `/v1beta/*`, `/backend-api/codex/*` | CPA `:8317`         | Actual model API, Codex API, and provider requests.                                                                                                                                                    |
+| OAuth callback                               | CPA `:8317`         | For example `/anthropic/callback` and `/codex/callback`.                                                                                                                                               |
+| New paths without explicit ownership         | CPA `:8317`         | Avoid blocking future CPA endpoints.                                                                                                                                                                   |
+| RESP Pub/Sub / RESP pop                      | Direct CPA `:8317`  | Cannot go through an HTTP reverse proxy.                                                                                                                                                               |
 
-推荐架构：
+Recommended architecture:
 
 ```text
 Browser
@@ -52,47 +52,47 @@ Browser
       -> fallback               -> CPA :8317
 ```
 
-如果采集器使用 RESP，Manager Server 到 CPA 的地址仍应配置为 CPA 的直连地址，例如 `http://cli-proxy-api:8317` 或内网 IP。不要把 RESP 连接指向只会处理 HTTP 的公网代理入口。
+If the collector uses RESP, the Manager Server to CPA address should still be a direct CPA address, such as `http://cli-proxy-api:8317` or an internal IP. Do not point RESP connections at a public proxy entry that only handles HTTP.
 
-## 前置要求
+## Prerequisites
 
-CPA 与 CPAMP 是两个服务。常见端口：
+CPA and CPAMP are two services. Common ports:
 
 ```text
 CPA / CLI Proxy API: 8317
 CPA Manager Plus:    18317
 ```
 
-CPA 配置中至少需要开启：
+CPA must have Management API enabled:
 
 ```yaml
 remote-management:
-  secret-key: '你的 CPA Management Key'
+  secret-key: 'your CPA Management Key'
   allow-remote: true
 ```
 
-两个容器即使在同一个 Docker network 内，CPA 看到的访问来源也通常不是 `localhost`，所以 `allow-remote: true` 是必要的。
+Even when both containers are in the same Docker network, CPA usually does not see the request source as `localhost`, so `allow-remote: true` is required.
 
-推荐 CPA 版本：
+Recommended CPA version:
 
 ```text
 v7.1.39+
 ```
 
-HTTP 用量队列最低要求：
+Minimum for HTTP usage queue:
 
 ```text
 v6.10.8+
 ```
 
-## Docker Compose 示例
+## Docker Compose Example
 
-下面示例假设：
+The example assumes:
 
-- CPA 服务名为 `cli-proxy-api`。
-- CPAMP 服务名为 `cpa-manager-plus`。
-- Nginx、CPA、CPAMP 在同一个 Docker network 中。
-- 对外只暴露 Nginx 的 `80` / `443`。
+- CPA service name: `cli-proxy-api`.
+- CPAMP service name: `cpa-manager-plus`.
+- Nginx, CPA, and CPAMP are in the same Docker network.
+- Only Nginx exposes `80` / `443` publicly.
 
 ```yaml
 services:
@@ -124,22 +124,22 @@ services:
     restart: unless-stopped
     ports:
       - '80:80'
-      # 如果使用 HTTPS，可以再暴露 443。
+      # Expose 443 if HTTPS is enabled.
       # - "443:443"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      # 如果使用 HTTPS，挂载证书目录。
+      # Mount certificates if HTTPS is enabled.
       # - ./nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
       - cli-proxy-api
       - cpa-manager-plus
 ```
 
-如果 CPA 已经在宿主机运行，也可以不把 CPA 写入 Compose，只需要把 Nginx upstream 改成宿主机可访问的地址。
+If CPA already runs on the host machine, omit the CPA service and point the Nginx upstream to a host-accessible address instead.
 
-## Nginx HTTP 示例
+## Nginx HTTP Example
 
-在 `nginx.conf` 的 `http {}` 块中加入：
+Add this to the `http {}` block in `nginx.conf`:
 
 ```nginx
 map $http_upgrade $connection_upgrade {
@@ -148,7 +148,7 @@ map $http_upgrade $connection_upgrade {
 }
 ```
 
-站点配置：
+Site config:
 
 ```nginx
 upstream cpa_api {
@@ -177,7 +177,7 @@ server {
     proxy_set_header Upgrade           $http_upgrade;
     proxy_set_header Connection        $connection_upgrade;
 
-    # 默认进入 CPAMP 面板
+    # Default entry point: CPAMP panel
     location = / {
         return 302 /management.html;
     }
@@ -191,39 +191,39 @@ server {
     location = /status          { proxy_pass http://cpamp; }
     location = /setup           { proxy_pass http://cpamp; }
 
-    # CPAMP 兼容接口与运行时接口
+    # CPAMP compatibility and runtime APIs
     location ^~ /usage-service/ { proxy_pass http://cpamp; }
 
-    # /v0/management/* 先进入 CPAMP：
-    # - 用量 / 模型价格 / API 密钥别名 / 仪表盘 / 请求监控 /
-    #   Codex 账号巡检 / 导入导出 等由 CPAMP 自己处理
-    # - 其他 CPA 管理接口由 CPAMP 使用服务端保存的 CPA Management Key 继续代理到 CPA
+    # /v0/management/* goes to CPAMP first:
+    # - usage / model-prices / api-key-aliases / dashboard / monitoring /
+    #   codex-inspection / import-export are handled by CPAMP
+    # - other CPA management APIs are proxied by CPAMP to CPA using the saved CPA Management Key
     #
-    # 注意：不要只配置 location = /v0/management
-    # 应使用带尾斜杠的前缀匹配 /v0/management/
+    # Do not only configure location = /v0/management
+    # Use the prefix match with trailing slash: /v0/management/
     location ^~ /v0/management/ { proxy_pass http://cpamp; }
 
-    # CPAMP 插件页面资源。缺少此规则时，插件页面可能打开空白或资源 404。
+    # CPAMP plugin page resources. Without this rule, plugin pages may be blank or return 404 for assets.
     location ^~ /v0/resource/plugins/ { proxy_pass http://cpamp; }
 
-    # CPA v8 provider Key 分组只读接口（插件页面使用）。CPAMP 只转发 GET，并且只接受管理员密钥。
-    # 其他 /v8/management/* 保持走 CPA 兜底规则。
+    # Read-only CPA v8 provider key groups used by plugin pages. CPAMP forwards GET only and accepts the admin key only.
+    # Other /v8/management/* paths keep using the CPA fallback.
     location = /v8/management/config/api-keys   { proxy_pass http://cpamp; }
     location ^~ /v8/management/config/api-keys/ { proxy_pass http://cpamp; }
 
-    # /models 由 CPAMP 提供兼容代理
-    # 如果 CPAMP 尚未完成 setup，访问此路径可能返回 412
+    # /models is provided through CPAMP's compatibility proxy
+    # If CPAMP has not completed setup yet, this path may return 412
     location = /models          { proxy_pass http://cpamp; }
 
     # ===== CPA / CLI Proxy API =====
 
-    # OpenAI / Claude Code / Codex 等实际 API 请求应直接走 CPA
+    # Actual OpenAI / Claude Code / Codex API requests should go directly to CPA
     location ^~ /v1/                 { proxy_pass http://cpa_api; }
     location ^~ /v1beta/             { proxy_pass http://cpa_api; }
     location ^~ /backend-api/codex/  { proxy_pass http://cpa_api; }
     location ^~ /api/                { proxy_pass http://cpa_api; }
 
-    # CPA 特殊路由与 OAuth 回调
+    # CPA special routes and OAuth callbacks
     location = /v1internal:method    { proxy_pass http://cpa_api; }
     location = /healthz              { proxy_pass http://cpa_api; }
     location = /anthropic/callback   { proxy_pass http://cpa_api; }
@@ -231,8 +231,8 @@ server {
     location = /google/callback      { proxy_pass http://cpa_api; }
     location = /antigravity/callback { proxy_pass http://cpa_api; }
 
-    # 兜底给 CPA
-    # 用于 CPA 根路径、Amp 路由以及未来新增接口
+    # Fallback to CPA
+    # This covers CPA root routes, Amp routes, and future CPA endpoints
     location / {
         proxy_pass http://cpa_api;
     }
@@ -241,7 +241,7 @@ server {
 
 ## HTTPS
 
-HTTPS 只需要调整监听和证书，location 分流规则保持不变：
+For HTTPS, only the listener and certificate settings change. Keep the same location routing rules:
 
 ```nginx
 server {
@@ -251,7 +251,7 @@ server {
     ssl_certificate     /etc/nginx/ssl/your-domain.com/fullchain.pem;
     ssl_certificate_key /etc/nginx/ssl/your-domain.com/privkey.pem;
 
-    # 其余 proxy_set_header、location 配置同上。
+    # Keep the same proxy_set_header and location blocks as above.
 }
 
 server {
@@ -261,11 +261,11 @@ server {
 }
 ```
 
-生产环境建议由反向代理终止 TLS。Manager Server 默认监听 `0.0.0.0:18317`，可以通过 `HTTP_ADDR` 调整。
+In production, terminate TLS at the reverse proxy. Manager Server listens on `0.0.0.0:18317` by default. Use `HTTP_ADDR` to change it.
 
-## Nginx 跑在宿主机
+## Nginx Runs On The Host
 
-如果 Nginx 不在 Docker network 里，而是直接运行在宿主机上，可以把 upstream 改成宿主机端口：
+If Nginx runs directly on the host instead of inside the Docker network, change the upstreams to host ports:
 
 ```nginx
 upstream cpa_api {
@@ -277,7 +277,7 @@ upstream cpamp {
 }
 ```
 
-前提是 CPA 与 CPAMP 都已经把端口映射到宿主机：
+Make sure both services expose ports to the host:
 
 ```yaml
 ports:
@@ -289,154 +289,155 @@ ports:
   - '18317:18317'
 ```
 
-## CPAMP 首次 setup
+## CPAMP First Setup
 
-访问：
+Open:
 
 ```text
 https://your-domain.com/management.html
 ```
 
-首次 setup 填写：
+During first setup, enter:
 
 ```text
-管理员密钥:         CPAMP 启动日志或 secret 文件中的 cpamp_...
+Admin Key:          cpamp_... from CPAMP startup logs or the secret file
 CPA URL:            http://cli-proxy-api:8317
 CPA Management Key: CPA remote-management.secret-key
 ```
 
-注意：
+Important notes:
 
-- 登录 CPAMP 面板用的是 CPAMP 管理员密钥。
-- CPA Management Key 是 CPAMP 服务端访问 CPA 时使用的，不再需要浏览器直接保存。
-- CPA URL 推荐填写 Docker 内网地址：`http://cli-proxy-api:8317`。
-- 不推荐在 CPA URL 里填写当前公网域名，否则会形成 `CPAMP -> Nginx -> CPAMP/CPA` 的回环代理链路，排障更复杂。
+- CPAMP panel login uses the CPAMP Admin Key.
+- The CPA Management Key is stored server-side and used by CPAMP when talking to CPA.
+- The recommended CPA URL is the Docker internal URL: `http://cli-proxy-api:8317`.
+- Avoid using the public domain itself as the CPA URL, because it creates a loop like `CPAMP -> Nginx -> CPAMP/CPA`, which makes troubleshooting harder.
 
-如果 CPAMP 是直接跑在宿主机上，CPA URL 可以填写：
+If CPAMP runs directly on the host, the CPA URL can be:
 
 ```text
 http://127.0.0.1:8317
 ```
 
-如果 CPAMP 在 Docker 内、CPA 在宿主机上，Docker Desktop 可以尝试：
+If CPAMP runs in Docker and CPA runs on the host, Docker Desktop may support:
 
 ```text
 http://host.docker.internal:8317
 ```
 
-Linux Docker 环境则建议把 CPA 和 CPAMP 放到同一个 Docker network，使用服务名访问。
+For Linux Docker environments, it is usually better to put CPA and CPAMP in the same Docker network and use the service name.
 
-## 验证
+## Verification
 
-配置完成后按顺序验证：
+After configuring Nginx, test in this order:
 
 ```bash
-# 1. CPAMP 面板能打开
+# 1. CPAMP panel should be reachable
 curl -I https://your-domain.com/management.html
 
-# 2. 旧版 Safari / iOS 图标 fallback 应进入 CPAMP
+# 2. Older Safari / iOS icon fallbacks should reach CPAMP
 curl -I https://your-domain.com/favicon.ico
 curl -I https://your-domain.com/apple-touch-icon.png
 
-# 3. CPAMP 健康检查
+# 3. CPAMP health check
 curl -i https://your-domain.com/health
 
-# 4. CPA 健康检查
+# 4. CPA health check
 curl -i https://your-domain.com/healthz
 
-# 5. CPAMP 运行时信息
+# 5. CPAMP runtime info
 curl -i https://your-domain.com/usage-service/info
 
-# 6. CPA API 请求，应该命中 CPA
+# 6. CPA API request, should hit CPA
 curl -i https://your-domain.com/v1/models \
-  -H "Authorization: Bearer 你的 API 密钥"
+  -H "Authorization: Bearer your API Key"
 
-# 7. CPAMP 代理的管理接口，应该先命中 CPAMP，再由 CPAMP 访问 CPA
+# 7. CPAMP-proxied management API, should hit CPAMP first and then CPA
 curl -i https://your-domain.com/v0/management/config \
-  -H "Authorization: Bearer 你的 CPAMP 管理员密钥"
+  -H "Authorization: Bearer your CPAMP Admin Key"
 
-# 8. 插件资源路径应该命中 CPAMP；不存在的资源可以返回 404，但不应被 Nginx 转到错误后端
+# 8. Plugin resource path should hit CPAMP. A missing resource may return 404,
+# but it should not be sent to the wrong upstream by Nginx.
 curl -i https://your-domain.com/v0/resource/plugins/
 ```
 
-## 排障
+## Troubleshooting
 
-### `/management.html` 能打开，但 setup 保存 CPA 地址失败
+### `/management.html` opens, but setup cannot save the CPA URL
 
-优先检查 CPAMP 容器是否能访问 CPA：
+Check whether the CPAMP container can reach CPA:
 
 ```bash
 docker exec -it cpa-manager-plus sh
 wget -O- http://cli-proxy-api:8317/healthz
 ```
 
-如果不通，检查：
+If it fails, check:
 
-- CPA 和 CPAMP 是否在同一个 Docker network。
-- CPA 是否监听 `0.0.0.0:8317`。
-- 服务名是否真的是 `cli-proxy-api`。
-- CPA 容器是否正常启动。
-- CPA 的 `remote-management.allow-remote` 是否为 `true`。
+- Whether CPA and CPAMP are in the same Docker network.
+- Whether CPA listens on `0.0.0.0:8317`.
+- Whether the service name is really `cli-proxy-api`.
+- Whether the CPA container is running.
+- Whether `remote-management.allow-remote` is set to `true`.
 
-### 登录时应该填哪个密钥
+### Which key should I use?
 
-CPAMP Full Docker / Manager Server 模式下：
+In CPAMP Full Docker / Manager Server mode:
 
 ```text
-登录面板：     CPAMP 管理员密钥
-连接 CPA：     CPA Management Key
-普通 API 请求：CPA API 密钥
+Panel login:        CPAMP Admin Key
+CPA connection:     CPA Management Key
+Normal API request: CPA API Key
 ```
 
-不要混用这三个密钥。
+Do not mix these three keys.
 
-### `/models` 返回 412
+### `/models` returns 412
 
-通常说明 CPAMP 尚未完成首次 setup。先访问：
+This usually means CPAMP has not completed first setup yet. Open:
 
 ```text
 https://your-domain.com/management.html
 ```
 
-完成 setup 后再重试。
+Complete setup first, then retry.
 
-### 请求监控没有数据
+### Request monitoring has no data
 
-按顺序检查：
+Check these items in order:
 
-1. CPA Management API 是否启用。
-2. CPA Management Key 是否正确。
-3. CPAMP 中是否开启请求监控。
-4. CPA 是否启用了用量发布。
-5. CPA 版本是否支持 HTTP 用量队列。
-6. 是否有多个 CPAMP / Usage Service 同时消费同一个 CPA 用量队列。
-7. CPAMP 是否持续运行，避免队列数据过期。
+1. CPA Management API is enabled.
+2. CPA Management Key is correct.
+3. Request monitoring is enabled in CPAMP.
+4. CPA usage publishing is enabled.
+5. CPA version supports HTTP usage queue.
+6. No other CPAMP / Usage Service instance is consuming the same CPA usage queue.
+7. CPAMP keeps running continuously so queue items do not expire before collection.
 
-更多检查见 [请求监控排障](../troubleshooting/request-monitoring.md)。
+For more checks, see [Request Monitoring Troubleshooting](../troubleshooting/request-monitoring.md).
 
-### `/v1/models` 返回 401
+### `/v1/models` returns 401
 
-`/v1/models` 是 CPA API 路由，不是 CPAMP 管理接口。这里应该使用普通 API 密钥：
+`/v1/models` is a CPA API route, not a CPAMP management route. Use a normal API Key:
 
 ```bash
 curl -i https://your-domain.com/v1/models \
-  -H "Authorization: Bearer 你的 API 密钥"
+  -H "Authorization: Bearer your API Key"
 ```
 
-不要使用 CPAMP 管理员密钥或 CPA Management Key。
+Do not use the CPAMP Admin Key or CPA Management Key.
 
-### `/v0/management/config` 返回 401
+### `/v0/management/config` returns 401
 
-这个路径在本文方案中会先进入 CPAMP。Full Docker / Manager Server 模式下，浏览器侧登录使用的是 CPAMP 管理员密钥。如果手动 curl 管理接口，也应优先使用 CPAMP 管理员密钥：
+In this setup, this path goes to CPAMP first. In Full Docker / Manager Server mode, browser-side login uses the CPAMP Admin Key. If you manually call management APIs with curl, use the CPAMP Admin Key first:
 
 ```bash
 curl -i https://your-domain.com/v0/management/config \
-  -H "Authorization: Bearer 你的 CPAMP 管理员密钥"
+  -H "Authorization: Bearer your CPAMP Admin Key"
 ```
 
-### 部分 CPA 新接口不可用
+### Some new CPA endpoints do not work
 
-确认最后有兜底规则：
+Make sure the fallback rule exists:
 
 ```nginx
 location / {
@@ -444,21 +445,21 @@ location / {
 }
 ```
 
-这样 CPA 新增的普通接口不会因为 Nginx 未显式配置 location 而被拦截。
+This ensures future CPA endpoints are not blocked just because they do not have explicit Nginx location rules yet.
 
-### 插件页面空白或资源 404
+### Plugin pages are blank or plugin resources return 404
 
-确认插件资源路径进入 CPAMP：
+Make sure plugin resources go to CPAMP:
 
 ```nginx
 location ^~ /v0/resource/plugins/ { proxy_pass http://cpamp; }
 ```
 
-这个路径由 CPAMP 面板加载插件页面资源时使用。不要把它交给普通 CPA API 兜底规则，否则插件页面可能能显示菜单但内容加载失败。
+The CPAMP panel uses this path to load plugin page resources. Do not send it to the normal CPA fallback, or a plugin menu may appear while its page content fails to load.
 
-### 是否需要把 `/config`、`/logs`、`/auth-files` 也转给 CPAMP
+### Should `/config`, `/logs`, and `/auth-files` be proxied to CPAMP?
 
-一般不需要先手动加。推荐先只配置：
+Usually, do not add them at first. Start with:
 
 ```nginx
 location ^~ /v0/management/ { proxy_pass http://cpamp; }
@@ -466,6 +467,6 @@ location ^~ /v0/resource/plugins/ { proxy_pass http://cpamp; }
 location ^~ /usage-service/ { proxy_pass http://cpamp; }
 ```
 
-如果实际使用中发现 CPAMP 面板中的配置、日志或凭证管理出现 401 / 404，再根据具体路径补充精确规则。
+If the CPAMP panel later shows 401 / 404 on configuration, logs, or Credential Management, add precise routing rules based on the actual failing path.
 
-不建议一开始就把所有不确定路径都转给 CPAMP，否则可能影响 CPA 原生接口或未来新增路由。
+Avoid sending every uncertain path to CPAMP by default, because it may interfere with native CPA routes or future CPA endpoints.

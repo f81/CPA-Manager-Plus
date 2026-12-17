@@ -3022,7 +3022,7 @@ describe('maintenance workspace navigation and continuous operations', () => {
     act(() => {
       searchInput!.props.onChange({ target: { value: 'nonexistent-query' } });
     });
-    expect(getText(renderer.root)).toContain('未找到匹配的任务记录');
+    expect(getText(renderer.root)).toContain('No matching task records found');
 
     act(() => renderer.unmount());
   });
@@ -3046,8 +3046,7 @@ describe('maintenance workspace navigation and continuous operations', () => {
       .find(
         (btn) =>
           btn.props.className?.includes('searchClearBtn') ||
-          btn.props['aria-label'] === 'Clear' ||
-          btn.props['aria-label'] === '清空'
+          btn.props['aria-label'] === 'Clear'
       );
     expect(clearBtn).toBeDefined();
     act(() => {

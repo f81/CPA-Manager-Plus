@@ -1,12 +1,12 @@
 /**
- * 日志相关类型
- * 基于原项目 src/modules/logs.js
+ * Log-related types
+ * Based on src/modules/logs.js in the original project
  */
 
-// 日志级别
+// Log levels
 export type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
-// 日志条目
+// Log entry
 export interface LogEntry {
   timestamp: string;
   level: LogLevel;
@@ -14,7 +14,7 @@ export interface LogEntry {
   details?: unknown;
 }
 
-// 日志筛选
+// Log filters
 export interface LogFilter {
   level?: LogLevel;
   searchQuery: string;

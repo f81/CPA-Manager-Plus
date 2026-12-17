@@ -3409,7 +3409,7 @@ describe('accountRows', () => {
       emptyStores()
     );
     const zhT = ((key: string, options?: { defaultValue?: string }) => {
-      if (key === 'plans.claude.pro') return '专业版';
+      if (key === 'plans.claude.pro') return 'Pro';
       if (key === 'plans.antigravity.pro') return 'Pro';
       return options?.defaultValue ?? key;
     }) as TFunction;
@@ -3518,7 +3518,7 @@ describe('accountRows', () => {
 
   it('keeps the unknown plan filter label stable regardless of row order', () => {
     const zhT = ((key: string, options?: { defaultValue?: string }) =>
-      key === 'auth_files.codex_plan_filter_unknown' ? '未知套餐' : (options?.defaultValue ?? key)) as TFunction;
+      key === 'auth_files.codex_plan_filter_unknown' ? 'Unknown plan' : (options?.defaultValue ?? key)) as TFunction;
 
     const baseFile = { type: 'codex' } as AuthFileItem;
     const nullPlanRow = buildAccountRows(
@@ -3536,7 +3536,7 @@ describe('accountRows', () => {
     ]) {
       const options = getPlanOptions(ordered, zhT);
       expect(options).toHaveLength(1);
-      expect(options[0]).toEqual({ value: 'unknown', label: '未知套餐' });
+      expect(options[0]).toEqual({ value: 'unknown', label: 'Unknown plan' });
     }
   });
 

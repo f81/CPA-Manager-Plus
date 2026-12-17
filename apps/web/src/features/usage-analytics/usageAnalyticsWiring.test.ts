@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import zhCN from '@/i18n/locales/zh-CN.json';
-import zhTW from '@/i18n/locales/zh-TW.json';
 import layoutSource from '@/components/layout/MainLayout.tsx?raw';
 import routesSource from '@/router/MainRoutes.tsx?raw';
 import pageSource from './UsageAnalyticsPage.tsx?raw';
@@ -373,7 +371,7 @@ describe('usage analytics app wiring', () => {
   });
 
   it('keeps Usage Analytics i18n keys present in every locale', () => {
-    const locales = { en, ru, zhCN, zhTW };
+    const locales = { en, ru };
 
     for (const [localeName, locale] of Object.entries(locales)) {
       for (const key of usageAnalyticsKeys) {

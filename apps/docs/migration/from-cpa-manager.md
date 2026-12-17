@@ -1,34 +1,34 @@
-# 从 CPA-Manager 迁移
+# Migrate From CPA-Manager
 
-本文面向从旧 `seakee/cpa-manager` / CPA-Manager 项目迁移到 `seakee/cpa-manager-plus` 的用户。目标是保留历史请求统计、模型价格、API 密钥别名和已保存的 CPA 连接配置。
+Use this guide when migrating from the old `seakee/cpa-manager` / CPA-Manager project to `seakee/cpa-manager-plus`. The goal is to keep historical request statistics, model prices, API Key aliases, and saved CPA connection configuration.
 
-如果你没有使用过旧 `seakee/cpa-manager`，不需要阅读本页，直接使用[快速开始](../guide/getting-started.md)。
+If you never used the old `seakee/cpa-manager`, skip this page and use [Quick Start](../guide/getting-started.md).
 
-## 关键变化
+## Key Changes
 
-- 镜像名从 `seakee/cpa-manager` 变为 `seakee/cpa-manager-plus`。
-- 原生包和二进制从 `cpa-manager` 变为 `cpa-manager-plus`。
-- 完整 Docker 方案的登录凭证从 CPA Management Key 变为 Manager Server 管理员密钥 `cpamp_...`。
-- CPA Management Key 会使用 `/data/data.key` 加密后保存到 SQLite。
-- 旧数据会在首次启动时自动执行必要的兼容迁移。
+- The image name changed from `seakee/cpa-manager` to `seakee/cpa-manager-plus`.
+- Native packages and binaries changed from `cpa-manager` to `cpa-manager-plus`.
+- Full Docker login changed from CPA Management Key to the Manager Server admin key `cpamp_...`.
+- The CPA Management Key is encrypted with `/data/data.key` before being saved to SQLite.
+- Existing data receives the required compatibility migration during the first startup.
 
-## 迁移前检查
+## Before Migration
 
-1. 确认 CPA 本体版本：推荐 `v7.1.0+`，HTTP 用量队列至少需要 `v6.10.8+`。
-2. 确认旧 Manager Server 数据位置：
-   - Docker volume 常见为 `cpa-manager-data`。
-   - 宿主机目录挂载通常映射到容器 `/data`。
-   - 原生包默认在程序目录下的 `data/usage.sqlite`。
-3. 停止旧容器或旧进程，避免 SQLite WAL 文件继续写入。
-4. 备份整个旧数据目录。至少保留：
+1. Check the CPA version: `v7.1.0+` is recommended, and HTTP usage queue needs at least `v6.10.8+`.
+2. Locate the old Manager Server data:
+   - Docker volume is commonly `cpa-manager-data`.
+   - Host directory mounts usually map to container `/data`.
+   - Native packages default to `data/usage.sqlite` under the program directory.
+3. Stop the old container or process so SQLite WAL files stop changing.
+4. Back up the whole old data directory. Keep at least:
    - `usage.sqlite`
    - `usage.sqlite-wal`
    - `usage.sqlite-shm`
-5. 决定管理员密钥策略。推荐迁移时显式设置 `CPA_MANAGER_ADMIN_KEY` 或 `CPA_MANAGER_ADMIN_KEY_FILE`。
+5. Decide the admin key strategy. During migration, explicitly setting `CPA_MANAGER_ADMIN_KEY` or `CPA_MANAGER_ADMIN_KEY_FILE` is recommended.
 
-## Docker Volume 迁移
+## Docker Volume Migration
 
-旧 compose 常见结构：
+A typical old Compose service looks like:
 
 ```yaml
 services:
@@ -41,7 +41,7 @@ volumes:
   cpa-manager-data:
 ```
 
-迁移时可以让 Plus 直接挂载旧 volume：
+During migration, Plus can mount the old volume directly:
 
 ```yaml
 services:
@@ -64,9 +64,9 @@ volumes:
     external: true
 ```
 
-注意：Plus 示例 compose 默认创建 `cpa-manager-plus-data`。如果直接使用默认新 volume，面板会像新安装一样没有旧数据。
+Note: the Plus example Compose file creates `cpa-manager-plus-data` by default. If you use that new empty volume, the panel will look like a fresh install and will not show old data.
 
-## 宿主机目录迁移
+## Host Directory Migration
 
 ```bash
 docker stop cpa-manager
@@ -81,36 +81,36 @@ docker run -d \
   seakee/cpa-manager-plus:latest
 ```
 
-启动后打开 `http://<host>:18317/management.html`，使用管理员密钥登录。
+After startup, open `http://<host>:18317/management.html` and log in with the admin key.
 
-## 原生包迁移
+## Native Package Migration
 
-1. 停止旧 `cpa-manager` 进程。
-2. 备份旧程序目录，尤其是 `data/usage.sqlite*`。
-3. 解压 `cpa-manager-plus_<version>_<os>_<arch>`。
-4. 将旧 `data` 目录复制到新包目录，或设置 `USAGE_DATA_DIR` / `USAGE_DB_PATH` 指向旧数据目录。
-5. 首次启动时建议设置管理员密钥：
+1. Stop the old `cpa-manager` process.
+2. Back up the old program directory, especially `data/usage.sqlite*`.
+3. Extract `cpa-manager-plus_<version>_<os>_<arch>`.
+4. Copy the old `data` directory into the new package directory, or set `USAGE_DATA_DIR` / `USAGE_DB_PATH` to the old data directory.
+5. Set an admin key for the first startup:
 
 ```bash
 CPA_MANAGER_ADMIN_KEY='replace-with-a-long-random-admin-key' ./cpa-manager-plus
 ```
 
-## 首次启动后验证
+## Verify After First Startup
 
-1. 查看启动日志，确认没有 `decrypt secret`、`open sqlite`、`bootstrap manager server` 错误。
-2. 打开面板并进入配置页面。
-3. 检查 CPA 地址、请求监控开关、采集模式、轮询间隔。
-4. 打开仪表盘或监控页，确认历史数据可见。
-5. 请求 `/status`，确认采集器状态、`lastConsumedAt`、`lastInsertedAt` 和 `lastError`。
-6. 备份迁移后的 `/data`，此时必须包含新生成的 `data.key`。
+1. Check startup logs and confirm there are no `decrypt secret`, `open sqlite`, or `bootstrap manager server` errors.
+2. Open the panel and go to the configuration page.
+3. Check the CPA URL, request monitoring toggle, collection mode, and polling interval.
+4. Open the dashboard or monitoring page and confirm historical data is visible.
+5. Request `/status` and confirm collector status, `lastConsumedAt`, `lastInsertedAt`, and `lastError`.
+6. Back up the migrated `/data`; it must now include the newly generated `data.key`.
 
-## 回滚
+## Rollback
 
-回滚前先停止 Plus。旧 CPA-Manager 可继续读取主要用量表和旧 `settings.setup`，但无法识别 Plus 新增的管理员凭证、bootstrap 状态和加密数据密钥。建议优先回滚到迁移前备份。
+Stop Plus before rollback. The old CPA-Manager can still read the main usage tables and old `settings.setup`, but it cannot understand the new admin credential, bootstrap state, or encrypted data key. Prefer rolling back to the pre-migration backup.
 
-## 常见问题
+## FAQ
 
-- 迁移后没有旧数据：通常是挂载了新的 `cpa-manager-plus-data` 空 volume，而不是旧 `cpa-manager-data`。
-- 登录一直 401：Manager Server 接口需要管理员密钥；CPA Management Key 只用于登录 CPA 控制面板。
-- 监控为空：确认 CPA 用量发布已开启，采集模式与网络路径匹配，并且同一个 CPA 实例只有一个 Manager Server 消费用量队列。
-- 解密失败：确认迁移后没有丢失或替换 `/data/data.key`。
+- Old data is missing after migration: usually the deployment mounted a new empty `cpa-manager-plus-data` volume instead of the old `cpa-manager-data`.
+- Login always returns 401: Manager Server APIs need the admin key; CPA Management Key is only for logging in to the CPA control panel.
+- Monitoring is empty: confirm CPA usage publishing is enabled, the collection mode matches the network path, and only one Manager Server consumes the usage queue for the same CPA instance.
+- Decryption fails: confirm `/data/data.key` was not lost or replaced after migration.

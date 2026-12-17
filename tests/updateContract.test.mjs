@@ -21,7 +21,7 @@ const makeInfo = (tag) =>
     'a'.repeat(40),
     '<!-- cpamp-update\n' +
       JSON.stringify({
-        summary: { zh: '更新', en: 'Update' },
+        summary: { en: 'Update' },
         update: {
           breaking: false,
           migration_required: false,
@@ -84,7 +84,7 @@ describe('update contract', () => {
         expected = makeInfo(tag);
       mkdirSync(path.join(cwd, 'docs/release-notes'), { recursive: true });
       writeFileSync(
-        path.join(cwd, `docs/release-notes/${tag}-zh.md`),
+        path.join(cwd, `docs/release-notes/${tag}-en.md`),
         '<!-- cpamp-update\n' +
           JSON.stringify({
             summary: expected.content.summary,

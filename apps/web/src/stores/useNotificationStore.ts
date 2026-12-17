@@ -1,6 +1,6 @@
 /**
- * 通知状态管理
- * 替代原项目中的 showNotification 方法
+ * Notification state management
+ * Replaces the showNotification method from the original project
  */
 
 import { create } from 'zustand';
@@ -63,7 +63,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       notifications: [...state.notifications, notification],
     }));
 
-    // 自动移除通知
+    // Automatically remove notifications
     if (duration > 0) {
       setTimeout(() => {
         set((state) => ({

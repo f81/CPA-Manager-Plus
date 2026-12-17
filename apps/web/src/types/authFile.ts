@@ -1,6 +1,6 @@
 /**
- * 认证文件相关类型
- * 基于原项目 src/modules/auth-files.js
+ * Auth file-related types
+ * Based on src/modules/auth-files.js in the original project
  */
 
 import type { RecentRequestBucket } from '@/utils/recentRequests';

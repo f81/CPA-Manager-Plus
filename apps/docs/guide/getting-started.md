@@ -1,80 +1,80 @@
-# 快速开始
+# Quick Start
 
-先根据需求选择一条路线。两种模式都使用 CPAMP 界面，但安装方式和可用能力不同。
+Choose a path based on what you need. Both use the CPAMP interface, but installation and available capabilities differ.
 
-| 你的情况                                 | 推荐路线                                  |
-| ---------------------------------------- | ----------------------------------------- |
-| 已有 CPA，只想换一个更清晰的管理界面     | [CPAMP 轻量面板](#路线一安装轻量面板)     |
-| 需要请求历史、成本分析、账号巡检或自动化 | [CPAMP 完整模式](#路线二安装完整模式)     |
-| 还不确定                                 | 先看[如何选择面板](./choosing-a-panel.md) |
+| Your situation                                                      | Recommended path                                             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| CPA already runs and you only want a clearer management UI          | [CPAMP Lightweight Panel](#path-1-install-lightweight-panel) |
+| You need request history, cost analytics, inspection, or automation | [CPAMP Full Mode](#path-2-install-full-mode)                 |
+| You are not sure                                                    | Read [Choosing A Panel](./choosing-a-panel.md)               |
 
-## 路线一：安装轻量面板
+## Path 1: Install Lightweight Panel
 
-适合已经运行 CPA、只想替换官方 Management Center 的用户。不需要额外服务、数据库或端口。
+Use this when CPA already runs and you only want to replace the official Management Center. It needs no additional service, database, or port.
 
-1. 在 CPA 配置中将 `panel-github-repository` 指向 `seakee/CPA-Manager-Plus`。
-2. 重启或重新加载 CPA。
-3. 打开：
+1. Set CPA `panel-github-repository` to `seakee/CPA-Manager-Plus`.
+2. Restart or reload CPA.
+3. Open:
 
 ```text
 http://<cpa-host>:8317/management.html
 ```
 
-使用 CPA Management Key 登录。完整配置示例和更新方法见 [安装轻量面板](../deployment/cpa-panel.md)。
+Log in with the CPA Management Key. See [Install Lightweight Panel](../deployment/cpa-panel.md) for the complete configuration and update instructions.
 
-## 路线二：安装完整模式
+## Path 2: Install Full Mode
 
-完整模式会运行 Manager Server，提供请求历史、成本分析、服务端巡检和自动化。大多数用户建议使用安装向导：
+Full Mode runs Manager Server for request history, cost analytics, server-side inspection, and automation. The installer is the recommended path for most users:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/seakee/CPA-Manager-Plus/main/bin/install-cpamp.sh
 bash install-cpamp.sh
 ```
 
-在向导中选择：
+In the installer:
 
-1. 安装范围：没有 CPA 时选择“CPA + CPAMP”；已有 CPA 时选择“仅 CPAMP”。
-2. 部署方式：优先选择 Docker；不使用 Docker 时选择原生包。
-3. 确认安装摘要后开始部署。
+1. Install scope: choose “CPA + CPAMP” if CPA is not installed, or “CPAMP only” if CPA already runs.
+2. Deployment method: prefer Docker, or choose a native package when Docker is not used.
+3. Review the summary and confirm deployment.
 
-安装完成后打开：
+After installation, open:
 
 ```text
 http://<host>:18317/management.html
 ```
 
-使用安装器保存或输出的 CPAMP 管理员密钥登录。详细说明见 [安装完整模式](../deployment/installer.md)。
+Log in with the CPAMP Admin Key saved or printed by the installer. See [Install Full Mode](../deployment/installer.md) for details.
 
-## 首次连接 CPA
+## First CPA Connection
 
-如果安装器没有预先保存 CPA 连接，首次打开完整模式时按页面提示填写：
+If the installer did not save a CPA connection, enter these values when Full Mode opens for the first time:
 
-1. CPAMP 管理员密钥。
-2. CPA 地址，例如 `http://cli-proxy-api:8317`。
-3. CPA Management Key。
-4. 请求监控保持默认自动模式。
+1. CPAMP Admin Key.
+2. CPA URL, for example `http://cli-proxy-api:8317`.
+3. CPA Management Key.
+4. Keep request monitoring in the default automatic mode.
 
-## 如何确认安装成功
+## Confirm That It Works
 
-### 轻量面板
+### Lightweight Panel
 
-- 可以用 CPA Management Key 登录。
-- Provider、凭证管理、OAuth、日志和插件等 CPA 管理功能可以正常读取。
-- 页面地址仍然是 CPA 的 `:8317/management.html`。
+- You can log in with the CPA Management Key.
+- CPA management features such as providers, Accounts, OAuth, logs, and plugins load normally.
+- The page remains on CPA `:8317/management.html`.
 
-### 完整模式
+### Full Mode
 
-- 可以用 CPAMP 管理员密钥登录 `:18317/management.html`。
-- 仪表盘显示 CPA 已连接。
-- 发送一条真实请求后，请求监控出现记录。
-- 用量分析可以看到对应的 Token 和成本估算。
+- You can log in to `:18317/management.html` with the CPAMP Admin Key.
+- Dashboard shows that CPA is connected.
+- Monitoring shows an event after a real request passes through CPA.
+- Usage Analytics shows the corresponding tokens and estimated cost.
 
-如果完整模式能打开但没有请求数据，查看 [请求监控为空](../troubleshooting/request-monitoring.md)。
+If Full Mode opens but has no request data, see [Monitoring Has No Data](../troubleshooting/request-monitoring.md).
 
-## 接下来做什么
+## What To Do Next
 
-- 添加模型服务：[AI 提供商](../manual/ai-providers.md)
-- 登录或导入账号：[OAuth 登录](../manual/oauth.md)和[凭证管理](../manual/accounts.md)
-- 配置客户端：[客户端接入](../gateway/clients.md)
-- 更新和备份：[更新 CPAMP](../operations/update.md)和[备份与恢复](../operations/backup.md)
-- 手动维护部署：[Docker 部署](../deployment/docker.md)或[原生包部署](../deployment/native.md)
+- Add model services: [AI Providers](../manual/ai-providers.md)
+- Log in or import accounts: [OAuth Login](../manual/oauth.md) and [Accounts](../manual/accounts.md)
+- Configure clients: [Client Configuration](../gateway/clients.md)
+- Upgrade and back up: [Upgrade CPAMP](../operations/update.md) and [Backup And Restore](../operations/backup.md)
+- Maintain deployment manually: [Docker Deployment](../deployment/docker.md) or [Native Packages](../deployment/native.md)

@@ -39,7 +39,7 @@ const Context = createContext<Updates>({
   check: async () => {},
   setChannel: async () => {},
 });
-// 与概览和更新页共享同一个生命周期。
+// Shares the same lifecycle with the overview and updates pages.
 // eslint-disable-next-line react-refresh/only-export-components
 export const useManagerUpdates = () => useContext(Context);
 
@@ -100,7 +100,7 @@ export function ManagerUpdates({ children }: { children: ReactNode }) {
           const claimedOnUpdatesPage = viewingUpdates.current;
           claiming.current = claim;
           try {
-            // 更新页也领取一次，记录该版本已被查看，但不叠加浮层。
+            // Claim once on the updates page too to record that the version was viewed, without stacking an overlay.
             const info = await managerUpdateRequest<ReleaseInfo | null>(
               base,
               key,

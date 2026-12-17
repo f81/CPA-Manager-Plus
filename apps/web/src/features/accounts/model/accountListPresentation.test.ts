@@ -1075,7 +1075,7 @@ describe('accountListPresentation', () => {
           planType: null,
           source: 'cache',
           error:
-            '额度获取失败：401 Your authentication token has been invalidated. Please try signing in again.',
+            'Failed to fetch quota: 401 Your authentication token has been invalidated. Please try signing in again.',
         },
       })
     );
@@ -1084,7 +1084,7 @@ describe('accountListPresentation', () => {
     expect(item.health.reasonKey).toBe('accounts.health_reason_reauth_quota_refresh');
     expect(item.health.reasonParams).toEqual({ code: '401' });
     expect(item.health.tooltipParams.detail).toBe(
-      '额度获取失败：401 Your authentication token has been invalidated. Please try signing in again.'
+      'Failed to fetch quota: 401 Your authentication token has been invalidated. Please try signing in again.'
     );
     expect(item.recommendation).toMatchObject({
       actionLabelKey: 'accounts.recommend_action_reauth',

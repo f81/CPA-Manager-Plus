@@ -1,5 +1,5 @@
 /**
- * 通用 API 调用 Hook
+ * Generic API call hook
  */
 
 import { useState, useCallback } from 'react';

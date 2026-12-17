@@ -102,7 +102,7 @@ export function UsageCoverageWarning({
             onClick={handleDismiss}
           >
             {t('monitoring.coverage_warning_dismiss', {
-              defaultValue: '我知道了，不再显示',
+              defaultValue: "Got it, don't show again",
             })}
           </Button>
         </div>

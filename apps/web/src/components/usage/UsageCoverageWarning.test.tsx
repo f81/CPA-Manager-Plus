@@ -41,7 +41,7 @@ const t = ((key: string, options?: Record<string, unknown>) => {
     'monitoring.coverage_warning_rolling': 'rolling {{deleted}}',
     'monitoring.coverage_warning_drilldown': 'drilldown {{deleted}}',
     'monitoring.coverage_warning_auxiliary': 'auxiliary {{deleted}}',
-    'monitoring.coverage_warning_dismiss': '我知道了，不再显示',
+    'monitoring.coverage_warning_dismiss': "Got it, don't show again",
   };
   let value = translations[key] ?? key;
   Object.entries(options ?? {}).forEach(([name, replacement]) => {
@@ -93,7 +93,7 @@ describe('UsageCoverageWarning', () => {
     expect(html).toContain('current 2');
     expect(html).toContain('comparison 3');
     expect(html).toContain('monitoring.coverage_warning_limited');
-    expect(html).toContain('我知道了，不再显示');
+    expect(html).toContain('Got it, don&#x27;t show again');
   });
 
   it('renders when only auxiliary requested ranges contain deleted raw events', () => {
@@ -172,7 +172,7 @@ describe('UsageCoverageWarning', () => {
       />
     );
 
-    expect(html).not.toContain('我知道了，不再显示');
+    expect(html).not.toContain("Got it, don't show again");
   });
 
   it('dismisses warning, writes to localStorage, and invokes onDismiss when clicked', () => {

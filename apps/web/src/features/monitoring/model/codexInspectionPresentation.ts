@@ -196,40 +196,50 @@ const isCodexInspectionActionValue = (value: unknown): value is CodexInspectionA
   value === 'keep';
 
 const SERVER_CODEX_INSPECTION_LOG_MESSAGE_KEYS: Record<string, string> = {
-  凭证健康巡检开始: 'monitoring.server_codex_inspection_log_message_run_started',
-  加载认证文件列表失败: 'monitoring.server_codex_inspection_log_message_auth_files_failed',
-  凭证健康巡检集合已准备: 'monitoring.server_codex_inspection_log_message_set_ready',
-  凭证健康巡检已取消: 'monitoring.server_codex_inspection_log_message_cancelled',
-  凭证健康巡检已中断: 'monitoring.server_codex_inspection_log_message_interrupted',
-  凭证健康巡检生命周期已收尾: 'monitoring.server_codex_inspection_log_message_lifecycle_finalized',
-  '服务重启或任务租约过期，巡检已中断':
+  'Credential health inspection started': 'monitoring.server_codex_inspection_log_message_run_started',
+  'Failed to load auth file list': 'monitoring.server_codex_inspection_log_message_auth_files_failed',
+  'Credential health inspection set prepared': 'monitoring.server_codex_inspection_log_message_set_ready',
+  'Credential health inspection cancelled': 'monitoring.server_codex_inspection_log_message_cancelled',
+  'Credential health inspection interrupted': 'monitoring.server_codex_inspection_log_message_interrupted',
+  'Credential health inspection lifecycle finalized':
+    'monitoring.server_codex_inspection_log_message_lifecycle_finalized',
+  'Service restarted or task lease expired; inspection interrupted':
     'monitoring.server_codex_inspection_log_message_recovered_interrupted',
-  服务关闭导致巡检未能启动: 'monitoring.server_codex_inspection_log_message_shutdown_before_start',
-  '本地巡检状态冲突，任务未能启动':
+  'Service shutdown prevented inspection from starting':
+    'monitoring.server_codex_inspection_log_message_shutdown_before_start',
+  'Local inspection state conflict; task could not start':
     'monitoring.server_codex_inspection_log_message_local_conflict_before_start',
-  凭证健康巡检完成: 'monitoring.server_codex_inspection_log_message_completed',
-  自动处理账号开始: 'monitoring.server_codex_inspection_log_message_auto_started',
-  自动处理账号完成: 'monitoring.server_codex_inspection_log_message_auto_completed',
-  手动处理账号开始: 'monitoring.server_codex_inspection_log_message_manual_started',
-  手动处理账号跳过: 'monitoring.server_codex_inspection_log_message_manual_skipped',
-  手动处理账号完成: 'monitoring.server_codex_inspection_log_message_manual_completed',
-  写入巡检账号结果失败: 'monitoring.server_codex_inspection_log_message_result_write_failed',
-  '账号缺少 auth_index，跳过探测':
+  'Credential health inspection completed': 'monitoring.server_codex_inspection_log_message_completed',
+  'Automatic account processing started': 'monitoring.server_codex_inspection_log_message_auto_started',
+  'Automatic account processing completed':
+    'monitoring.server_codex_inspection_log_message_auto_completed',
+  'Manual account processing started': 'monitoring.server_codex_inspection_log_message_manual_started',
+  'Manual account action skipped': 'monitoring.server_codex_inspection_log_message_manual_skipped',
+  'Manual account processing completed':
+    'monitoring.server_codex_inspection_log_message_manual_completed',
+  'Failed to write inspection account result':
+    'monitoring.server_codex_inspection_log_message_result_write_failed',
+  'Account is missing auth_index; skipping probe':
     'monitoring.server_codex_inspection_log_message_missing_auth_index',
-  '账号探测异常，保留账号': 'monitoring.server_codex_inspection_log_message_probe_failed',
-  '账号探测未返回 status_code，保留账号':
+  'Account probe failed; keeping account': 'monitoring.server_codex_inspection_log_message_probe_failed',
+  'Account probe returned no status_code; keeping account':
     'monitoring.server_codex_inspection_log_message_missing_status',
-  账号探测完成: 'monitoring.server_codex_inspection_log_message_probe_completed',
-  自动处理账号失败: 'monitoring.server_codex_inspection_log_message_auto_action_failed',
-  自动处理账号成功: 'monitoring.server_codex_inspection_log_message_auto_action_succeeded',
-  自动处理账号跳过: 'monitoring.server_codex_inspection_log_message_auto_action_skipped',
-  自动处理账号校验失败: 'monitoring.server_codex_inspection_log_message_auto_validation_failed',
-  手动处理账号失败: 'monitoring.server_codex_inspection_log_message_manual_action_failed',
-  手动处理账号成功: 'monitoring.server_codex_inspection_log_message_manual_action_succeeded',
-  '加载巡检禁用所有权失败，自动恢复将保持关闭':
+  'Account probe completed': 'monitoring.server_codex_inspection_log_message_probe_completed',
+  'Automatic account action failed': 'monitoring.server_codex_inspection_log_message_auto_action_failed',
+  'Automatic account action succeeded':
+    'monitoring.server_codex_inspection_log_message_auto_action_succeeded',
+  'Automatic account action skipped': 'monitoring.server_codex_inspection_log_message_auto_action_skipped',
+  'Automatic account action validation failed':
+    'monitoring.server_codex_inspection_log_message_auto_validation_failed',
+  'Manual account action failed': 'monitoring.server_codex_inspection_log_message_manual_action_failed',
+  'Manual account action succeeded':
+    'monitoring.server_codex_inspection_log_message_manual_action_succeeded',
+  'Failed to load inspection disable ownership; auto-recovery will remain disabled':
     'monitoring.server_codex_inspection_log_message_ownership_failed',
-  清理巡检禁用所有权失败: 'monitoring.server_codex_inspection_log_message_ownership_cleanup_failed',
-  手动处理账号校验失败: 'monitoring.server_codex_inspection_log_message_manual_validation_failed',
+  'Failed to clean up inspection disable ownership':
+    'monitoring.server_codex_inspection_log_message_ownership_cleanup_failed',
+  'Manual account action validation failed':
+    'monitoring.server_codex_inspection_log_message_manual_validation_failed',
 };
 
 export const formatServerCodexInspectionLogMessage = (message: string, t: TFunction): string => {
@@ -463,7 +473,7 @@ export const formatServerCodexInspectionLogSummary = (
   t: TFunction
 ): string => {
   const record = readServerLogDetailRecord(entry.detail);
-  if (matchesServerLogEvent(entry.message, '凭证健康巡检开始')) {
+  if (matchesServerLogEvent(entry.message, 'Credential health inspection started')) {
     const targetTypes = Array.isArray(record.targetTypes)
       ? record.targetTypes
       : run?.settings?.targetTypes;
@@ -471,37 +481,37 @@ export const formatServerCodexInspectionLogSummary = (
       target: formatInspectionTargetLabel(targetTypes, t),
     });
   }
-  if (matchesServerLogEvent(entry.message, '凭证健康巡检集合已准备')) {
+  if (matchesServerLogEvent(entry.message, 'Credential health inspection set prepared')) {
     return t('monitoring.codex_inspection_log_set_ready', {
       total: readServerLogNumber(record, 'probeSetCount') ?? run?.probeSetCount ?? 0,
       sampled: readServerLogNumber(record, 'sampledCount') ?? run?.sampledCount ?? 0,
     });
   }
-  if (matchesServerLogEvent(entry.message, '加载认证文件列表失败')) {
+  if (matchesServerLogEvent(entry.message, 'Failed to load auth file list')) {
     return t('monitoring.codex_inspection_log_auth_files_failed', {
       message: readServerLogString(record, 'error', 'reason') || t('common.unknown_error'),
     });
   }
-  if (matchesServerLogEvent(entry.message, '凭证健康巡检已取消')) {
+  if (matchesServerLogEvent(entry.message, 'Credential health inspection cancelled')) {
     return t('monitoring.codex_inspection_log_cancelled', {
       message: readServerLogString(record, 'error') || t('common.unknown_error'),
     });
   }
-  if (matchesServerLogEvent(entry.message, '手动处理账号开始')) {
+  if (matchesServerLogEvent(entry.message, 'Manual account processing started')) {
     return t('monitoring.codex_inspection_log_manual_started', {
       requested: readServerLogNumber(record, 'requestedCount') ?? 0,
       actions: readServerLogNumber(record, 'actionCount') ?? 0,
     });
   }
-  if (matchesServerLogEvent(entry.message, '自动处理账号开始')) {
+  if (matchesServerLogEvent(entry.message, 'Automatic account processing started')) {
     return t('monitoring.codex_inspection_log_auto_started', {
       requested: readServerLogNumber(record, 'requestedCount') ?? 0,
       actions: readServerLogNumber(record, 'actionCount') ?? 0,
     });
   }
   if (
-    matchesServerLogEvent(entry.message, '自动处理账号跳过') ||
-    matchesServerLogEvent(entry.message, '手动处理账号跳过')
+    matchesServerLogEvent(entry.message, 'Automatic account action skipped') ||
+    matchesServerLogEvent(entry.message, 'Manual account action skipped')
   ) {
     return t(
       record.status === 'needs_review'
@@ -514,7 +524,7 @@ export const formatServerCodexInspectionLogSummary = (
       }
     );
   }
-  if (matchesServerLogEvent(entry.message, '手动处理账号完成')) {
+  if (matchesServerLogEvent(entry.message, 'Manual account processing completed')) {
     return t('monitoring.codex_inspection_log_manual_completed', {
       success: readServerLogNumber(record, 'successCount') ?? 0,
       skipped: readServerLogNumber(record, 'skippedCount') ?? 0,
@@ -522,7 +532,7 @@ export const formatServerCodexInspectionLogSummary = (
       failed: readServerLogNumber(record, 'failedCount') ?? 0,
     });
   }
-  if (matchesServerLogEvent(entry.message, '自动处理账号完成')) {
+  if (matchesServerLogEvent(entry.message, 'Automatic account processing completed')) {
     return t('monitoring.codex_inspection_log_auto_completed', {
       success: readServerLogNumber(record, 'successCount') ?? 0,
       skipped: readServerLogNumber(record, 'skippedCount') ?? 0,
@@ -531,7 +541,7 @@ export const formatServerCodexInspectionLogSummary = (
       remaining: readServerLogNumber(record, 'remainingCount') ?? 0,
     });
   }
-  if (matchesServerLogEvent(entry.message, '写入巡检账号结果失败')) {
+  if (matchesServerLogEvent(entry.message, 'Failed to write inspection account result')) {
     return t(
       record.retryScheduled === true
         ? 'monitoring.codex_inspection_log_result_write_retry'
@@ -542,14 +552,14 @@ export const formatServerCodexInspectionLogSummary = (
       }
     );
   }
-  if (matchesServerLogEvent(entry.message, '加载巡检禁用所有权失败，自动恢复将保持关闭')) {
+  if (matchesServerLogEvent(entry.message, 'Failed to load inspection disable ownership; auto-recovery will remain disabled')) {
     return t('monitoring.codex_inspection_log_ownership_failed', {
       message: readServerLogString(record, 'error') || t('common.unknown_error'),
     });
   }
   if (
-    matchesServerLogEvent(entry.message, '自动处理账号校验失败') ||
-    matchesServerLogEvent(entry.message, '手动处理账号校验失败')
+    matchesServerLogEvent(entry.message, 'Automatic account action validation failed') ||
+    matchesServerLogEvent(entry.message, 'Manual account action validation failed')
   ) {
     return t('monitoring.codex_inspection_log_manual_validation_failed', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
@@ -557,23 +567,23 @@ export const formatServerCodexInspectionLogSummary = (
       message: readServerLogString(record, 'error') || t('common.unknown_error'),
     });
   }
-  if (matchesServerLogEvent(entry.message, '账号缺少 auth_index，跳过探测')) {
+  if (matchesServerLogEvent(entry.message, 'Account is missing auth_index; skipping probe')) {
     return t('monitoring.codex_inspection_log_missing_auth_index', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
     });
   }
-  if (matchesServerLogEvent(entry.message, '账号探测异常，保留账号')) {
+  if (matchesServerLogEvent(entry.message, 'Account probe failed; keeping account')) {
     return t('monitoring.codex_inspection_log_request_error', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
       message: readServerLogString(record, 'error') || t('common.unknown_error'),
     });
   }
-  if (matchesServerLogEvent(entry.message, '账号探测未返回 status_code，保留账号')) {
+  if (matchesServerLogEvent(entry.message, 'Account probe returned no status_code; keeping account')) {
     return t('monitoring.codex_inspection_log_missing_status', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
     });
   }
-  if (matchesServerLogEvent(entry.message, '账号探测完成')) {
+  if (matchesServerLogEvent(entry.message, 'Account probe completed')) {
     return formatServerCodexAccountLogSummary(record, t);
   }
   if (entry.message === 'monitoring.xai_inspection_log_server_complete') {
@@ -584,7 +594,7 @@ export const formatServerCodexInspectionLogSummary = (
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
     });
   }
-  if (matchesServerLogEvent(entry.message, '凭证健康巡检完成')) {
+  if (matchesServerLogEvent(entry.message, 'Credential health inspection completed')) {
     return t('monitoring.codex_inspection_log_completed', {
       delete: readServerLogNumber(record, 'deleteCount') ?? run?.deleteCount ?? 0,
       disable: readServerLogNumber(record, 'disableCount') ?? run?.disableCount ?? 0,
@@ -594,8 +604,8 @@ export const formatServerCodexInspectionLogSummary = (
     });
   }
   if (
-    matchesServerLogEvent(entry.message, '自动处理账号成功') ||
-    matchesServerLogEvent(entry.message, '手动处理账号成功')
+    matchesServerLogEvent(entry.message, 'Automatic account action succeeded') ||
+    matchesServerLogEvent(entry.message, 'Manual account action succeeded')
   ) {
     return t('monitoring.codex_inspection_log_action_success', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
@@ -603,8 +613,8 @@ export const formatServerCodexInspectionLogSummary = (
     });
   }
   if (
-    matchesServerLogEvent(entry.message, '自动处理账号失败') ||
-    matchesServerLogEvent(entry.message, '手动处理账号失败')
+    matchesServerLogEvent(entry.message, 'Automatic account action failed') ||
+    matchesServerLogEvent(entry.message, 'Manual account action failed')
   ) {
     return t('monitoring.codex_inspection_log_action_failed', {
       account: readServerLogString(record, 'displayAccount', 'fileName') || '-',
@@ -1147,8 +1157,8 @@ export const formatAutoActionModeLabel = (mode: CodexInspectionAutoActionMode, t
   }
 };
 
-// ─── 共享配置：字段级校验 + 概览卡数据 ───────────────────────────────
-// 本地与服务端共有的可校验文本字段（autoActionMode 走卡片选择,无需文本校验）。
+// ─── Shared configuration: field validation + overview card data ───────────────────────────────
+// Validatable text fields shared by local and server modes (autoActionMode uses card selection, so no text validation).
 export type SharedInspectionConfigField =
   | 'targetTypes'
   | 'usedPercentThreshold'
@@ -1219,7 +1229,7 @@ export const normalizeInspectionAutoActionMode = (
   return 'none';
 };
 
-// 字段级即时校验,边界与 normalizeConfigurableSettings 保持一致,作为两模式单一校验源。
+// Immediate field-level validation; bounds match normalizeConfigurableSettings and act as the single validation source for both modes.
 export const validateInspectionConfigFields = (
   draft: SharedInspectionConfigDraft,
   t: TFunction
@@ -1301,7 +1311,7 @@ export const validateInspectionConfigDraft = (
   };
 };
 
-// 自动处置模式 → 概览卡语气色,危险动作更醒目。
+// Auto-action mode → overview card tone color; dangerous actions are more prominent.
 export const getAutoActionTone = (mode: CodexInspectionAutoActionMode | string): StatusTone => {
   switch (normalizeInspectionAutoActionMode(mode)) {
     case 'delete':
@@ -1316,7 +1326,7 @@ export const getAutoActionTone = (mode: CodexInspectionAutoActionMode | string):
   }
 };
 
-// 概览卡单项:label/value 结构,可选语气色、次要说明与点击聚焦的目标字段。
+// Overview card item: label/value structure with optional tone color, secondary note, and target field to focus on click.
 export type ConfigOverviewItem = {
   key: string;
   label: string;

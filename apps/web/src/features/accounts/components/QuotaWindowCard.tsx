@@ -1,8 +1,8 @@
 /**
  * QuotaWindowCard
- * 统一的“配额窗口卡片”——在凭证详情额度 Tab 中承载标准、模型和其他额度项。
+ * Unified "quota window card" — renders standard, model, and other quota items in the credential detail quota tab.
  *
- * compact 变体仍供列表型调用方使用；drawer 变体按详情抽屉的三列额度方案渲染。
+ * The compact variant remains for list-style callers; the drawer variant follows the three-column quota layout in the detail drawer.
  */
 import { useTranslation } from 'react-i18next';
 import type { JSX } from 'react';
@@ -41,9 +41,9 @@ export type QuotaWindowCardMode = 'standard' | 'model' | 'other';
 
 interface QuotaWindowCardProps {
   window: AccountDetailQuotaWindow;
-  /** 详情抽屉中的额度分组；未传入时根据窗口类型兼容推断。 */
+  /** Quota group in the detail drawer; inferred from the window type when omitted. */
   mode?: QuotaWindowCardMode;
-  /** 渲染风格：抽屉用 drawer（更紧凑），列表用 compact（单行）。 */
+  /** Render style: drawer for denser detail drawer layout, compact for single-row lists. */
   variant?: 'drawer' | 'compact';
   locale?: string;
 }
@@ -393,7 +393,7 @@ export const QuotaWindowCard = ({
   const boundaryDisplay =
     q.windowMode === 'rolling' && resetTimestamp !== null
       ? t('accounts.detail_rolling_estimated_recovery', {
-          defaultValue: '预计恢复：{{time}}',
+          defaultValue: 'Estimated recovery: {{time}}',
           time: resetDisplay,
         })
       : resetDisplay;
@@ -402,28 +402,28 @@ export const QuotaWindowCard = ({
     .join(' · ');
   const usageLabels: UsageLabels = {
     requests: t('accounts.detail_usage_requests', {
-      defaultValue: '请求数',
+      defaultValue: 'Requests',
     }),
     tokens: t('accounts.detail_usage_tokens', { defaultValue: 'Token' }),
-    cost: t('accounts.detail_usage_cost', { defaultValue: '预计花费' }),
+    cost: t('accounts.detail_usage_cost', { defaultValue: 'Estimated cost' }),
     successRate: t('accounts.detail_success_rate'),
   };
   const forecastSubtitle =
     q.forecast?.basis === 'previous'
       ? t('accounts.detail_forecast_basis_previous', {
-          defaultValue: '基于上个窗口实际值',
+          defaultValue: 'Based on actual usage in the previous window',
         })
       : q.forecast?.basis === 'quota'
         ? t('accounts.detail_forecast_basis_quota', {
-            defaultValue: '基于 Provider 已用额度比例',
+            defaultValue: 'Based on the provider reported used-quota ratio',
           })
         : '';
   const forecastEmptyMessage = t('accounts.detail_forecast_unavailable', {
-    defaultValue: '暂无可用预测依据，暂不预测',
+    defaultValue: 'No forecast basis available yet; skipping forecast',
   });
   const currentWindowBoundaryUnconfirmed = t(
     'accounts.detail_current_window_boundary_unconfirmed',
-    { defaultValue: '周期边界尚未确认' }
+    { defaultValue: 'Cycle boundary not confirmed yet' }
   );
   const hasUsageScopeWarning = (item: AccountDetailWindowUsageSummary | null | undefined) =>
     item?.scopeMatchStatus === 'partial' || item?.scopeMatchStatus === 'unmatched';
@@ -546,7 +546,7 @@ export const QuotaWindowCard = ({
         <span className={styles.sourceMetaWarn}>
           <IconCircleHelp size={12} />
           {t('accounts.detail_scope_incomplete', {
-            defaultValue: '模型范围用量可能不完整',
+            defaultValue: 'Model-scoped usage may be incomplete',
             count: unmatchedScopeRequests,
           })}
         </span>
@@ -605,7 +605,7 @@ export const QuotaWindowCard = ({
         return t('accounts.detail_window_boundary_incomplete');
       case 'scope_incomplete':
         return t('accounts.detail_scope_incomplete', {
-          defaultValue: '模型范围用量可能不完整',
+          defaultValue: 'Model-scoped usage may be incomplete',
           count: unmatchedScopeRequests,
         });
       case 'stale':
@@ -662,7 +662,7 @@ export const QuotaWindowCard = ({
             {resetDisplay !== '-' ? (
               <span className={styles.resetBadge}>
                 {t('accounts.detail_quota_reset_at', {
-                  defaultValue: '重置于 {{time}}',
+                  defaultValue: 'Resets at {{time}}',
                   time: resetDisplay,
                 })}
               </span>
@@ -680,7 +680,7 @@ export const QuotaWindowCard = ({
       </div>
       <div className={styles.headerAside}>
         <div className={styles.remaining}>
-          <span>{t('accounts.detail_quota_remaining_label', { defaultValue: '剩余' })}</span>
+          <span>{t('accounts.detail_quota_remaining_label', { defaultValue: 'Remaining' })}</span>
           <strong>{formatPercent(q.remainingPercent)}</strong>
         </div>
       </div>
@@ -732,8 +732,8 @@ export const QuotaWindowCard = ({
             <UsageColumn
               title={
                 q.previousPeriod === 'previous_equal_range'
-                  ? t('accounts.detail_previous_equal_range', { defaultValue: '前一等长区间' })
-                  : t('accounts.detail_previous_usage', { defaultValue: '上个窗口用量' })
+                  ? t('accounts.detail_previous_equal_range', { defaultValue: 'Previous equal-length period' })
+                  : t('accounts.detail_previous_usage', { defaultValue: 'Previous window usage' })
               }
               subtitle={formatPreviousWindowRange(q, previousUsage, resolvedLocale)}
               period="previous"
@@ -743,7 +743,7 @@ export const QuotaWindowCard = ({
               unavailableMessage={t('accounts.detail_model_window_usage_unavailable')}
             />
             <UsageColumn
-              title={t('accounts.detail_current_used', { defaultValue: '当前窗口已用' })}
+              title={t('accounts.detail_current_used', { defaultValue: 'Current window used' })}
               subtitle={formatCurrentWindowRange(
                 q,
                 usage,
@@ -758,15 +758,15 @@ export const QuotaWindowCard = ({
             />
             <ForecastColumn
               forecast={q.forecast}
-              title={t('accounts.detail_current_forecast', { defaultValue: '当前窗口预测' })}
+              title={t('accounts.detail_current_forecast', { defaultValue: 'Current window forecast' })}
               subtitle={forecastSubtitle}
               labels={{
-                requests: t('accounts.detail_forecast_requests', { defaultValue: '预计请求' }),
-                tokens: t('accounts.detail_forecast_tokens', { defaultValue: '预计 Token' }),
-                cost: t('accounts.detail_forecast_cost', { defaultValue: '预计花费' }),
+                requests: t('accounts.detail_forecast_requests', { defaultValue: 'Forecast requests' }),
+                tokens: t('accounts.detail_forecast_tokens', { defaultValue: 'Forecast tokens' }),
+                cost: t('accounts.detail_forecast_cost', { defaultValue: 'Forecast cost' }),
               }}
               unavailableMessage={t('accounts.detail_forecast_success_rate_unavailable', {
-                defaultValue: '暂不预测成功率',
+                defaultValue: 'Success rate forecast unavailable',
               })}
               emptyMessage={forecastEmptyMessage}
             />
@@ -794,19 +794,19 @@ export const QuotaWindowCard = ({
           <UsageColumn
             title={
               q.previousPeriod === 'previous_equal_range'
-                ? t('accounts.detail_previous_equal_range', { defaultValue: '前一等长区间' })
-                : t('accounts.detail_previous_usage', { defaultValue: '上个窗口用量' })
+                ? t('accounts.detail_previous_equal_range', { defaultValue: 'Previous equal-length period' })
+                : t('accounts.detail_previous_usage', { defaultValue: 'Previous window usage' })
             }
             subtitle={formatPreviousWindowRange(q, previousUsage, resolvedLocale)}
             period="previous"
             usage={previousUsage}
             labels={usageLabels}
             emptyMessage={t('accounts.detail_window_stats_empty', {
-              defaultValue: '窗口统计暂未采集',
+              defaultValue: 'Window statistics not collected yet',
             })}
           />
           <UsageColumn
-            title={t('accounts.detail_current_used', { defaultValue: '当前窗口已用' })}
+            title={t('accounts.detail_current_used', { defaultValue: 'Current window used' })}
             subtitle={formatCurrentWindowRange(
               q,
               usage,
@@ -817,20 +817,20 @@ export const QuotaWindowCard = ({
             usage={usage}
             labels={usageLabels}
             emptyMessage={t('accounts.detail_window_stats_empty', {
-              defaultValue: '窗口统计暂未采集',
+              defaultValue: 'Window statistics not collected yet',
             })}
           />
           <ForecastColumn
             forecast={q.forecast}
-            title={t('accounts.detail_current_forecast', { defaultValue: '当前窗口预测' })}
+            title={t('accounts.detail_current_forecast', { defaultValue: 'Current window forecast' })}
             subtitle={forecastSubtitle}
             labels={{
-              requests: t('accounts.detail_forecast_requests', { defaultValue: '预计请求' }),
-              tokens: t('accounts.detail_forecast_tokens', { defaultValue: '预计 Token' }),
-              cost: t('accounts.detail_forecast_cost', { defaultValue: '预计花费' }),
+              requests: t('accounts.detail_forecast_requests', { defaultValue: 'Forecast requests' }),
+              tokens: t('accounts.detail_forecast_tokens', { defaultValue: 'Forecast tokens' }),
+              cost: t('accounts.detail_forecast_cost', { defaultValue: 'Forecast cost' }),
             }}
             unavailableMessage={t('accounts.detail_forecast_success_rate_unavailable', {
-              defaultValue: '暂不预测成功率',
+              defaultValue: 'Success rate forecast unavailable',
             })}
             emptyMessage={forecastEmptyMessage}
           />

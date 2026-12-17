@@ -36,13 +36,13 @@ import {
 
 const identityT = ((key: string) => key) as TFunction;
 const STATUS_MUTATION_SCOPE_REASON =
-  '认证凭证缺少唯一 runtime ID，或 runtime ID 与物理文件选择器冲突，已阻止状态修改，请人工确认';
+  'Credential is missing a unique runtime ID or its runtime ID conflicts with the physical file selector; status change blocked for manual review';
 const AUTOMATIC_PERSISTED_LOCATOR_REASON =
-  '自动禁用凭证的物理文件与 authIndex 不是唯一定位，已阻止状态修改，请人工确认';
+  'Auto-disabled credential physical file and authIndex are not uniquely identifying; status change blocked for manual review';
 const FILE_DELETE_COVERAGE_REASON =
-  '删除动作未完整覆盖该物理认证文件当前包含的全部凭证，已阻止删除，请人工确认';
+  'Delete action does not fully cover all credentials currently in the physical auth file; deletion blocked for manual review';
 const PLUGIN_SOURCE_STATUS_CHANGED_REASON =
-  '认证文件成员、Provider 或账号标识已变化，已拒绝插件源文件状态修改';
+  'Auth file membership, provider, or account identifier changed; plugin source file status change refused';
 
 const listAuthFiles = (requestScope?: AuthFilesApiRequestScope) =>
   requestScope ? authFilesApi.list(requestScope) : authFilesApi.list();
@@ -307,7 +307,7 @@ const planExecutionItems = (
     const fileName = item.fileName.trim();
     if (!fileName) {
       preflightOutcomes.push(
-        buildPreflightOutcome(item, 'failed', false, '认证文件名为空，无法执行')
+        buildPreflightOutcome(item, 'failed', false, 'Auth file name is empty; cannot execute')
       );
       return;
     }
@@ -327,7 +327,7 @@ const planExecutionItems = (
           item,
           'needs_review',
           true,
-          '巡检结果缺少稳定账号标识，已阻止处理，请人工确认'
+          'Inspection result is missing a stable account identifier; processing blocked for manual review'
         )
       );
       return;
@@ -344,7 +344,7 @@ const planExecutionItems = (
           item,
           'needs_review',
           true,
-          '同一认证文件下存在多个不同建议动作，文件级处理已阻止，请到凭证管理中手动处理'
+          'Multiple different suggested actions exist for the same auth file; file-level processing blocked, handle manually in Credentials'
         )
       );
       return;
@@ -356,7 +356,7 @@ const planExecutionItems = (
           item,
           'skipped',
           true,
-          '该认证目标已由另一条结果处理',
+          'This auth target was already handled by another result',
           canonicalAccountKey
         )
       );
@@ -989,7 +989,7 @@ const rollbackPatchedStatusActionMembers = async (
         resolution.scope !== 'credential' ||
         !matchesCurrentActionIdentity(currentFile, patchedMember.item)
       ) {
-        throw new Error('回滚目标不再是唯一凭证');
+        throw new Error('Rollback target is no longer a unique credential');
       }
       if ((currentFile.disabled === true) === patchedMember.originalDisabled) continue;
       await setAuthFileStatusWithFallback(
@@ -999,7 +999,7 @@ const rollbackPatchedStatusActionMembers = async (
         requestScope
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error || '未知错误');
+      const message = error instanceof Error ? error.message : String(error || 'Unknown error');
       failures.push(`${patchedMember.item.displayAccount}: ${message}`);
     }
   }
@@ -1039,7 +1039,7 @@ const executeDelete = async (
       return buildActionValidationOutcome(
         item,
         'failed',
-        '认证文件成员、Provider 或账号标识已变化，已拒绝删除'
+        'Auth file membership, provider, or account identifier changed; deletion refused'
       );
     }
     deleteSelector = resolveVerifiedDeleteSelector(currentFiles, currentCandidates, item);
@@ -1047,16 +1047,16 @@ const executeDelete = async (
       return buildActionValidationOutcome(
         item,
         'failed',
-        '认证文件缺少唯一 runtime ID，已拒绝删除'
+        'Auth file is missing a unique runtime ID; deletion refused'
       );
     }
     deleteIdentityTargets = currentCandidates.map(buildDeleteIdentityTarget);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error || '未知错误');
+    const message = error instanceof Error ? error.message : String(error || 'Unknown error');
     return buildActionValidationOutcome(
       item,
       'failed',
-      `执行删除前刷新认证文件失败，已拒绝执行：${message}`
+      `Failed to refresh auth files before deletion; execution refused: ${message}`
     );
   }
 
@@ -1078,7 +1078,7 @@ const executeDelete = async (
         !deleteActionCoversCurrentFile(currentCandidates, actionReferenceItems, item.fileName) ||
         resolveVerifiedDeleteSelector(currentFiles, currentCandidates, item) !== deleteSelector
       ) {
-        throw new Error('认证文件成员、Provider 或账号标识已变化，已拒绝删除');
+        throw new Error('Auth file membership, provider, or account identifier changed; deletion refused');
       }
     };
     const result =
@@ -1106,7 +1106,7 @@ const executeDelete = async (
         displayAccount: item.displayAccount,
         status: 'failed',
         success: false,
-        error: failed.error || '删除失败',
+        error: failed.error || 'Deletion failed',
       };
     }
     if (result.deleted <= 0) {
@@ -1117,7 +1117,7 @@ const executeDelete = async (
         displayAccount: item.displayAccount,
         status: 'failed',
         success: false,
-        error: '删除接口未确认认证文件已删除',
+        error: 'Delete API did not confirm the auth file was deleted',
       };
     }
     return {
@@ -1137,7 +1137,7 @@ const executeDelete = async (
       displayAccount: item.displayAccount,
       status: 'failed',
       success: false,
-      error: error instanceof Error ? error.message : String(error || '删除失败'),
+      error: error instanceof Error ? error.message : String(error || 'Deletion failed'),
     };
   }
 };
@@ -1176,7 +1176,7 @@ const executeStatusChange = async (
           buildActionValidationOutcome(
             item,
             'failed',
-            '认证文件成员、Provider 或账号标识已变化，已拒绝状态修改'
+            'Auth file membership, provider, or account identifier changed; status change refused'
           )
         );
       }
@@ -1186,7 +1186,7 @@ const executeStatusChange = async (
           buildActionValidationOutcome(
             item,
             'skipped',
-            disabled ? '账号已是禁用状态，未重复执行' : '账号已是启用状态，未重复执行'
+            disabled ? 'Account is already disabled; not repeating' : 'Account is already enabled; not repeating'
           )
         );
       }
@@ -1205,7 +1205,7 @@ const executeStatusChange = async (
           buildActionValidationOutcome(
             item,
             'failed',
-            '认证文件不存在、Provider 不匹配或账号标识已变化，已拒绝执行'
+            'Auth file does not exist, provider does not match, or account identifier changed; execution refused'
           )
         );
       }
@@ -1229,19 +1229,19 @@ const executeStatusChange = async (
           buildActionValidationOutcome(
             item,
             'skipped',
-            disabled ? '账号已是禁用状态，未重复执行' : '账号已是启用状态，未重复执行'
+            disabled ? 'Account is already disabled; not repeating' : 'Account is already enabled; not repeating'
           )
         );
       }
       singleMember = { item, currentFile, resolution };
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error || '未知错误');
+    const message = error instanceof Error ? error.message : String(error || 'Unknown error');
     return buildStatusChangeExecutionResult(
       buildActionValidationOutcome(
         item,
         'failed',
-        `执行状态修改前刷新认证文件失败，已拒绝执行：${message}`
+        `Failed to refresh auth files before status change; execution refused: ${message}`
       )
     );
   }
@@ -1290,13 +1290,13 @@ const executeStatusChange = async (
             });
           } catch (error) {
             const message =
-              error instanceof Error ? error.message : String(error || '状态更新失败');
+              error instanceof Error ? error.message : String(error || 'Status update failed');
             const rollbackError = await rollbackPatchedStatusActionMembers(
               patchedMembers,
               requestScope
             );
             throw new Error(
-              rollbackError ? `${message}; 已修改凭证回滚失败：${rollbackError}` : message
+              rollbackError ? `${message}; rollback of modified credential failed: ${rollbackError}` : message
             );
           }
         }
@@ -1324,7 +1324,7 @@ const executeStatusChange = async (
       );
       mutationScope = result.mutationScope ?? null;
     } else {
-      throw new Error('认证凭证状态修改目标未通过校验');
+      throw new Error('Credential status change target failed validation');
     }
     return buildStatusChangeExecutionResult(
       {
@@ -1346,7 +1346,7 @@ const executeStatusChange = async (
       displayAccount: item.displayAccount,
       status: 'failed',
       success: false,
-      error: error instanceof Error ? error.message : String(error || '状态更新失败'),
+      error: error instanceof Error ? error.message : String(error || 'Status update failed'),
     });
   }
 };
@@ -1514,7 +1514,7 @@ export const executeCodexInspectionActions = async ({
           outcome = buildActionValidationOutcome(
             item,
             'failed',
-            '认证文件不存在、Provider 不匹配或账号标识已变化，已拒绝执行'
+            'Auth file does not exist, provider does not match, or account identifier changed; execution refused'
           );
         } else if (
           isStatusExecutionAction(item) &&
@@ -1523,7 +1523,7 @@ export const executeCodexInspectionActions = async ({
           outcome = buildActionValidationOutcome(
             item,
             'failed',
-            '认证文件不存在、Provider 不匹配或账号标识已变化，已拒绝执行'
+            'Auth file does not exist, provider does not match, or account identifier changed; execution refused'
           );
         } else if (
           isStatusExecutionAction(item) &&
@@ -1542,7 +1542,7 @@ export const executeCodexInspectionActions = async ({
           outcome = buildActionValidationOutcome(
             item,
             'skipped',
-            '该认证目标已由另一条结果处理',
+            'This auth target was already handled by another result',
             statusActionGroupPlan.canonicalKey
           );
         } else if (
@@ -1567,7 +1567,7 @@ export const executeCodexInspectionActions = async ({
             ? statusActionGroupPlan.affectedFiles.every((file) => file.disabled === true)
             : currentFile.disabled === true)
         ) {
-          outcome = buildActionValidationOutcome(item, 'skipped', '账号已是禁用状态，未重复执行');
+          outcome = buildActionValidationOutcome(item, 'skipped', 'Account is already disabled; not repeating');
         } else if (
           item.action === 'enable' &&
           !automaticSourceFallbackNeedsMutation &&
@@ -1575,7 +1575,7 @@ export const executeCodexInspectionActions = async ({
             ? statusActionGroupPlan.affectedFiles.every((file) => file.disabled !== true)
             : currentFile.disabled !== true)
         ) {
-          outcome = buildActionValidationOutcome(item, 'skipped', '账号已是启用状态，未重复执行');
+          outcome = buildActionValidationOutcome(item, 'skipped', 'Account is already enabled; not repeating');
         }
         if (!outcome && currentFile) {
           if (statusActionGroupPlan?.canonicalKey === item.key) {
@@ -1616,12 +1616,12 @@ export const executeCodexInspectionActions = async ({
       });
       executableItems = validatedItems;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error || '未知错误');
+      const message = error instanceof Error ? error.message : String(error || 'Unknown error');
       dedupedItems.forEach((item) => {
         const outcome = buildActionValidationOutcome(
           item,
           'failed',
-          `刷新认证文件失败，已拒绝执行：${message}`
+          `Failed to refresh auth files; execution refused: ${message}`
         );
         outcomes.push(outcome);
         onLog?.(
@@ -1694,7 +1694,7 @@ export const executeCodexInspectionActions = async ({
                 buildActionValidationOutcome(
                   member,
                   'skipped',
-                  '该认证目标已由另一条结果处理',
+                  'This auth target was already handled by another result',
                   result.outcome.accountKey
                 )
               )
@@ -1777,10 +1777,10 @@ export const executeCodexInspectionActions = async ({
         outcome.status = 'failed';
         outcome.success = false;
         outcome.error = rolledBack
-          ? '自动禁用所有权保存失败，禁用操作已回滚'
-          : `自动禁用所有权保存失败，且禁用回滚失败：${
-              rollbackOutcome.outcome.error || '未知错误'
-            }；请到凭证管理中手动恢复`;
+          ? 'Failed to save auto-disable ownership; disable action rolled back'
+          : `Failed to save auto-disable ownership and disable rollback failed: ${
+              rollbackOutcome.outcome.error || 'Unknown error'
+            }; restore manually in Credentials`;
       }
     }
     disableOutcomes.forEach((outcome) => logExecutionOutcome(outcome, onLog, t));
@@ -1825,7 +1825,7 @@ export const executeCodexInspectionActions = async ({
       const response = await listAuthFiles(requestScope);
       refreshedFiles = Array.isArray(response.files) ? response.files : previousFiles;
     } catch (error) {
-      refreshError = error instanceof Error ? error.message : String(error || '刷新账号列表失败');
+      refreshError = error instanceof Error ? error.message : String(error || 'Failed to refresh account list');
       onLog?.(
         'warning',
         t('monitoring.codex_inspection_log_refresh_failed', { message: refreshError }),

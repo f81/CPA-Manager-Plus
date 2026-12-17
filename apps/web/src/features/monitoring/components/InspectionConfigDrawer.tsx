@@ -9,9 +9,9 @@ type InspectionConfigDrawerProps = {
   title: string;
   description?: string;
   closeLabel: string;
-  /** 概览卡点击传入的目标字段名;Drawer 打开后滚动并聚焦同 id 的输入。 */
+  /** Target field name passed from an overview card click; the Drawer scrolls to and focuses the input with the same id. */
   focusField?: string | null;
-  /** 已含未保存确认逻辑的关闭回调,遮罩/关闭按钮/ESC 共用。 */
+  /** Close callback that already includes unsaved-change confirmation, shared by the overlay, close button, and ESC. */
   onClose: () => void;
   footer: ReactNode;
   children: ReactNode;
@@ -20,7 +20,7 @@ type InspectionConfigDrawerProps = {
 const escapeId = (value: string) =>
   typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(value) : value;
 
-// 本地与服务端共享的右侧滑配置容器。结构沿用既有 configDrawer 样式,支持 ESC 与点击遮罩关闭。
+// Right-side slide-in configuration container shared by local and server modes. Follows the existing configDrawer styling and supports ESC and overlay-click close.
 export function InspectionConfigDrawer({
   open,
   title,

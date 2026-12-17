@@ -1,72 +1,72 @@
 ---
-title: CPA Manager Plus 能力矩阵
-description: 对比 CPAMP 轻量面板和完整模式支持的管理、监控、成本、配额、巡检与插件能力，并选择 Docker 或原生包安装完整模式。
+title: CPA Manager Plus Capability Matrix
+description: Compare management, monitoring, cost, quota, inspection, automation, and plugin support across the CPAMP Lightweight Panel and Full Mode, then choose Docker or a native package for Full Mode.
 ---
 
-# CPA Manager Plus 能力矩阵
+# CPA Manager Plus Capability Matrix
 
-本页用于确认不同使用方式支持哪些功能，以及不同 Provider 能提供哪些状态证据。未知或缺失字段会按未知处理，不会被当作健康、无限额度或成功。
+Use this page to confirm which features each usage option provides and what evidence each provider can expose. Missing fields remain unknown; CPAMP does not convert missing data into a healthy state, unlimited quota, or success.
 
-## 按使用方式
+## By Usage Option
 
-| 能力                                      | CPAMP 轻量面板        | CPAMP 完整模式  |
-| ----------------------------------------- | --------------------- | --------------- |
-| CPA 配置、Provider、凭证管理、OAuth、日志 | ✅                    | ✅              |
-| 插件管理和插件页面                        | 取决于 CPA 与插件路径 | ✅              |
-| 浏览器本地账号检查                        | ✅                    | ✅              |
-| SQLite 请求历史                           | ❌                    | ✅              |
-| 请求监控与失败诊断                        | ❌                    | ✅              |
-| 用量与成本分析                            | ❌                    | ✅              |
-| 模型价格和 API Key 别名                   | ❌                    | ✅              |
-| 服务端账号巡检和历史                      | ❌                    | ✅              |
-| 配额冷却与账号处理队列                    | ❌                    | ✅              |
-| 登录凭证                                  | CPA Management Key    | CPAMP Admin Key |
-| 备份、迁移状态、pprof                     | ❌                    | ✅              |
+| Capability                                       | CPAMP Lightweight Panel     | CPAMP Full Mode |
+| ------------------------------------------------ | --------------------------- | --------------- |
+| CPA config, providers, Accounts, OAuth, and logs | ✅                          | ✅              |
+| Plugin management and plugin pages               | Depends on CPA/plugin paths | ✅              |
+| Browser-local account checks                     | ✅                          | ✅              |
+| SQLite request history                           | ❌                          | ✅              |
+| Request monitoring and failure diagnosis         | ❌                          | ✅              |
+| Usage and cost analytics                         | ❌                          | ✅              |
+| Model prices and API key aliases                 | ❌                          | ✅              |
+| Scheduled account inspection and history         | ❌                          | ✅              |
+| Quota cooldowns and account action queue         | ❌                          | ✅              |
+| Login credential                                 | CPA Management Key          | CPAMP Admin Key |
+| Backups, migration state, and pprof              | ❌                          | ✅              |
 
-CPAMP 轻量面板是 CPA 直接托管的增强 WebUI，与官方面板一样不需要额外服务。它不会连接或读取 Manager Server；需要表中的服务端能力时，必须改用 Manager Server 的 `:18317/management.html` 入口。
+The CPAMP Lightweight Panel is an enhanced WebUI hosted directly by CPA and requires no additional service, just like the official panel. It does not connect to or read Manager Server. Use the Manager Server `:18317/management.html` entry for the server-backed capabilities in this table.
 
-> **在线演示不是运行模式。** 它只使用虚构数据预览界面，不能连接、管理或监控真实 CPA，也不代表矩阵中的功能已经实际运行。
+> **The Live Demo is not a runtime mode.** It only previews the interface with fictional data. It cannot connect to, manage, or monitor a real CPA instance and does not mean the capabilities in this matrix are actually running.
 
-## 完整模式如何安装
+## How To Install Full Mode
 
-Docker 和原生包提供相同的完整模式能力，只是安装方式不同。
+Docker and native packages provide the same Full Mode capabilities; only the installation method differs.
 
-| 安装方式            | 适合谁                   | 面板入口                                    |
-| ------------------- | ------------------------ | ------------------------------------------- |
-| Docker 部署（推荐） | 大多数新用户和服务器部署 | `http://<cpamp-host>:18317/management.html` |
-| 原生包部署          | 不使用 Docker 的主机     | `http://<cpamp-host>:18317/management.html` |
+| Installation                    | Best for                              | Panel entry                                 |
+| ------------------------------- | ------------------------------------- | ------------------------------------------- |
+| Docker deployment (recommended) | Most new users and server deployments | `http://<cpamp-host>:18317/management.html` |
+| Native package deployment       | Hosts where Docker is not used        | `http://<cpamp-host>:18317/management.html` |
 
-- Docker 用户查看 [Docker 部署](../deployment/docker.md)。
-- Linux、macOS 或 Windows 用户查看 [原生包部署](../deployment/native.md)。
+- Docker users should follow [Docker Deployment](../deployment/docker.md).
+- Linux, macOS, and Windows users should follow [Native Packages](../deployment/native.md).
 
-## 按账号与 Provider
+## By Account And Provider
 
-| Provider / 账号类型                  | 配置管理                                      | 配额与健康证据                                           | 主动巡检                    |
-| ------------------------------------ | --------------------------------------------- | -------------------------------------------------------- | --------------------------- |
-| Codex OAuth/Auth File                | Provider、Auth File、OAuth、模型别名          | 5 小时/周窗口、reset、workspace、凭证状态                | 本地与服务端                |
-| Claude                               | Provider、OAuth/Auth File                     | 基础额度、周额度、模型级 scoped limits（取决于返回字段） | 配额读取，不执行模型请求    |
-| xAI/Grok OAuth                       | Provider/Auth File/OAuth                      | CLI billing、付费 OAuth identity fallback、请求事件证据  | 本地与服务端                |
-| xAI API Key                          | `xai-api-key` 配置、优先级、模型和密钥测试    | 请求结果与 Provider 返回信息                             | Provider key test           |
-| Muse / Meta OAuth                    | OAuth/Auth File（Device Flow）                 | `meta:window`、`meta:weekly`、reset/周期元数据            | 配额读取，不执行模型请求    |
-| Meta API Key                         | `meta-api-key`、优先级、模型和密钥测试         | 请求结果与 Provider 返回信息                             | Provider key test           |
-| Gemini / Vertex / Antigravity / Kimi | Provider、Auth File 或 OAuth（按 CPA 能力）   | Provider 特定 quota 或最近请求证据                       | 取决于 CPA 与 Provider 接口 |
-| Devin                                | Provider、Auth File、OAuth、`devin.sensitive-words` | 日/周额度百分比、精确 reset、Devin 计划名称与起止时间    | 配额读取，不执行模型请求    |
-| OpenAI-compatible                    | Base URL、API Key、Header、模型映射和密钥测试 | 请求状态、延迟、失败摘要和成本                           | 不假设存在统一 quota API    |
+| Provider / account type              | Configuration                                              | Quota and health evidence                                             | Active inspection                 |
+| ------------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------- |
+| Codex OAuth/Auth File                | Provider, auth file, OAuth, and model aliases              | Five-hour/weekly windows, reset, workspace, and credential state      | Local and server                  |
+| Claude                               | Provider and OAuth/Auth File                               | Base quota, weekly quota, and model-scoped limits when returned       | Quota read without model requests |
+| xAI/Grok OAuth                       | Provider/Auth File/OAuth                                   | CLI billing, paid OAuth identity fallback, and request-event evidence | Local and server                  |
+| xAI API Key                          | `xai-api-key`, priority, models, and key testing           | Request results and provider responses                                | Provider key test                 |
+| Muse / Meta OAuth                    | OAuth/Auth File (Device Flow)                              | `meta:window`, `meta:weekly`, and reset/period metadata                | Quota read without model requests |
+| Meta API Key                         | `meta-api-key`, priority, models, and key testing          | Request results and provider responses                                | Provider key test                 |
+| Gemini / Vertex / Antigravity / Kimi | Provider, auth file, or OAuth depending on CPA             | Provider-specific quota or recent request evidence                    | Depends on CPA and provider APIs  |
+| Devin                                | Provider, Auth File, OAuth, `devin.sensitive-words`        | Daily/weekly quota percentages, exact reset, Devin plan metadata      | Quota read without model requests |
+| OpenAI-compatible                    | Base URL, API key, headers, model mapping, and key testing | Request status, latency, redacted failures, and cost                  | No assumed common quota API       |
 
-完整 Muse / Meta 支持需要 CPA `v7.3.4+`。OAuth DCA 与 `meta-api-key` 是两类独立凭证，不能互换。
+Full Muse / Meta support requires CPA `v7.3.4+`. OAuth DCA credentials and `meta-api-key` inference credentials are separate and are not interchangeable.
 
-## 数据与自动化边界
+## Data And Automation Boundaries
 
-- CPAMP 只使用 Provider 实际返回、CPA 提供或请求事件中可安全提取的证据。
-- `401/403` 本身不足以自动禁用账号，必须有明确凭证语义。
-- 配额冷却、巡检和账号处理队列遵循“谁禁用、谁恢复”。
-- 手动禁用不会被其他自动化越权恢复。
-- 成本是根据已采集请求和模型价格估算的，Provider 账单仍是最终依据。
-- CPA queue 过期或 Manager Server 停机期间未采集的请求无法补回。
+- CPAMP only uses evidence returned by the provider, exposed by CPA, or safely extracted from request events.
+- An HTTP `401/403` alone is not enough to auto-disable a credential; explicit credential semantics are required.
+- Quota cooldowns, inspection, and account actions follow “the owner that disabled is the owner that may restore.”
+- Manual disables are never overridden by unrelated automation.
+- Cost is estimated from collected requests and model prices; provider billing remains authoritative.
+- Requests missed after CPA queue expiry or while Manager Server is offline cannot be recovered.
 
-## 相关文档
+## Related Guides
 
-- [账号巡检](../manual/codex-inspection.md)
-- [凭证管理与账号状态](../manual/accounts.md)
-- [账号处理队列](../manual/account-actions.md)
-- [Manager Server 指南](../operations/manager-server.md)
+- [Account Inspection](../manual/codex-inspection.md)
+- [Accounts And Credential Health](../manual/accounts.md)
+- [Account Action Queue](../manual/account-actions.md)
+- [Manager Server Guide](../operations/manager-server.md)

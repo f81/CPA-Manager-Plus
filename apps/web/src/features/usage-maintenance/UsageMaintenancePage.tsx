@@ -1736,7 +1736,7 @@ export function UsageMaintenancePage() {
               </strong>
               <span className={styles.drawerSubtitleText}>
                 {t('usage_maintenance.archive_retention_hint', {
-                  defaultValue: '按保留期扫描并安全归档历史用量明细',
+                  defaultValue: 'Scan and safely archive historical usage details by retention period',
                 })}
               </span>
             </div>
@@ -1792,7 +1792,7 @@ export function UsageMaintenancePage() {
               </strong>
               <span className={styles.drawerSubtitleText}>
                 {t('usage_maintenance.online_range_subtitle', {
-                  defaultValue: '当前在线原始事件时间跨度与覆盖范围',
+                  defaultValue: 'Current online raw event time span and coverage',
                 })}
               </span>
             </div>
@@ -1810,7 +1810,7 @@ export function UsageMaintenancePage() {
               </strong>
               <span className={styles.drawerSubtitleText}>
                 {t('usage_maintenance.advanced_compact_hint', {
-                  defaultValue: '物理文件存储分布与离线收缩 (VACUUM)',
+                  defaultValue: 'Physical file storage distribution and offline compaction (VACUUM)',
                 })}
               </span>
             </div>
@@ -1828,7 +1828,7 @@ export function UsageMaintenancePage() {
               </strong>
               <span className={styles.drawerSubtitleText}>
                 {t('usage_maintenance.diagnostics_hint', {
-                  defaultValue: '服务就绪状态、后台锁与覆盖率诊断',
+                  defaultValue: 'Service readiness, background locks, and coverage diagnostics',
                 })}
               </span>
             </div>
@@ -2121,7 +2121,7 @@ export function UsageMaintenancePage() {
                   title={
                     !preview || preview.event_count <= 0
                       ? t('usage_maintenance.create_button_no_data_tooltip', {
-                          defaultValue: '当前时间范围暂无待处理明细，请调整时间范围',
+                          defaultValue: 'No pending details in the current time range; adjust the time range',
                         })
                       : undefined
                   }
@@ -2311,9 +2311,9 @@ export function UsageMaintenancePage() {
           className={styles.floatingProgress}
           onClick={() => openRun(activeBackgroundRun)}
           title={t('usage_maintenance.view_active_progress', {
-            defaultValue: '点击展开任务进度抽屉',
+            defaultValue: 'Click to expand task progress drawer',
           })}
-          aria-label={`${t(`usage_maintenance.run_status_${activeBackgroundRun.status}`, { defaultValue: activeBackgroundRun.status })} - ${t('usage_maintenance.view_active_progress', { defaultValue: '点击展开任务进度抽屉' })}`}
+          aria-label={`${t(`usage_maintenance.run_status_${activeBackgroundRun.status}`, { defaultValue: activeBackgroundRun.status })} - ${t('usage_maintenance.view_active_progress', { defaultValue: 'Click to expand task progress drawer' })}`}
         >
           <span className={styles.floatingProgressDot} aria-hidden="true" />
           <div className={styles.floatingProgressContent}>
