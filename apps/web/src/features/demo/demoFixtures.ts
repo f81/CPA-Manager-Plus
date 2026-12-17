@@ -1,6 +1,7 @@
 import type {
   AccountActionCandidate,
   AccountProcessingPolicy,
+  AdminKeyStatus,
   ApiKeyAlias,
   CodexInspectionResult,
   CodexInspectionRunDetail,
@@ -80,6 +81,14 @@ const clone = <T>(value: T): T => {
 };
 
 let demoEvidenceEpochMs: number | null = null;
+
+export const getDemoAdminKeyStatus = (): AdminKeyStatus => ({
+  source: 'db',
+  managedByEnv: false,
+  credentialSource: 'generated',
+  createdAtMs: getDemoEvidenceEpochMs() - 14 * day,
+  rotatedAtMs: 0,
+});
 
 export const resetDemoEvidenceEpoch = (): void => {
   demoEvidenceEpochMs = null;

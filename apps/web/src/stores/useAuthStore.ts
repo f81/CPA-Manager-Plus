@@ -36,6 +36,7 @@ interface AuthStoreState extends AuthState {
   logout: () => void;
   checkAuth: () => Promise<boolean>;
   restoreSession: (options?: RestoreSessionOptions) => Promise<RestoreSessionResult>;
+  updateManagementKey: (managementKey: string) => void;
   updateServerVersion: (
     version: string | null,
     buildDate?: string | null,
@@ -491,6 +492,21 @@ export const useAuthStore = create<AuthStoreState>()(
           });
           return false;
         }
+      },
+
+      // 更新当前会话密钥（例如在线修改 Admin Key 后同步客户端凭据）
+      updateManagementKey: (nextKey) => {
+        const trimmed = nextKey.trim();
+        if (!trimmed) {
+          return;
+        }
+        const { apiBase } = get();
+        if (apiBase) {
+          const quotaCacheScope = sha256Hex(`${apiBase}\u0000${trimmed}`);
+          useQuotaStore.getState().activateQuotaCacheScope(quotaCacheScope);
+          apiClient.setConfig({ apiBase, managementKey: trimmed });
+        }
+        set({ managementKey: trimmed });
       },
 
       // 更新服务器版本

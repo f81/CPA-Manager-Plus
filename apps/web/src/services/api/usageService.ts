@@ -8,6 +8,7 @@ import {
   getDemoAccountHistory,
   getDemoAccountWindowUsage,
   getDemoAccountProcessingPolicy,
+  getDemoAdminKeyStatus,
   getDemoApiKeyAliases,
   getDemoAuthFiles,
   getDemoCodexInspectionRun,
@@ -54,6 +55,11 @@ const USAGE_SERVICE_ERROR_CODES = new Set([
   'setup_env_managed',
   'invalid_existing_management_key',
   'invalid_admin_key',
+  'admin_key_env_managed',
+  'invalid_current_admin_key',
+  'new_admin_key_required',
+  'new_admin_key_too_short',
+  'new_admin_key_unchanged',
   'invalid_management_key',
   'usage_service_not_configured',
   'prices_required',
@@ -104,6 +110,27 @@ export interface UsageServiceInfo {
   migrationStatus?: string;
   dataKeyReady?: boolean;
   hasHistoricalData?: boolean;
+}
+
+export interface AdminKeyStatus {
+  source: 'db' | 'env' | string;
+  managedByEnv: boolean;
+  managedBy?: 'env' | 'file' | string;
+  credentialSource?: string;
+  createdAtMs?: number;
+  rotatedAtMs?: number;
+}
+
+export interface ChangeAdminKeyRequest {
+  currentAdminKey: string;
+  newAdminKey?: string;
+  generate?: boolean;
+}
+
+export interface ChangeAdminKeyResult {
+  adminKey?: string;
+  generated: boolean;
+  status: AdminKeyStatus;
 }
 
 export interface UsageServiceCollectorStatus {
@@ -2902,6 +2929,57 @@ export const usageServiceApi = {
         timeout: USAGE_SERVICE_TIMEOUT_MS,
         headers: authHeaders(adminKey),
       });
+    });
+  },
+
+  getAdminKeyStatus: async (
+    base: string,
+    adminKey?: string
+  ): Promise<AdminKeyStatus> => {
+    if (__DEMO_SITE__ && isDemoMode()) {
+      return getDemoAdminKeyStatus();
+    }
+
+    return withUsageServiceError(async () => {
+      const response = await axios.get<AdminKeyStatus>(
+        buildUrl(base, '/usage-service/admin-key'),
+        {
+          timeout: USAGE_SERVICE_TIMEOUT_MS,
+          headers: authHeaders(adminKey),
+        }
+      );
+      return response.data;
+    });
+  },
+
+  changeAdminKey: async (
+    base: string,
+    payload: ChangeAdminKeyRequest,
+    adminKey?: string
+  ): Promise<ChangeAdminKeyResult> => {
+    if (__DEMO_SITE__ && isDemoMode()) {
+      const nowMs = Date.now();
+      return {
+        ...(payload.generate ? { adminKey: 'cpamp_demo_generated_key_example_0000' } : {}),
+        generated: Boolean(payload.generate),
+        status: {
+          ...getDemoAdminKeyStatus(),
+          credentialSource: payload.generate ? 'ui-generated' : 'ui',
+          rotatedAtMs: nowMs,
+        },
+      };
+    }
+
+    return withUsageServiceError(async () => {
+      const response = await axios.put<ChangeAdminKeyResult>(
+        buildUrl(base, '/usage-service/admin-key'),
+        payload,
+        {
+          timeout: USAGE_SERVICE_TIMEOUT_MS,
+          headers: authHeaders(adminKey),
+        }
+      );
+      return response.data;
     });
   },
 

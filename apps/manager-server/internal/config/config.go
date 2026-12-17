@@ -36,6 +36,7 @@ type Config struct {
 	CPAUpstreamURL               string
 	ManagementKey                string
 	AdminKey                     string
+	AdminKeyManagedBy            string
 	DataKey                      string
 	DataKeyPath                  string
 	CollectorMode                string
@@ -145,6 +146,8 @@ func LoadWithOptions(options LoadOptions) (Config, error) {
 		adminKeyFile = resolveConfigPath(cfgFile.AdminKeyFile, cfgDir)
 	}
 
+	adminKey, adminKeyManagedBy := readSecretWithSource("CPA_MANAGER_ADMIN_KEY", "CPA_MANAGER_ADMIN_KEY_FILE", adminKeyFile)
+
 	dataKeyFile := defaultDataKeySecretFile
 	if cfgFile.DataKeyFile != "" {
 		dataKeyFile = resolveConfigPath(cfgFile.DataKeyFile, cfgDir)
@@ -160,7 +163,8 @@ func LoadWithOptions(options LoadOptions) (Config, error) {
 		DBPath:                       dbPath,
 		CPAUpstreamURL:               env("CPA_UPSTREAM_URL", cfgFile.CPAUpstreamURL),
 		ManagementKey:                readSecret("CPA_MANAGEMENT_KEY", "CPA_MANAGEMENT_KEY_FILE", managementKeyFile),
-		AdminKey:                     readSecret("CPA_MANAGER_ADMIN_KEY", "CPA_MANAGER_ADMIN_KEY_FILE", adminKeyFile),
+		AdminKey:                     adminKey,
+		AdminKeyManagedBy:            adminKeyManagedBy,
 		DataKey:                      readSecret("CPA_MANAGER_DATA_KEY", "CPA_MANAGER_DATA_KEY_FILE", dataKeyFile),
 		DataKeyPath:                  env("CPA_MANAGER_DATA_KEY_PATH", dataKeyPath),
 		CollectorMode:                normalizeCollectorMode(env("USAGE_COLLECTOR_MODE", stringFallback(cfgFile.CollectorMode, "auto"))),
@@ -409,8 +413,13 @@ func splitCSV(value string) []string {
 }
 
 func readSecret(envKey string, fileEnvKey string, defaultFile string) string {
+	value, _ := readSecretWithSource(envKey, fileEnvKey, defaultFile)
+	return value
+}
+
+func readSecretWithSource(envKey string, fileEnvKey string, defaultFile string) (string, string) {
 	if value := strings.TrimSpace(os.Getenv(envKey)); value != "" {
-		return value
+		return value, "env"
 	}
 
 	path := strings.TrimSpace(os.Getenv(fileEnvKey))
@@ -419,7 +428,11 @@ func readSecret(envKey string, fileEnvKey string, defaultFile string) string {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return ""
+		return "", ""
 	}
-	return strings.TrimSpace(string(data))
+	value := strings.TrimSpace(string(data))
+	if value == "" {
+		return "", ""
+	}
+	return value, "file"
 }

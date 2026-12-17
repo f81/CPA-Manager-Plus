@@ -66,6 +66,21 @@ func ModelPriceErrorStatus(err error) int {
 	return http.StatusInternalServerError
 }
 
+func AdminKeyErrorStatus(err error) int {
+	message := err.Error()
+	switch {
+	case strings.Contains(message, "admin key is managed by environment variables or secret file"):
+		return http.StatusConflict
+	case strings.Contains(message, "current admin key is invalid"),
+		strings.Contains(message, "new admin key is required"),
+		strings.Contains(message, "new admin key must be at least"),
+		strings.Contains(message, "new admin key must be different"):
+		return http.StatusBadRequest
+	default:
+		return http.StatusInternalServerError
+	}
+}
+
 func UsageServiceErrorCode(err error) string {
 	message := err.Error()
 	switch {
@@ -83,6 +98,16 @@ func UsageServiceErrorCode(err error) string {
 		return "setup_env_managed"
 	case strings.Contains(message, "invalid management key for existing setup"):
 		return "invalid_existing_management_key"
+	case strings.Contains(message, "admin key is managed by environment variables or secret file"):
+		return "admin_key_env_managed"
+	case strings.Contains(message, "current admin key is invalid"):
+		return "invalid_current_admin_key"
+	case strings.Contains(message, "new admin key is required"):
+		return "new_admin_key_required"
+	case strings.Contains(message, "new admin key must be at least"):
+		return "new_admin_key_too_short"
+	case strings.Contains(message, "new admin key must be different"):
+		return "new_admin_key_unchanged"
 	case strings.Contains(message, "invalid admin key"):
 		return "invalid_admin_key"
 	case strings.Contains(message, "invalid management key"):

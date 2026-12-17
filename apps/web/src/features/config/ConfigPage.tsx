@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
+import { useInRouterContext, useLocation } from 'react-router-dom';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { parse as parseYaml, parseDocument } from 'yaml';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
@@ -341,8 +342,21 @@ function normalizeYamlForVisualDiff(yamlContent: string): string {
   }
 }
 
+function ConfigRouteSync({
+  onRouteChange,
+}: {
+  onRouteChange: (search: string, hash: string) => void;
+}) {
+  const location = useLocation();
+  useLayoutEffect(() => {
+    onRouteChange(location.search, location.hash);
+  }, [location.hash, location.search, onRouteChange]);
+  return null;
+}
+
 export function ConfigPage() {
   const { t } = useTranslation();
+  const inRouterContext = useInRouterContext();
   const pageTransitionLayer = usePageTransitionLayer();
   const isCurrentLayer = pageTransitionLayer ? pageTransitionLayer.isCurrentLayer : true;
   const showNotification = useNotificationStore((state) => state.showNotification);
@@ -372,6 +386,16 @@ export function ConfigPage() {
     if (saved === 'visual' || saved === 'source' || saved === 'manager') return saved;
     return 'visual';
   });
+  const [routeHash, setRouteHash] = useState('');
+
+  const handleRouteChange = useCallback((search: string, hash: string) => {
+    const requestedTab = new URLSearchParams(search).get('tab');
+    if (requestedTab === 'visual' || requestedTab === 'source' || requestedTab === 'manager') {
+      setActiveTab(requestedTab);
+      localStorage.setItem(CONFIG_TAB_STORAGE_KEY, requestedTab);
+    }
+    setRouteHash(hash);
+  }, []);
 
   const [content, setContent] = useState('');
   const [sourceConfigLoaded, setSourceConfigLoaded] = useState(false);
@@ -397,6 +421,15 @@ export function ConfigPage() {
   const [managerCPAManagementKeyInput, setManagerCPAManagementKeyInput] = useState('');
   const [managerCPAManagementKeyVisible, setManagerCPAManagementKeyVisible] = useState(false);
   const [panelHostedByUsageService, setPanelHostedByUsageService] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (routeHash !== '#admin-key' || activeTab !== 'manager') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('admin-key')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, panelHostedByUsageService, routeHash]);
+
   const [managerCollectorMode, setManagerCollectorMode] = useState(
     MANAGER_COLLECTOR_DEFAULT.collectorMode
   );
@@ -1637,6 +1670,7 @@ export function ConfigPage() {
 
   return (
     <div className={styles.container}>
+      {inRouterContext ? <ConfigRouteSync onRouteChange={handleRouteChange} /> : null}
       <div className={styles.workspaceShell}>
         <div className={styles.pageMeta}>
           <SegmentedTabs

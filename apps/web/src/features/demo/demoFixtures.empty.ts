@@ -45,6 +45,7 @@ export const getDemoUsagePayload = () => emptyObject;
 export const getDemoUsageServiceInfo = () => emptyObject;
 export const getDemoUsageServiceStatus = () => emptyObject;
 export const getDemoAccountProcessingPolicy = () => emptyObject;
+export const getDemoAdminKeyStatus = () => emptyObject;
 export const getDemoQuotaStoreState = () => emptyObject;
 export const getDemoQuotaCooldowns = () => emptyArray;
 export const previewDemoUsageArchive = (cutoffTimestampMs: number) => ({

@@ -284,6 +284,17 @@ function MainLayoutContent({ routeBase = '', demoMode = false }: MainLayoutProps
       icon: <IconGithub size={16} />,
       onClick: () => window.open(GITHUB_REPOSITORY_URL, '_blank', 'noopener,noreferrer'),
     },
+    ...(featureAvailability.panelHostMode === 'manager_embedded'
+      ? [
+          { key: 'divider-admin-key', type: 'divider' as const },
+          {
+            key: 'change-admin-key',
+            label: t('header.change_admin_key'),
+            icon: <IconKey size={16} />,
+            onClick: () => navigate(prefixRouteBase('/config?tab=manager#admin-key', routeBase)),
+          },
+        ]
+      : []),
     { key: 'divider-logout', type: 'divider' as const },
     {
       key: 'logout',

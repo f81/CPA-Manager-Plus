@@ -5,6 +5,7 @@ import { Select } from '@/components/ui/Select';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { IconEye, IconEyeOff, IconX } from '@/components/ui/icons';
 import { AccountProcessingPolicySection } from './AccountProcessingPolicySection';
+import { AdminKeySection } from './AdminKeySection';
 import styles from '../ConfigPage.module.scss';
 
 type ManagerConfigPanelProps = {
@@ -116,6 +117,16 @@ export function ManagerConfigPanel({
           </div>
         </div>
       </section>
+
+      {panelHostedByUsageService === true ? (
+        <section className={styles.managerSection}>
+          <AdminKeySection
+            panelHostedByUsageService={panelHostedByUsageService}
+            detectedPanelBase={detectedPanelBase}
+            disableControls={disableControls}
+          />
+        </section>
+      ) : null}
 
       <section className={styles.managerSection}>
         <div className={styles.managerSectionHeader}>
