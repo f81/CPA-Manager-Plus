@@ -61,7 +61,7 @@ Every other environment value still wins over a panel save. Collector settings s
 
 ### Rotating The CPA Management Key
 
-1. Give CPA the new key. Set `remote-management.secret-key` in CPA's `config.yaml`, either through the panel (Visual configuration → Remote Management → secret key) or in the file CPA reads. CPA hashes a plaintext key back into that file, so the file must stay writable.
+1. Give CPA the new key. Set the management key in CPA's `config.yaml` (`management.secret-key` in the v8 layout, `remote-management.secret-key` in the legacy layout), either through the panel (Visual configuration → Remote Management → Management key) or in the file CPA reads. CPA hashes a plaintext key back into that file, so the file must stay writable. Saving the key through the panel needs no manual file edit: Manager Server proxies the write to CPA, and CPA hashes the plaintext it receives.
 2. Save the same key in the panel: Configuration → Manager Server configuration → CPA Management Key. Manager Server validates the key against CPA first and only then replaces the saved key. A key CPA does not accept is rejected, and the saved key stays unchanged.
 3. Verify that the configuration page reports the connection as saved in SQLite and that Monitoring receives events again.
 

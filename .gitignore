@@ -47,6 +47,9 @@ TODO.md
 /run/*.pid
 /run/*.log
 
+# Deployment secrets
+.env
+
 # Local temp scratch files
 .tmp-*
 graphify-out/

@@ -135,6 +135,22 @@ docker compose logs cpa-manager-plus
 
 After setup, new browsers log in with the CPAMP Admin Key. The CPA Management Key is encrypted and stored server-side.
 
+### Keep The Admin Key In A `.env` File
+
+A generated admin key is printed once. Miss that log line and the deployment is locked out until the key is reset. Declare it in a `.env` file next to the Compose file instead, so Compose interpolation supplies it on every start:
+
+```bash
+printf 'CPA_MANAGER_ADMIN_KEY=%s\n' "$(openssl rand -hex 24)" > .env
+chmod 600 .env
+docker compose up -d
+```
+
+Manager Server re-applies the configured key on every start, so a container rebuild cannot lose it and the key never has to be copied out of a log line. The CPA Management Key does not belong in that file: save it once in the panel (Configuration → Manager Server configuration → CPA Management Key), where it is encrypted into SQLite with `data.key`. A panel-saved connection overrides `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY`, so rotating the CPA key later needs no environment change and no restart.
+
+Keep `.env` out of version control. The repository ships a `.env.example` template for it.
+
+If the admin key is lost anyway, reset it without the CPA Management Key or `data.key`: see [Reset the Admin Key](../operations/reset-admin-key.md).
+
 ## Deploy CPAMP Only
 
 If CPA is already running, start only CPAMP:
