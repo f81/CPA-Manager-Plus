@@ -43,7 +43,6 @@ import type { ModelPrice } from '@/utils/usage';
 
 const USAGE_SERVICE_ERROR_CODES = new Set([
   'request_failed',
-  'connection_env_managed',
   'cpa_connection_required',
   'cpa_connection_required_for_monitoring',
   'management_api_validation_failed',

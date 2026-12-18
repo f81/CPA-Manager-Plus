@@ -205,6 +205,8 @@ Do not use `127.0.0.1` from inside a container to reach CPA on the host. Inside 
 | `USAGE_POLL_INTERVAL_MS`     | `500`                             | Idle poll interval.                              |
 | `USAGE_QUERY_LIMIT`          | `50000`                           | Max recent usage events returned.                |
 
+`CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY` provide the CPA connection until the panel saves one. A connection saved in the panel (Configuration → Manager Server configuration) overrides both, so a rotated CPA Management Key does not need an environment change.
+
 For the full runtime reference, see [Manager Server Guide](../operations/manager-server.md).
 
 :::

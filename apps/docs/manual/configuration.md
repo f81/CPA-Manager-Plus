@@ -32,7 +32,7 @@ After saving, return to Dashboard to confirm that CPA is connected, then send a 
 
 - **Collector mode**: auto, RESP, or HTTP. RESP must connect directly to the CPA API port and cannot go through a normal HTTP reverse proxy.
 - **Poll interval, batch size, and query limit**: control collection latency and read volume. Do not set the poll interval longer than CPA queue retention.
-- **Configuration source**: environment, SQLite, or unsaved. Environment values win over panel saves.
+- **Configuration source**: environment, SQLite, or unsaved. A CPA connection saved in the panel overrides the environment connection; every other environment value still wins over a panel save.
 
 Keep automatic mode and default values unless your network has a known restriction or Monitoring remains empty.
 
@@ -75,4 +75,5 @@ The strategy and weight fields require a CPA build that supports weighted routin
 - CPAMP Admin Key, CPA Management Key, client API keys, and provider API keys are different secrets.
 - Stopping the CPAMP collector does not clear CPA's usage queue.
 - Model prices only affect CPAMP cost estimation. They do not change provider billing.
-- Environment-sourced settings must be changed in the deployment environment and then restarted. A panel save will not override them.
+- Environment-sourced settings must be changed in the deployment environment and then restarted. A panel save does not override them, except for the CPA connection: a connection saved in the panel is the one Manager Server uses.
+- Rotate the CPA Management Key from the panel only after CPA already uses the new key. The panel validates the new key against CPA before it replaces the saved one.

@@ -7,6 +7,7 @@ import (
 	collectorpkg "github.com/seakee/cpa-manager-plus/apps/manager-server/internal/collector"
 	"github.com/seakee/cpa-manager-plus/apps/manager-server/internal/config"
 	collectorservice "github.com/seakee/cpa-manager-plus/apps/manager-server/internal/service/collector"
+	"github.com/seakee/cpa-manager-plus/apps/manager-server/internal/service/managerconfig"
 	"github.com/seakee/cpa-manager-plus/apps/manager-server/internal/store"
 )
 
@@ -25,28 +26,19 @@ func NewCollectorWorker(cfg config.Config, store *store.Store, collectorService 
 }
 
 func (w *CollectorWorker) Start(ctx context.Context) {
-	if w.cfg.CPAUpstreamURL != "" && w.cfg.ManagementKey != "" {
-		_ = w.collectorService.StartRuntime(ctx, collectorpkg.RuntimeConfig{
-			CPAUpstreamURL: w.cfg.CPAUpstreamURL,
-			ManagementKey:  w.cfg.ManagementKey,
-			CollectorMode:  w.cfg.CollectorMode,
-			Queue:          w.cfg.Queue,
-			PopSide:        w.cfg.PopSide,
-			BatchSize:      w.cfg.BatchSize,
-			PollInterval:   w.cfg.PollInterval,
-			TLSSkipVerify:  w.cfg.TLSSkipVerify,
-		})
+	// The resolved configuration carries the connection Manager Server
+	// actually uses. A connection saved in the panel overrides the connection
+	// the environment declares, so a rotated management key survives a
+	// restart.
+	resolved, _, found, err := managerconfig.New(w.cfg, w.store, w.collectorService).ResolveManagerConfigWithSource(ctx)
+	if err != nil {
+		log.Printf("resolve manager config: %v", err)
 		return
 	}
-
-	if managerCfg, ok, err := w.store.LoadManagerConfig(ctx); err == nil && ok &&
-		managerCfg.CPAConnection.CPABaseURL != "" && managerCfg.CPAConnection.ManagementKey != "" {
-		if collectorservice.ManagerCollectorEnabled(managerCfg) {
-			_ = w.collectorService.StartRuntime(ctx, collectorservice.RuntimeConfigFromManagerConfigWithFallback(managerCfg, w.cfg))
+	if found && resolved.CPAConnection.CPABaseURL != "" && resolved.CPAConnection.ManagementKey != "" {
+		if collectorservice.ManagerCollectorEnabled(resolved) {
+			_ = w.collectorService.StartRuntime(ctx, collectorservice.RuntimeConfigFromManagerConfigWithFallback(resolved, w.cfg))
 		}
-		return
-	} else if err != nil {
-		log.Printf("load manager config: %v", err)
 		return
 	}
 
