@@ -15,7 +15,8 @@ type ManagerConfigPanelProps = {
   detectedPanelBase: string;
   managerRuntimeModeLabel: string;
   managerHasBoundCPAManagementKey: boolean;
-  managerCPAConnectionManagedByEnv: boolean;
+  /** The environment declares the CPA connection and the collector tuning. */
+  managerManagedByEnv: boolean;
   managerCPABaseInput: string;
   managerCPAManagementKeyInput: string;
   managerCPAManagementKeyVisible: boolean;
@@ -50,7 +51,7 @@ export function ManagerConfigPanel({
   detectedPanelBase,
   managerRuntimeModeLabel,
   managerHasBoundCPAManagementKey,
-  managerCPAConnectionManagedByEnv,
+  managerManagedByEnv,
   managerCPABaseInput,
   managerCPAManagementKeyInput,
   managerCPAManagementKeyVisible,
@@ -79,11 +80,12 @@ export function ManagerConfigPanel({
 }: ManagerConfigPanelProps) {
   const { t } = useTranslation();
   const connectionInputDisabled =
-    disableControls ||
-    managerLoading ||
-    managerSaving ||
-    panelHostedByUsageService !== true ||
-    managerCPAConnectionManagedByEnv;
+    disableControls || managerLoading || managerSaving || panelHostedByUsageService !== true;
+  const collectorSettingsVisible = managerRequestMonitoringEnabled && canConfigureRequestMonitoring;
+  const collectorInputDisabled = disableControls || managerLoading;
+  const collectorModeLabel =
+    managerCollectorModeOptions.find((option) => option.value === managerCollectorMode)?.label ??
+    managerCollectorMode;
 
   return (
     <div className={styles.managerConfigPanel}>
@@ -139,98 +141,109 @@ export function ManagerConfigPanel({
           <div>
             <h3>{t('config_management.manager.cpa_connection_section_title')}</h3>
             <p>
-              {managerCPAConnectionManagedByEnv
+              {managerManagedByEnv
                 ? t('config_management.manager.cpa_connection_env_managed_hint')
                 : t('config_management.manager.cpa_connection_section_hint')}
             </p>
           </div>
           <span
             className={`${styles.managerKeyBindingBadge} ${
-              managerHasBoundCPAManagementKey
+              managerManagedByEnv || managerHasBoundCPAManagementKey
                 ? styles.managerKeyBindingBadgeBound
                 : styles.managerKeyBindingBadgeUnbound
             }`}
           >
-            {managerHasBoundCPAManagementKey
-              ? t('config_management.manager.cpa_management_key_binding_bound')
-              : t('config_management.manager.cpa_management_key_binding_unbound')}
+            {managerManagedByEnv
+              ? t('config_management.manager.managed_by_env_badge')
+              : managerHasBoundCPAManagementKey
+                ? t('config_management.manager.cpa_management_key_binding_bound')
+                : t('config_management.manager.cpa_management_key_binding_unbound')}
           </span>
         </div>
-        <div className={styles.managerConnectionGrid}>
-          <Input
-            label={t('config_management.manager.cpa_base_url_label')}
-            value={managerCPABaseInput}
-            placeholder={t('config_management.manager.cpa_base_url_placeholder')}
-            onChange={(event) => onCPABaseInputChange(event.target.value)}
-            disabled={connectionInputDisabled}
-            hint={t('config_management.manager.cpa_base_url_hint', {
-              boundBase: managerBoundCPABase || t('config_management.manager.not_bound'),
-            })}
-          />
-          <Input
-            label={t('config_management.manager.cpa_management_key_label')}
-            name="manager-cpa-management-key-rotation"
-            type={managerCPAManagementKeyVisible ? 'text' : 'password'}
-            value={managerCPAManagementKeyInput}
-            placeholder={t('config_management.manager.cpa_management_key_placeholder')}
-            onChange={(event) => onCPAManagementKeyInputChange(event.target.value)}
-            disabled={connectionInputDisabled}
-            autoComplete="new-password"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            data-lpignore="true"
-            data-1p-ignore="true"
-            className={styles.managerCpaKeyInput}
-            hint={t('config_management.manager.cpa_management_key_section_hint')}
-            rightElement={
-              <div className={styles.managerKeyInputActions}>
-                <button
-                  type="button"
-                  className={styles.managerKeyIconButton}
-                  onClick={onCPAManagementKeyVisibilityToggle}
-                  disabled={connectionInputDisabled}
-                  title={t(
-                    managerCPAManagementKeyVisible
-                      ? 'config_management.manager.cpa_management_key_hide'
-                      : 'config_management.manager.cpa_management_key_reveal'
-                  )}
-                  aria-label={t(
-                    managerCPAManagementKeyVisible
-                      ? 'config_management.manager.cpa_management_key_hide'
-                      : 'config_management.manager.cpa_management_key_reveal'
-                  )}
-                >
-                  {managerCPAManagementKeyVisible ? (
-                    <IconEyeOff size={16} />
-                  ) : (
-                    <IconEye size={16} />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className={styles.managerKeyIconButton}
-                  onClick={onCPAManagementKeyClear}
-                  disabled={connectionInputDisabled || !managerCPAManagementKeyInput}
-                  title={t('config_management.manager.cpa_management_key_clear')}
-                  aria-label={t('config_management.manager.cpa_management_key_clear')}
-                >
-                  <IconX size={16} />
-                </button>
+        {managerManagedByEnv ? (
+          <div className={styles.managerReadonlyGrid}>
+            <div>
+              <span>{t('config_management.manager.cpa_base_url_label')}</span>
+              <strong>{managerBoundCPABase || t('config_management.manager.not_bound')}</strong>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={styles.managerConnectionGrid}>
+              <Input
+                label={t('config_management.manager.cpa_base_url_label')}
+                value={managerCPABaseInput}
+                placeholder={t('config_management.manager.cpa_base_url_placeholder')}
+                onChange={(event) => onCPABaseInputChange(event.target.value)}
+                disabled={connectionInputDisabled}
+                hint={t('config_management.manager.cpa_base_url_hint', {
+                  boundBase: managerBoundCPABase || t('config_management.manager.not_bound'),
+                })}
+              />
+              <Input
+                label={t('config_management.manager.cpa_management_key_label')}
+                name="manager-cpa-management-key-rotation"
+                type={managerCPAManagementKeyVisible ? 'text' : 'password'}
+                value={managerCPAManagementKeyInput}
+                placeholder={t('config_management.manager.cpa_management_key_placeholder')}
+                onChange={(event) => onCPAManagementKeyInputChange(event.target.value)}
+                disabled={connectionInputDisabled}
+                autoComplete="new-password"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                data-lpignore="true"
+                data-1p-ignore="true"
+                className={styles.managerCpaKeyInput}
+                hint={t('config_management.manager.cpa_management_key_section_hint')}
+                rightElement={
+                  <div className={styles.managerKeyInputActions}>
+                    <button
+                      type="button"
+                      className={styles.managerKeyIconButton}
+                      onClick={onCPAManagementKeyVisibilityToggle}
+                      disabled={connectionInputDisabled}
+                      title={t(
+                        managerCPAManagementKeyVisible
+                          ? 'config_management.manager.cpa_management_key_hide'
+                          : 'config_management.manager.cpa_management_key_reveal'
+                      )}
+                      aria-label={t(
+                        managerCPAManagementKeyVisible
+                          ? 'config_management.manager.cpa_management_key_hide'
+                          : 'config_management.manager.cpa_management_key_reveal'
+                      )}
+                    >
+                      {managerCPAManagementKeyVisible ? (
+                        <IconEyeOff size={16} />
+                      ) : (
+                        <IconEye size={16} />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.managerKeyIconButton}
+                      onClick={onCPAManagementKeyClear}
+                      disabled={connectionInputDisabled || !managerCPAManagementKeyInput}
+                      title={t('config_management.manager.cpa_management_key_clear')}
+                      aria-label={t('config_management.manager.cpa_management_key_clear')}
+                    >
+                      <IconX size={16} />
+                    </button>
+                  </div>
+                }
+              />
+            </div>
+            <div className={styles.managerConnectionRiskNote}>
+              {t('config_management.manager.cpa_connection_risk_inline')}
+            </div>
+            {managerSaving && managerCPAManagementKeyInput.trim() ? (
+              <div className={styles.managerKeySavingHint}>
+                {t('config_management.manager.cpa_management_key_saving')}
               </div>
-            }
-          />
-        </div>
-        {managerCPAConnectionManagedByEnv ? null : (
-          <div className={styles.managerConnectionRiskNote}>
-            {t('config_management.manager.cpa_connection_risk_inline')}
-          </div>
+            ) : null}
+          </>
         )}
-        {managerSaving && managerCPAManagementKeyInput.trim() ? (
-          <div className={styles.managerKeySavingHint}>
-            {t('config_management.manager.cpa_management_key_saving')}
-          </div>
-        ) : null}
       </section>
 
       <section className={styles.managerSection}>
@@ -238,6 +251,9 @@ export function ManagerConfigPanel({
           <div>
             <h3>{t('config_management.manager.request_monitoring_title')}</h3>
             <p>{t('config_management.manager.request_monitoring_hint')}</p>
+            {managerManagedByEnv && collectorSettingsVisible ? (
+              <p>{t('config_management.manager.collector_env_managed_hint')}</p>
+            ) : null}
           </div>
           <ToggleSwitch
             label={t('config_management.manager.request_monitoring_enabled')}
@@ -258,71 +274,74 @@ export function ManagerConfigPanel({
           {t('config_management.manager.request_monitoring_queue_note')}
         </div>
 
-        <div className={styles.managerConfigGrid}>
-          <div className={styles.managerField}>
-            <span className={styles.managerFieldLabel}>
-              {t('config_management.manager.collector_mode')}
-            </span>
-            <Select
-              value={managerCollectorMode}
-              options={managerCollectorModeOptions}
-              triggerClassName={styles.managerSelectTrigger}
-              onChange={onCollectorModeChange}
-              disabled={
-                disableControls ||
-                managerLoading ||
-                !managerRequestMonitoringEnabled ||
-                !canConfigureRequestMonitoring
-              }
-              ariaLabel={t('config_management.manager.collector_mode')}
+        {collectorSettingsVisible && managerManagedByEnv ? (
+          <div className={styles.managerMetaGrid}>
+            <div>
+              <span>{t('config_management.manager.collector_mode')}</span>
+              <strong>{collectorModeLabel}</strong>
+            </div>
+            <div>
+              <span>{t('config_management.manager.poll_interval_ms')}</span>
+              <strong>{managerPollIntervalMs}</strong>
+            </div>
+            <div>
+              <span>{t('config_management.manager.batch_size')}</span>
+              <strong>{managerBatchSize}</strong>
+            </div>
+            <div>
+              <span>{t('config_management.manager.query_limit')}</span>
+              <strong>{managerQueryLimit}</strong>
+            </div>
+          </div>
+        ) : null}
+
+        {collectorSettingsVisible && !managerManagedByEnv ? (
+          <div className={styles.managerConfigGrid}>
+            <div className={styles.managerField}>
+              <span className={styles.managerFieldLabel}>
+                {t('config_management.manager.collector_mode')}
+              </span>
+              <Select
+                value={managerCollectorMode}
+                options={managerCollectorModeOptions}
+                triggerClassName={styles.managerSelectTrigger}
+                onChange={onCollectorModeChange}
+                disabled={collectorInputDisabled}
+                ariaLabel={t('config_management.manager.collector_mode')}
+              />
+            </div>
+            <Input
+              label={t('config_management.manager.poll_interval_ms')}
+              type="number"
+              min="1"
+              placeholder="500"
+              value={managerPollIntervalMs}
+              onChange={(event) => onPollIntervalMsChange(event.target.value)}
+              disabled={collectorInputDisabled}
+              hint={t('config_management.manager.poll_interval_hint', {
+                seconds: managerRetentionSeconds,
+              })}
+            />
+            <Input
+              label={t('config_management.manager.batch_size')}
+              type="number"
+              min="1"
+              placeholder="100"
+              value={managerBatchSize}
+              onChange={(event) => onBatchSizeChange(event.target.value)}
+              disabled={collectorInputDisabled}
+            />
+            <Input
+              label={t('config_management.manager.query_limit')}
+              type="number"
+              min="1"
+              placeholder="50000"
+              value={managerQueryLimit}
+              onChange={(event) => onQueryLimitChange(event.target.value)}
+              disabled={collectorInputDisabled}
             />
           </div>
-          <Input
-            label={t('config_management.manager.poll_interval_ms')}
-            type="number"
-            min="1"
-            placeholder="500"
-            value={managerPollIntervalMs}
-            onChange={(event) => onPollIntervalMsChange(event.target.value)}
-            disabled={
-              disableControls ||
-              managerLoading ||
-              !managerRequestMonitoringEnabled ||
-              !canConfigureRequestMonitoring
-            }
-            hint={t('config_management.manager.poll_interval_hint', {
-              seconds: managerRetentionSeconds,
-            })}
-          />
-          <Input
-            label={t('config_management.manager.batch_size')}
-            type="number"
-            min="1"
-            placeholder="100"
-            value={managerBatchSize}
-            onChange={(event) => onBatchSizeChange(event.target.value)}
-            disabled={
-              disableControls ||
-              managerLoading ||
-              !managerRequestMonitoringEnabled ||
-              !canConfigureRequestMonitoring
-            }
-          />
-          <Input
-            label={t('config_management.manager.query_limit')}
-            type="number"
-            min="1"
-            placeholder="50000"
-            value={managerQueryLimit}
-            onChange={(event) => onQueryLimitChange(event.target.value)}
-            disabled={
-              disableControls ||
-              managerLoading ||
-              !managerRequestMonitoringEnabled ||
-              !canConfigureRequestMonitoring
-            }
-          />
-        </div>
+        ) : null}
       </section>
 
       <section className={styles.managerSection}>
@@ -336,7 +355,9 @@ export function ManagerConfigPanel({
         </div>
         <div>
           <span>{t('config_management.manager.cpa_usage_enabled')}</span>
-          <strong>{managerUsageStatisticsEnabled ? t('common.enabled') : t('common.disabled')}</strong>
+          <strong>
+            {managerUsageStatisticsEnabled ? t('common.enabled') : t('common.disabled')}
+          </strong>
         </div>
         <div>
           <span>{t('config_management.manager.cpa_retention')}</span>

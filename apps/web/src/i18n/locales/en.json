@@ -4137,7 +4137,9 @@
       "cpa_management_key_section_title": "CPA connection key",
       "cpa_connection_section_title": "CPA Connection",
       "cpa_connection_section_hint": "Edit the CPA URL and management key used by Manager Server. On save, Manager Server validates the CPA first, then stores the connection.",
-      "cpa_connection_env_managed_hint": "Managed by environment: CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY set this connection. To rotate the key, change CPA_MANAGEMENT_KEY in the deployment .env and restart the stack.",
+      "cpa_connection_env_managed_hint": "CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY in the deployment environment set this connection. To rotate the key, change CPA_MANAGEMENT_KEY there and redeploy.",
+      "managed_by_env_badge": "Managed by environment",
+      "collector_env_managed_hint": "USAGE_COLLECTOR_MODE, USAGE_POLL_INTERVAL_MS, USAGE_BATCH_SIZE and USAGE_QUERY_LIMIT in the deployment environment set these values.",
       "cpa_base_url_label": "CPA URL",
       "cpa_base_url_placeholder": "Example: http://10.10.10.3:9009",
       "cpa_base_url_hint": "Currently saved: {{boundBase}}. Changing this URL switches the CPA bound to Manager Server.",
@@ -4224,6 +4226,7 @@
           "secret_key_configured_hint": "A management key is already configured. Leave this field untouched to keep it unchanged.",
           "secret_key_empty_hint": "No management key is configured. An empty key disables the Management API.",
           "secret_key_clear_pending": "The management key will be cleared when you save, disabling the Management API.",
+          "key_from_env_hint": "CPA takes its management key from the MANAGEMENT_PASSWORD environment variable, which also allows remote access. Change that variable to rotate the key.",
           "secret_key_keep": "Keep current key",
           "secret_key_clear": "Clear key",
           "panel_repo": "Panel Repository"

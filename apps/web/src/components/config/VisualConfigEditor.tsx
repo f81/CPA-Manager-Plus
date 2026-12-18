@@ -225,6 +225,7 @@ export function VisualConfigEditor({
     values.streaming.nonstreamKeepaliveInterval === '0';
 
   const portError = getValidationMessage(t, validationErrors?.port);
+  const managementKeyFromEnvironment = !values.rmSecretKeyConfigured;
   const logsMaxSizeError = getValidationMessage(t, validationErrors?.logsMaxTotalSizeMb);
   const errorLogsMaxFilesError = getValidationMessage(t, validationErrors?.errorLogsMaxFiles);
   const redisUsageQueueRetentionError = getValidationMessage(
@@ -676,13 +677,23 @@ export function VisualConfigEditor({
             description={t('config_management.visual.sections.remote.description')}
           >
             <SectionStack>
-              <ToggleRow
-                title={t('config_management.visual.sections.remote.allow_remote')}
-                description={t('config_management.visual.sections.remote.allow_remote_desc')}
-                checked={values.rmAllowRemote}
-                disabled={disabled}
-                onChange={(rmAllowRemote) => onChange({ rmAllowRemote })}
-              />
+              {/* The management API answered although config.yaml holds no
+                  secret-key, so CPA takes its key from MANAGEMENT_PASSWORD. That
+                  variable also forces remote access on, so neither setting does
+                  anything here, and a key stored here would be a second key. */}
+              {managementKeyFromEnvironment ? (
+                <p className={styles.fieldHint}>
+                  {t('config_management.visual.sections.remote.key_from_env_hint')}
+                </p>
+              ) : (
+                <ToggleRow
+                  title={t('config_management.visual.sections.remote.allow_remote')}
+                  description={t('config_management.visual.sections.remote.allow_remote_desc')}
+                  checked={values.rmAllowRemote}
+                  disabled={disabled}
+                  onChange={(rmAllowRemote) => onChange({ rmAllowRemote })}
+                />
+              )}
               <ToggleRow
                 title={t('config_management.visual.sections.remote.disable_panel')}
                 description={t('config_management.visual.sections.remote.disable_panel_desc')}
@@ -690,69 +701,77 @@ export function VisualConfigEditor({
                 disabled={disabled}
                 onChange={(rmDisableControlPanel) => onChange({ rmDisableControlPanel })}
               />
-              <ToggleRow
-                title={t('config_management.visual.sections.remote.disable_auto_update_panel')}
-                description={t(
-                  'config_management.visual.sections.remote.disable_auto_update_panel_desc'
-                )}
-                checked={values.rmDisableAutoUpdatePanel}
-                disabled={disabled}
-                onChange={(rmDisableAutoUpdatePanel) => onChange({ rmDisableAutoUpdatePanel })}
-              />
-              <SectionGrid>
-                <div>
-                  <Input
-                    label={t('config_management.visual.sections.remote.secret_key')}
-                    type="password"
-                    placeholder={t(
-                      'config_management.visual.sections.remote.secret_key_placeholder'
-                    )}
-                    value={values.rmSecretKey}
-                    onChange={(e) => {
-                      const rmSecretKey = e.target.value;
-                      onChange({
-                        rmSecretKey,
-                        rmSecretKeyAction: rmSecretKey.length > 0 ? 'replace' : 'unchanged',
-                      });
-                    }}
-                    hint={t(
-                      values.rmSecretKeyAction === 'clear'
-                        ? 'config_management.visual.sections.remote.secret_key_clear_pending'
-                        : values.rmSecretKeyConfigured
-                          ? 'config_management.visual.sections.remote.secret_key_configured_hint'
-                          : 'config_management.visual.sections.remote.secret_key_empty_hint'
-                    )}
-                    disabled={disabled}
-                  />
-                  <div className={styles.secretKeyActions}>
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      disabled={disabled || values.rmSecretKeyAction === 'unchanged'}
-                      onClick={() =>
-                        onChange({ rmSecretKey: '', rmSecretKeyAction: 'unchanged' })
-                      }
-                    >
-                      {t('config_management.visual.sections.remote.secret_key_keep')}
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="xs"
-                      disabled={disabled || values.rmSecretKeyAction === 'clear'}
-                      onClick={() => onChange({ rmSecretKey: '', rmSecretKeyAction: 'clear' })}
-                    >
-                      {t('config_management.visual.sections.remote.secret_key_clear')}
-                    </Button>
-                  </div>
-                </div>
-                <Input
-                  label={t('config_management.visual.sections.remote.panel_repo')}
-                  placeholder="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
-                  value={values.rmPanelRepo}
-                  onChange={(e) => onChange({ rmPanelRepo: e.target.value })}
+              {values.rmDisableControlPanel ? null : (
+                <ToggleRow
+                  title={t('config_management.visual.sections.remote.disable_auto_update_panel')}
+                  description={t(
+                    'config_management.visual.sections.remote.disable_auto_update_panel_desc'
+                  )}
+                  checked={values.rmDisableAutoUpdatePanel}
                   disabled={disabled}
+                  onChange={(rmDisableAutoUpdatePanel) => onChange({ rmDisableAutoUpdatePanel })}
                 />
-              </SectionGrid>
+              )}
+              {managementKeyFromEnvironment && values.rmDisableControlPanel ? null : (
+                <SectionGrid>
+                  {managementKeyFromEnvironment ? null : (
+                    <div>
+                      <Input
+                        label={t('config_management.visual.sections.remote.secret_key')}
+                        type="password"
+                        placeholder={t(
+                          'config_management.visual.sections.remote.secret_key_placeholder'
+                        )}
+                        value={values.rmSecretKey}
+                        onChange={(e) => {
+                          const rmSecretKey = e.target.value;
+                          onChange({
+                            rmSecretKey,
+                            rmSecretKeyAction: rmSecretKey.length > 0 ? 'replace' : 'unchanged',
+                          });
+                        }}
+                        hint={t(
+                          values.rmSecretKeyAction === 'clear'
+                            ? 'config_management.visual.sections.remote.secret_key_clear_pending'
+                            : values.rmSecretKeyConfigured
+                              ? 'config_management.visual.sections.remote.secret_key_configured_hint'
+                              : 'config_management.visual.sections.remote.secret_key_empty_hint'
+                        )}
+                        disabled={disabled}
+                      />
+                      <div className={styles.secretKeyActions}>
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          disabled={disabled || values.rmSecretKeyAction === 'unchanged'}
+                          onClick={() =>
+                            onChange({ rmSecretKey: '', rmSecretKeyAction: 'unchanged' })
+                          }
+                        >
+                          {t('config_management.visual.sections.remote.secret_key_keep')}
+                        </Button>
+                        <Button
+                          variant="danger"
+                          size="xs"
+                          disabled={disabled || values.rmSecretKeyAction === 'clear'}
+                          onClick={() => onChange({ rmSecretKey: '', rmSecretKeyAction: 'clear' })}
+                        >
+                          {t('config_management.visual.sections.remote.secret_key_clear')}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  {values.rmDisableControlPanel ? null : (
+                    <Input
+                      label={t('config_management.visual.sections.remote.panel_repo')}
+                      placeholder="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
+                      value={values.rmPanelRepo}
+                      onChange={(e) => onChange({ rmPanelRepo: e.target.value })}
+                      disabled={disabled}
+                    />
+                  )}
+                </SectionGrid>
+              )}
             </SectionStack>
           </ConfigSection>
 
@@ -860,28 +879,34 @@ export function VisualConfigEditor({
                     onChange({ antigravitySignatureCacheEnabled })
                   }
                 />
-                <ToggleRow
-                  title={t('config_management.visual.sections.system.antigravity_signature_strict')}
-                  description={t(
-                    'config_management.visual.sections.system.antigravity_signature_strict_desc'
-                  )}
-                  checked={values.antigravitySignatureBypassStrict}
-                  disabled={disabled}
-                  onChange={(antigravitySignatureBypassStrict) =>
-                    onChange({ antigravitySignatureBypassStrict })
-                  }
-                />
+                {values.antigravitySignatureCacheEnabled ? null : (
+                  <ToggleRow
+                    title={t(
+                      'config_management.visual.sections.system.antigravity_signature_strict'
+                    )}
+                    description={t(
+                      'config_management.visual.sections.system.antigravity_signature_strict_desc'
+                    )}
+                    checked={values.antigravitySignatureBypassStrict}
+                    disabled={disabled}
+                    onChange={(antigravitySignatureBypassStrict) =>
+                      onChange({ antigravitySignatureBypassStrict })
+                    }
+                  />
+                )}
               </SectionGrid>
 
               <SectionGrid>
-                <Input
-                  label={t('config_management.visual.sections.system.pprof_addr')}
-                  placeholder="127.0.0.1:8316"
-                  value={values.pprofAddr}
-                  onChange={(e) => onChange({ pprofAddr: e.target.value })}
-                  disabled={disabled}
-                  hint={t('config_management.visual.sections.system.pprof_addr_hint')}
-                />
+                {values.pprofEnable ? (
+                  <Input
+                    label={t('config_management.visual.sections.system.pprof_addr')}
+                    placeholder="127.0.0.1:8316"
+                    value={values.pprofAddr}
+                    onChange={(e) => onChange({ pprofAddr: e.target.value })}
+                    disabled={disabled}
+                    hint={t('config_management.visual.sections.system.pprof_addr_hint')}
+                  />
+                ) : null}
                 <Input
                   label={t('config_management.visual.sections.system.plugins_dir')}
                   placeholder="plugins"
@@ -963,12 +988,8 @@ export function VisualConfigEditor({
                 )}
               >
                 <FieldShell
-                  label={t(
-                    'config_management.visual.sections.system.devin_sensitive_words_label'
-                  )}
-                  hint={t(
-                    'config_management.visual.sections.system.devin_sensitive_words_hint'
-                  )}
+                  label={t('config_management.visual.sections.system.devin_sensitive_words_label')}
+                  hint={t('config_management.visual.sections.system.devin_sensitive_words_hint')}
                 >
                   <StringListEditor
                     value={values.devinSensitiveWords}
@@ -1147,9 +1168,7 @@ export function VisualConfigEditor({
                   value={values.gptImage2BaseModel}
                   onChange={(e) => onChange({ gptImage2BaseModel: e.target.value })}
                   disabled={disabled}
-                  hint={t(
-                    'config_management.visual.sections.network.gpt_image_2_base_model_hint'
-                  )}
+                  hint={t('config_management.visual.sections.network.gpt_image_2_base_model_hint')}
                 />
                 <Input
                   label={t('config_management.visual.sections.network.video_result_auth_cache_ttl')}

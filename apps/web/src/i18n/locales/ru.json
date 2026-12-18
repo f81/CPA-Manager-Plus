@@ -4136,7 +4136,9 @@
       "cpa_management_key_section_title": "Ключ подключения к CPA",
       "cpa_connection_section_title": "Подключение CPA",
       "cpa_connection_section_hint": "Измените URL CPA и management key, которые использует Manager Server. При сохранении Manager Server сначала проверит CPA, затем сохранит подключение.",
-      "cpa_connection_env_managed_hint": "Управляется окружением: подключение задают CPA_UPSTREAM_URL и CPA_MANAGEMENT_KEY. Чтобы сменить ключ, измените CPA_MANAGEMENT_KEY в .env развёртывания и перезапустите стек.",
+      "cpa_connection_env_managed_hint": "Подключение задают CPA_UPSTREAM_URL и CPA_MANAGEMENT_KEY в окружении развёртывания. Чтобы сменить ключ, измените там CPA_MANAGEMENT_KEY и выполните повторное развёртывание.",
+      "managed_by_env_badge": "Управляется через env",
+      "collector_env_managed_hint": "Эти значения задают USAGE_COLLECTOR_MODE, USAGE_POLL_INTERVAL_MS, USAGE_BATCH_SIZE и USAGE_QUERY_LIMIT в окружении развёртывания.",
       "cpa_base_url_label": "URL CPA",
       "cpa_base_url_placeholder": "Например http://10.10.10.3:9009",
       "cpa_base_url_hint": "Сейчас сохранено: {{boundBase}}. Изменение URL переключит CPA, привязанный к Manager Server.",
@@ -4223,6 +4225,7 @@
           "secret_key_configured_hint": "Ключ управления уже настроен. Не изменяйте поле, чтобы сохранить текущий ключ.",
           "secret_key_empty_hint": "Ключ управления не настроен. Пустой ключ отключает Management API.",
           "secret_key_clear_pending": "После сохранения ключ будет очищен, а Management API отключён.",
+          "key_from_env_hint": "CPA берёт ключ управления из переменной окружения MANAGEMENT_PASSWORD, которая также разрешает удалённый доступ. Чтобы сменить ключ, измените эту переменную.",
           "secret_key_keep": "Сохранить текущий ключ",
           "secret_key_clear": "Очистить ключ",
           "panel_repo": "Репозиторий панели"

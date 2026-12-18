@@ -1702,7 +1702,7 @@ export function ConfigPage() {
               managerHasBoundCPAManagementKey={Boolean(
                 managerConfig?.cpaConnection?.managementKeyConfigured
               )}
-              managerCPAConnectionManagedByEnv={managerConfig?.cpaConnection?.managedByEnv === true}
+              managerManagedByEnv={managerConfig?.cpaConnection?.managedByEnv === true}
               managerCPABaseInput={managerCPABaseInput}
               managerCPAManagementKeyInput={managerCPAManagementKeyInput}
               managerCPAManagementKeyVisible={managerCPAManagementKeyVisible}
