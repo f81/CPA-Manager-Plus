@@ -37,7 +37,8 @@ func SetupErrorStatus(err error) int {
 func ManagerConfigErrorStatus(err error) int {
 	message := err.Error()
 	switch {
-	case strings.Contains(message, "locked by environment variable"):
+	case strings.Contains(message, "CPA connection is managed by environment variables"),
+		strings.Contains(message, "locked by environment variable"):
 		return http.StatusConflict
 	case strings.Contains(message, "CPA connection is already bound"):
 		return http.StatusConflict
@@ -83,6 +84,8 @@ func AdminKeyErrorStatus(err error) int {
 func UsageServiceErrorCode(err error) string {
 	message := err.Error()
 	switch {
+	case strings.Contains(message, "CPA connection is managed by environment variables"):
+		return "connection_env_managed"
 	case strings.Contains(message, "locked by environment variable"):
 		return "account_processing_policy_env_locked"
 	case strings.Contains(message, "CPA connection is already bound"):

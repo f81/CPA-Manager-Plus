@@ -299,10 +299,6 @@ func storeConnection(ctx context.Context, cfg config.Config, st *store.Store, ba
 
 	managerCfg.CPAConnection.CPABaseURL = input.BaseURL
 	managerCfg.CPAConnection.ManagementKey = input.ManagementKey
-	// An explicit import is the operator's confirmation of this connection, so
-	// it stays in use even when the environment still declares a connection of
-	// its own.
-	managerCfg.CPAConnection.OverridesEnv = true
 
 	nextSetup := managerconfig.SetupFromManagerConfig(managerCfg)
 	if err := st.SaveManagerConfigAndSetup(ctx, managerCfg, nextSetup); err != nil {

@@ -46,7 +46,7 @@ If you see login instead of setup, Manager Server is already configured. Use the
 | `GET /v1/models`                      | CPA API Key                                        |
 | CPAMP Manager Server APIs after setup | CPAMP Admin Key                                    |
 
-Do not mix these keys. CPA connections saved through setup or the panel are encrypted with `data.key` and written to SQLite. The one-click installer uses env/secret input only for a one-time import; after a successful import it is encrypted into SQLite and removed from the final runtime configuration. Manual env/secret deployments read the key from their deployment environment until a connection is saved in the panel; a connection saved in the panel then overrides the environment. In the CPAMP Lightweight Panel, the browser holds the CPA Management Key.
+Do not mix these keys. CPA connections saved through setup or the panel are encrypted with `data.key` and written to SQLite. The one-click installer uses env/secret input only for a one-time import; after a successful import it is encrypted into SQLite and removed from the final runtime configuration. Manual env/secret deployments read the key from their deployment environment, and the panel does not change it there. In the CPAMP Lightweight Panel, the browser holds the CPA Management Key.
 
 ## Full Docker Opens Login Instead Of Setup
 

@@ -4136,7 +4136,8 @@
       "cpa_management_key_hint_external": "CPA panel mode uses this key only for CPA login; Manager Server configuration is unavailable there.",
       "cpa_management_key_section_title": "CPA connection key",
       "cpa_connection_section_title": "CPA Connection",
-      "cpa_connection_section_hint": "Edit the CPA URL and management key used by Manager Server. On save, Manager Server validates the CPA first, then stores the connection. A connection saved here is the one Manager Server uses and overrides CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY from the environment.",
+      "cpa_connection_section_hint": "Edit the CPA URL and management key used by Manager Server. On save, Manager Server validates the CPA first, then stores the connection.",
+      "cpa_connection_env_managed_hint": "Managed by environment: CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY set this connection. To rotate the key, change CPA_MANAGEMENT_KEY in the deployment .env and restart the stack.",
       "cpa_base_url_label": "CPA URL",
       "cpa_base_url_placeholder": "Example: http://10.10.10.3:9009",
       "cpa_base_url_hint": "Currently saved: {{boundBase}}. Changing this URL switches the CPA bound to Manager Server.",
@@ -4511,6 +4512,7 @@
   },
   "usage_service_errors": {
     "request_failed": "Manager Server request failed",
+    "connection_env_managed": "The CPA connection is managed by environment variables. Change CPA_UPSTREAM_URL or CPA_MANAGEMENT_KEY in the deployment environment instead.",
     "cpa_connection_already_bound": "Manager Server is already bound to one CPA. Reset Manager Server setup before binding a different CPA.",
     "cpa_connection_required": "CPA URL and Management Key are required.",
     "cpa_connection_required_for_monitoring": "CPA URL and Management Key are required when request monitoring is enabled.",

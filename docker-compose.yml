@@ -6,6 +6,10 @@ services:
     ports:
       - "127.0.0.1:8317:8317"
       - "127.0.0.1:1455:1455"
+    environment:
+      # CPA's management key. Manager Server reads the same .env line, so the
+      # key lives in one place; keep secret-key in config.yaml empty.
+      MANAGEMENT_PASSWORD: "${CPA_MANAGEMENT_KEY}"
     volumes:
       - /opt/cpa-config/config.yaml:/CLIProxyAPI/config.yaml
       - cpa-auth-data:/root/.cli-proxy-api

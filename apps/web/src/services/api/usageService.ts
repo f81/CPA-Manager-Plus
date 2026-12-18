@@ -43,6 +43,7 @@ import type { ModelPrice } from '@/utils/usage';
 
 const USAGE_SERVICE_ERROR_CODES = new Set([
   'request_failed',
+  'connection_env_managed',
   'cpa_connection_required',
   'cpa_connection_required_for_monitoring',
   'management_api_validation_failed',
@@ -264,6 +265,8 @@ export interface UsageServiceSetupRequest {
 export interface ManagerCPAConnectionConfig {
   cpaBaseUrl: string;
   managementKeyConfigured?: boolean;
+  /** CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY declare the connection; the panel can not change it. */
+  managedByEnv?: boolean;
   /** Write-only. Responses never include the saved CPA Management Key. */
   managementKey?: string;
 }

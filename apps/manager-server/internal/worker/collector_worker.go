@@ -27,9 +27,8 @@ func NewCollectorWorker(cfg config.Config, store *store.Store, collectorService 
 
 func (w *CollectorWorker) Start(ctx context.Context) {
 	// The resolved configuration carries the connection Manager Server
-	// actually uses. A connection saved in the panel overrides the connection
-	// the environment declares, so a rotated management key survives a
-	// restart.
+	// actually uses: the environment connection when one is declared,
+	// otherwise the stored one.
 	resolved, _, found, err := managerconfig.New(w.cfg, w.store, w.collectorService).ResolveManagerConfigWithSource(ctx)
 	if err != nil {
 		log.Printf("resolve manager config: %v", err)

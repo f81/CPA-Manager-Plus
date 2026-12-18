@@ -39,6 +39,10 @@ type PublicManagerConfig struct {
 type PublicManagerCPAConnectionConfig struct {
 	CPABaseURL              string `json:"cpaBaseUrl"`
 	ManagementKeyConfigured bool   `json:"managementKeyConfigured"`
+	// ManagedByEnv reports that CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY declare
+	// the connection. The panel can not change such a connection; the
+	// deployment environment is its only source.
+	ManagedByEnv bool `json:"managedByEnv"`
 }
 
 type Service struct {
@@ -71,7 +75,7 @@ func (s *Service) Get(ctx context.Context) (Response, error) {
 		}
 	}
 	return Response{
-		Config:   PublicConfig(cfg),
+		Config:   s.publicConfig(cfg),
 		Source:   string(source),
 		CPAUsage: cpaUsage,
 	}, nil
@@ -132,8 +136,16 @@ func (s *Service) Update(ctx context.Context, submitted store.ManagerConfig) (Re
 	connectionChanged := submittedKey != "" ||
 		(submittedURL != "" && submittedURL != current.CPAConnection.CPABaseURL)
 
+	// A connection declared in the environment is changed there and nowhere
+	// else, so the deployment never holds two diverging copies of the key.
+	if _, envManaged := s.envConnection(); envManaged && connectionChanged {
+		return Response{}, errors.New("CPA connection is managed by environment variables")
+	}
+
 	// The connection the panel asked for. An empty key keeps the stored one.
 	next.CPAConnection = base.CPAConnection
+	// The connection Manager Server uses after the save.
+	effective := current.CPAConnection
 	if connectionChanged {
 		next.CPAConnection.CPABaseURL = submittedURL
 		if submittedURL == "" {
@@ -143,21 +155,12 @@ func (s *Service) Update(ctx context.Context, submitted store.ManagerConfig) (Re
 		if submittedKey == "" {
 			next.CPAConnection.ManagementKey = base.CPAConnection.ManagementKey
 		}
-		// A connection the operator submitted through the panel is the one the
-		// deployment must use, even when the environment still declares a
-		// connection of its own.
-		next.CPAConnection.OverridesEnv = true
 		if next.CPAConnection.CPABaseURL == "" || next.CPAConnection.ManagementKey == "" {
 			return Response{}, errors.New("cpaBaseUrl and managementKey are required")
 		}
+		effective = next.CPAConnection
 	}
 
-	// The connection Manager Server uses after the save: the stored one when
-	// it is complete, otherwise the connection the environment provides.
-	effective := next.CPAConnection
-	if effective.CPABaseURL == "" || effective.ManagementKey == "" {
-		effective = current.CPAConnection
-	}
 	if effective.CPABaseURL != "" && effective.ManagementKey != "" {
 		if err := cpa.ValidateManagementAPI(
 			ctx,
@@ -216,7 +219,7 @@ func (s *Service) Update(ctx context.Context, submitted store.ManagerConfig) (Re
 		return Response{}, err
 	}
 	return Response{
-		Config: PublicConfig(resolved),
+		Config: s.publicConfig(resolved),
 		Source: string(source),
 	}, nil
 }
@@ -227,16 +230,6 @@ func (s *Service) ResolveSetup(ctx context.Context) (store.Setup, bool, error) {
 }
 
 func (s *Service) ResolveSetupWithSource(ctx context.Context) (store.Setup, Source, bool, error) {
-	// A connection saved through the panel or an offline import overrides the
-	// connection the environment declares.
-	if saved, connection, ok, err := s.persistedOverrideConnection(ctx); err != nil {
-		return store.Setup{}, SourceNone, false, err
-	} else if ok {
-		setup := SetupFromManagerConfig(saved)
-		setup.CPAUpstreamURL = connection.BaseURL
-		setup.ManagementKey = connection.ManagementKey
-		return setup, SourceDB, true, nil
-	}
 	if connection, ok := s.envConnection(); ok {
 		return store.Setup{
 			CPAUpstreamURL: connection.BaseURL,
@@ -298,17 +291,14 @@ func (s *Service) ResolveManagerConfigWithSource(ctx context.Context) (store.Man
 		found = true
 	}
 
-	// The connection stored in the settings rows. It is resolved apart from
-	// the environment so that a connection the operator saved explicitly can
-	// take precedence over the environment.
+	// The connection stored in the settings rows, resolved apart from the
+	// environment connection that takes precedence over it.
 	persisted := LegacyConnection{}
-	persistedOverridesEnv := false
 	if managerOK {
 		persisted = LegacyConnection{
 			BaseURL:       cpa.NormalizeBaseURL(saved.CPAConnection.CPABaseURL),
 			ManagementKey: strings.TrimSpace(saved.CPAConnection.ManagementKey),
 		}
-		persistedOverridesEnv = saved.CPAConnection.OverridesEnv
 	}
 
 	if setup, ok, err := s.store.LoadSetup(ctx); err != nil {
@@ -352,7 +342,7 @@ func (s *Service) ResolveManagerConfigWithSource(ctx context.Context) (store.Man
 		found = true
 	}
 
-	effective, effectiveSource := ResolveEffectiveCPAConnection(persisted, persistedOverridesEnv, envConnection, envConfigured)
+	effective, effectiveSource := ResolveEffectiveCPAConnection(persisted, envConnection, envConfigured)
 	cfg.CPAConnection.CPABaseURL = effective.BaseURL
 	cfg.CPAConnection.ManagementKey = effective.ManagementKey
 	if effectiveSource != SourceNone {
@@ -363,9 +353,8 @@ func (s *Service) ResolveManagerConfigWithSource(ctx context.Context) (store.Man
 	return cfg, source, found, nil
 }
 
-// envConnection returns the connection the environment declares. Environment
-// variables are the bootstrap connection of a deployment that never saved a
-// connection through the panel.
+// envConnection returns the connection the environment declares. When it
+// exists it is the only connection Manager Server uses.
 func (s *Service) envConnection() (LegacyConnection, bool) {
 	if strings.TrimSpace(s.cfg.CPAUpstreamURL) == "" || strings.TrimSpace(s.cfg.ManagementKey) == "" {
 		return LegacyConnection{}, false
@@ -401,27 +390,6 @@ func (s *Service) persistedManagerConfig(ctx context.Context) (store.ManagerConf
 		}
 	}
 	return base, nil
-}
-
-// persistedOverrideConnection returns the stored connection that explicitly
-// overrides the environment. Only a connection the operator saved through the
-// panel or an offline import carries that marker.
-func (s *Service) persistedOverrideConnection(ctx context.Context) (store.ManagerConfig, LegacyConnection, bool, error) {
-	saved, ok, err := s.store.LoadManagerConfig(ctx)
-	if err != nil {
-		return store.ManagerConfig{}, LegacyConnection{}, false, err
-	}
-	if !ok || !saved.CPAConnection.OverridesEnv {
-		return store.ManagerConfig{}, LegacyConnection{}, false, nil
-	}
-	connection := LegacyConnection{
-		BaseURL:       cpa.NormalizeBaseURL(saved.CPAConnection.CPABaseURL),
-		ManagementKey: strings.TrimSpace(saved.CPAConnection.ManagementKey),
-	}
-	if connection.BaseURL == "" || connection.ManagementKey == "" {
-		return store.ManagerConfig{}, LegacyConnection{}, false, nil
-	}
-	return saved, connection, true, nil
 }
 
 func (s *Service) DefaultManagerConfig() store.ManagerConfig {
@@ -468,6 +436,14 @@ func (s *Service) MergeSubmittedManagerConfig(base store.ManagerConfig, submitte
 	next.ExternalUsageService.ServiceBase = ""
 
 	return next
+}
+
+// publicConfig is PublicConfig plus whether the environment owns the CPA
+// connection.
+func (s *Service) publicConfig(cfg store.ManagerConfig) PublicManagerConfig {
+	public := PublicConfig(cfg)
+	_, public.CPAConnection.ManagedByEnv = s.envConnection()
+	return public
 }
 
 func PublicConfig(cfg store.ManagerConfig) PublicManagerConfig {
@@ -529,25 +505,15 @@ type LegacyConnection struct {
 // ResolveEffectiveCPAConnection decides which CPA connection Manager Server
 // must use.
 //
-// A stored connection that explicitly overrides the environment wins. That is
-// how a management key rotated in the panel takes effect in a deployment whose
-// connection still comes from CPA_UPSTREAM_URL and CPA_MANAGEMENT_KEY: the
-// panel save is the operator's explicit instruction, and the deployment keeps
-// running with it.
-//
-// Without that explicit override the environment keeps precedence, so a
-// connection stored by an earlier release can never silently replace the
-// connection a deployment declares.
+// A connection the environment declares always wins: CPA_UPSTREAM_URL and
+// CPA_MANAGEMENT_KEY are the single source of that connection, so rotating the
+// key means changing the environment and nothing else. A stored connection is
+// used only by a deployment that declares none.
 func ResolveEffectiveCPAConnection(
 	persisted LegacyConnection,
-	persistedOverridesEnv bool,
 	env LegacyConnection,
 	envConfigured bool,
 ) (LegacyConnection, Source) {
-	persistedComplete := persisted.BaseURL != "" && persisted.ManagementKey != ""
-	if persistedOverridesEnv && persistedComplete {
-		return persisted, SourceDB
-	}
 	if envConfigured {
 		return env, SourceEnv
 	}

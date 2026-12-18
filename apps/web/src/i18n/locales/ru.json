@@ -4135,7 +4135,8 @@
       "cpa_management_key_hint_external": "В режиме панели CPA этот ключ используется только для входа в CPA; настройка Manager Server там недоступна.",
       "cpa_management_key_section_title": "Ключ подключения к CPA",
       "cpa_connection_section_title": "Подключение CPA",
-      "cpa_connection_section_hint": "Измените URL CPA и management key, которые использует Manager Server. При сохранении Manager Server сначала проверит CPA, затем сохранит подключение. Сохранённое здесь подключение использует Manager Server и перекрывает CPA_UPSTREAM_URL и CPA_MANAGEMENT_KEY из окружения.",
+      "cpa_connection_section_hint": "Измените URL CPA и management key, которые использует Manager Server. При сохранении Manager Server сначала проверит CPA, затем сохранит подключение.",
+      "cpa_connection_env_managed_hint": "Управляется окружением: подключение задают CPA_UPSTREAM_URL и CPA_MANAGEMENT_KEY. Чтобы сменить ключ, измените CPA_MANAGEMENT_KEY в .env развёртывания и перезапустите стек.",
       "cpa_base_url_label": "URL CPA",
       "cpa_base_url_placeholder": "Например http://10.10.10.3:9009",
       "cpa_base_url_hint": "Сейчас сохранено: {{boundBase}}. Изменение URL переключит CPA, привязанный к Manager Server.",
@@ -4510,6 +4511,7 @@
   },
   "usage_service_errors": {
     "request_failed": "Запрос к Manager Server не выполнен",
+    "connection_env_managed": "Подключение к CPA управляется переменными окружения. Измените CPA_UPSTREAM_URL или CPA_MANAGEMENT_KEY в окружении развёртывания.",
     "cpa_connection_already_bound": "Manager Server уже привязан к одному CPA. Сбросьте настройку Manager Server перед привязкой другого CPA.",
     "cpa_connection_required": "Требуются URL CPA и ключ управления.",
     "cpa_connection_required_for_monitoring": "URL CPA и ключ управления требуются, когда включён мониторинг запросов.",

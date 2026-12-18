@@ -135,17 +135,36 @@ docker compose logs cpa-manager-plus
 
 After setup, new browsers log in with the CPAMP Admin Key. The CPA Management Key is encrypted and stored server-side.
 
-### Keep The Admin Key In A `.env` File
+### Keep Both Keys In One `.env` File
 
-A generated admin key is printed once. Miss that log line and the deployment is locked out until the key is reset. Declare it in a `.env` file next to the Compose file instead, so Compose interpolation supplies it on every start:
+A generated admin key is printed once, and a CPA Management Key copied into both CPA's `config.yaml` and the panel drifts apart the first time only one copy changes. Declare each key once, in a `.env` file next to the Compose file, and let Compose hand the same value to every container that needs it:
+
+```yaml
+services:
+  cli-proxy-api:
+    environment:
+      # CPA accepts MANAGEMENT_PASSWORD as its management key.
+      MANAGEMENT_PASSWORD: '${CPA_MANAGEMENT_KEY}'
+
+  cpa-manager-plus:
+    environment:
+      CPA_MANAGER_ADMIN_KEY: '${CPA_MANAGER_ADMIN_KEY}'
+      CPA_UPSTREAM_URL: 'http://cli-proxy-api:8317'
+      CPA_MANAGEMENT_KEY: '${CPA_MANAGEMENT_KEY}'
+```
 
 ```bash
-printf 'CPA_MANAGER_ADMIN_KEY=%s\n' "$(openssl rand -hex 24)" > .env
+{
+  printf 'CPA_MANAGER_ADMIN_KEY=%s\n' "$(openssl rand -hex 24)"
+  printf 'CPA_MANAGEMENT_KEY=%s\n' "$(openssl rand -hex 24)"
+} > .env
 chmod 600 .env
 docker compose up -d
 ```
 
-Manager Server re-applies the configured key on every start, so a container rebuild cannot lose it and the key never has to be copied out of a log line. The CPA Management Key does not belong in that file: save it once in the panel (Configuration → Manager Server configuration → CPA Management Key), where it is encrypted into SQLite with `data.key`. A panel-saved connection overrides `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY`, so rotating the CPA key later needs no environment change and no restart.
+To rotate either key, change its line in `.env` and run `docker compose up -d`. Compose recreates both containers with the new value, so CPA and Manager Server can never disagree about the CPA Management Key. Leave `secret-key` in CPA's `config.yaml` empty: a key stored there is a second valid key that `.env` does not control.
+
+While these variables are set, the panel shows both keys as managed by environment and does not change them.
 
 Keep `.env` out of version control. The repository ships a `.env.example` template for it.
 
@@ -221,7 +240,7 @@ Do not use `127.0.0.1` from inside a container to reach CPA on the host. Inside 
 | `USAGE_POLL_INTERVAL_MS`     | `500`                             | Idle poll interval.                              |
 | `USAGE_QUERY_LIMIT`          | `50000`                           | Max recent usage events returned.                |
 
-`CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY` provide the CPA connection until the panel saves one. A connection saved in the panel (Configuration → Manager Server configuration) overrides both, so a rotated CPA Management Key does not need an environment change.
+When `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY` are set, they are the CPA connection: the panel shows it as managed by environment and does not change it. Rotate the key by changing the environment and restarting.
 
 For the full runtime reference, see [Manager Server Guide](../operations/manager-server.md).
 

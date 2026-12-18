@@ -15,6 +15,7 @@ type ManagerConfigPanelProps = {
   detectedPanelBase: string;
   managerRuntimeModeLabel: string;
   managerHasBoundCPAManagementKey: boolean;
+  managerCPAConnectionManagedByEnv: boolean;
   managerCPABaseInput: string;
   managerCPAManagementKeyInput: string;
   managerCPAManagementKeyVisible: boolean;
@@ -49,6 +50,7 @@ export function ManagerConfigPanel({
   detectedPanelBase,
   managerRuntimeModeLabel,
   managerHasBoundCPAManagementKey,
+  managerCPAConnectionManagedByEnv,
   managerCPABaseInput,
   managerCPAManagementKeyInput,
   managerCPAManagementKeyVisible,
@@ -77,7 +79,11 @@ export function ManagerConfigPanel({
 }: ManagerConfigPanelProps) {
   const { t } = useTranslation();
   const connectionInputDisabled =
-    disableControls || managerLoading || managerSaving || panelHostedByUsageService !== true;
+    disableControls ||
+    managerLoading ||
+    managerSaving ||
+    panelHostedByUsageService !== true ||
+    managerCPAConnectionManagedByEnv;
 
   return (
     <div className={styles.managerConfigPanel}>
@@ -132,7 +138,11 @@ export function ManagerConfigPanel({
         <div className={styles.managerSectionHeader}>
           <div>
             <h3>{t('config_management.manager.cpa_connection_section_title')}</h3>
-            <p>{t('config_management.manager.cpa_connection_section_hint')}</p>
+            <p>
+              {managerCPAConnectionManagedByEnv
+                ? t('config_management.manager.cpa_connection_env_managed_hint')
+                : t('config_management.manager.cpa_connection_section_hint')}
+            </p>
           </div>
           <span
             className={`${styles.managerKeyBindingBadge} ${
@@ -211,9 +221,11 @@ export function ManagerConfigPanel({
             }
           />
         </div>
-        <div className={styles.managerConnectionRiskNote}>
-          {t('config_management.manager.cpa_connection_risk_inline')}
-        </div>
+        {managerCPAConnectionManagedByEnv ? null : (
+          <div className={styles.managerConnectionRiskNote}>
+            {t('config_management.manager.cpa_connection_risk_inline')}
+          </div>
+        )}
         {managerSaving && managerCPAManagementKeyInput.trim() ? (
           <div className={styles.managerKeySavingHint}>
             {t('config_management.manager.cpa_management_key_saving')}

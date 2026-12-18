@@ -814,6 +814,7 @@ export function ConfigPage() {
         managementKeyConfigured: Boolean(
           receivedConnection?.managementKeyConfigured || receivedConnection?.managementKey
         ),
+        managedByEnv: receivedConnection?.managedByEnv === true,
       },
     };
     const collector = nextConfig.collector ?? MANAGER_COLLECTOR_DEFAULT;
@@ -1701,6 +1702,7 @@ export function ConfigPage() {
               managerHasBoundCPAManagementKey={Boolean(
                 managerConfig?.cpaConnection?.managementKeyConfigured
               )}
+              managerCPAConnectionManagedByEnv={managerConfig?.cpaConnection?.managedByEnv === true}
               managerCPABaseInput={managerCPABaseInput}
               managerCPAManagementKeyInput={managerCPAManagementKeyInput}
               managerCPAManagementKeyVisible={managerCPAManagementKeyVisible}

@@ -299,10 +299,9 @@ func TestServerCompatSetupConfigAndEnvConnection(t *testing.T) {
 		t.Fatalf("rebound setup = %#v", reboundSetup)
 	}
 
-	// A deployment whose connection comes from the environment can still save a
-	// new connection from the panel. The saved connection then overrides the
-	// environment one, so a management key rotated in the panel takes effect
-	// without changing the deployment environment.
+	// A deployment whose connection comes from the environment changes it in
+	// the environment only. The panel reports it as environment-managed and
+	// refuses to store a second copy of the key.
 	envCfg := testutil.NewConfig(t)
 	envCfg.CPAUpstreamURL = cpa.URL()
 	envCfg.ManagementKey = "management-key"
@@ -310,7 +309,8 @@ func TestServerCompatSetupConfigAndEnvConnection(t *testing.T) {
 
 	envConfigRR := testutil.Request(t, envHandler, http.MethodGet, "/usage-service/config", "", testutil.AdminKey)
 	testutil.RequireStatus(t, envConfigRR, http.StatusOK)
-	if !strings.Contains(envConfigRR.Body.String(), `"source":"env"`) {
+	if !strings.Contains(envConfigRR.Body.String(), `"source":"env"`) ||
+		!strings.Contains(envConfigRR.Body.String(), `"managedByEnv":true`) {
 		t.Fatalf("env config body = %s", envConfigRR.Body.String())
 	}
 
@@ -318,45 +318,12 @@ func TestServerCompatSetupConfigAndEnvConnection(t *testing.T) {
 	rotatedCPA.ManagementKey = "rotated-management-key"
 	envRotateBody := `{"config":{"cpaConnection":{"cpaBaseUrl":"` + rotatedCPA.URL() + `","managementKey":"rotated-management-key"},"collector":{"enabled":false}}}`
 	envRotateRR := testutil.Request(t, envHandler, http.MethodPut, "/usage-service/config", envRotateBody, testutil.AdminKey)
-	testutil.RequireStatus(t, envRotateRR, http.StatusOK)
-	if !strings.Contains(envRotateRR.Body.String(), `"source":"db"`) ||
-		!strings.Contains(envRotateRR.Body.String(), `"cpaBaseUrl":"`+rotatedCPA.URL()+`"`) ||
-		strings.Contains(envRotateRR.Body.String(), "rotated-management-key") {
-		t.Fatalf("rotated env config body = %s", envRotateRR.Body.String())
+	testutil.RequireStatus(t, envRotateRR, http.StatusConflict)
+	if !strings.Contains(envRotateRR.Body.String(), `"code":"connection_env_managed"`) {
+		t.Fatalf("env rotate body = %s", envRotateRR.Body.String())
 	}
-	envRotatedSetup, ok, err := envDB.LoadSetup(context.Background())
-	if err != nil || !ok {
-		t.Fatalf("load rotated env setup ok=%v err=%v", ok, err)
-	}
-	if envRotatedSetup.CPAUpstreamURL != rotatedCPA.URL() || envRotatedSetup.ManagementKey != "rotated-management-key" {
-		t.Fatalf("rotated env setup = %#v", envRotatedSetup)
-	}
-	envManagerCfg, ok, err := envDB.LoadManagerConfig(context.Background())
-	if err != nil || !ok {
-		t.Fatalf("load rotated manager config ok=%v err=%v", ok, err)
-	}
-	if !envManagerCfg.CPAConnection.OverridesEnv {
-		t.Fatalf("saved connection must override the environment connection: %#v", envManagerCfg.CPAConnection)
-	}
-
-	envResolvedRR := testutil.Request(t, envHandler, http.MethodGet, "/usage-service/config", "", testutil.AdminKey)
-	testutil.RequireStatus(t, envResolvedRR, http.StatusOK)
-	if !strings.Contains(envResolvedRR.Body.String(), `"source":"db"`) ||
-		!strings.Contains(envResolvedRR.Body.String(), `"cpaBaseUrl":"`+rotatedCPA.URL()+`"`) {
-		t.Fatalf("resolved env config body = %s", envResolvedRR.Body.String())
-	}
-
-	// A connection the panel cannot authenticate against is rejected instead
-	// of being stored.
-	rejectedBody := `{"config":{"cpaConnection":{"cpaBaseUrl":"` + rotatedCPA.URL() + `","managementKey":"wrong-key"},"collector":{"enabled":false}}}`
-	rejectedRR := testutil.Request(t, envHandler, http.MethodPut, "/usage-service/config", rejectedBody, testutil.AdminKey)
-	testutil.RequireStatus(t, rejectedRR, http.StatusBadGateway)
-	envRejectedSetup, ok, err := envDB.LoadSetup(context.Background())
-	if err != nil || !ok {
-		t.Fatalf("load rejected env setup ok=%v err=%v", ok, err)
-	}
-	if envRejectedSetup.ManagementKey != "rotated-management-key" {
-		t.Fatalf("rejected key changed the stored connection: %#v", envRejectedSetup)
+	if _, ok, err := envDB.LoadSetup(context.Background()); err != nil || ok {
+		t.Fatalf("rejected rotation stored a connection: ok=%v err=%v", ok, err)
 	}
 }
 

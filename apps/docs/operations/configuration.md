@@ -53,19 +53,21 @@ The configuration API returns only the `managementKeyConfigured` status; it neve
 
 ### Which Connection Manager Server Uses
 
-- A CPA connection saved in the panel, or imported with `store-cpa-connection`, is the connection Manager Server uses. It overrides `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY`, so a management key rotated in the panel takes effect without changing the deployment environment.
-- Without such a saved connection, `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY` / `CPA_MANAGEMENT_KEY_FILE` provide the connection. This is the bootstrap connection of a fresh deployment.
-- A connection stored by a release that predates panel overrides keeps the environment precedence, so an upgrade never silently replaces the connection a deployment declares.
+- When `CPA_UPSTREAM_URL` and `CPA_MANAGEMENT_KEY` / `CPA_MANAGEMENT_KEY_FILE` are set, they are the connection Manager Server uses. The panel shows it as managed by environment and rejects changes to it, and a connection stored in SQLite is ignored.
+- Without them, the connection saved through setup, the panel, or `store-cpa-connection` is used.
 
-Every other environment value still wins over a panel save. Collector settings such as `USAGE_COLLECTOR_MODE` and `USAGE_BATCH_SIZE` are read from the environment at startup.
+Every other environment value also wins over a panel save. Collector settings such as `USAGE_COLLECTOR_MODE` and `USAGE_BATCH_SIZE` are read from the environment at startup.
 
 ### Rotating The CPA Management Key
 
-1. Give CPA the new key. Set the management key in CPA's `config.yaml` (`management.secret-key` in the v8 layout, `remote-management.secret-key` in the legacy layout), either through the panel (Visual configuration → Remote Management → Management key) or in the file CPA reads. CPA hashes a plaintext key back into that file, so the file must stay writable. Saving the key through the panel needs no manual file edit: Manager Server proxies the write to CPA, and CPA hashes the plaintext it receives.
-2. Save the same key in the panel: Configuration → Manager Server configuration → CPA Management Key. Manager Server validates the key against CPA first and only then replaces the saved key. A key CPA does not accept is rejected, and the saved key stays unchanged.
-3. Verify that the configuration page reports the connection as saved in SQLite and that Monitoring receives events again.
+With the Docker Compose setup from [Keep Both Keys In One `.env` File](../deployment/docker.md#keep-both-keys-in-one-env-file), one `CPA_MANAGEMENT_KEY` line feeds CPA (`MANAGEMENT_PASSWORD`) and Manager Server (`CPA_MANAGEMENT_KEY`):
 
-No restart and no environment change are needed between the two steps, but CPA must already run with the new key before step 2 succeeds.
+1. Change `CPA_MANAGEMENT_KEY` in `.env`.
+2. Run `docker compose up -d`. Both containers restart with the new key.
+
+Do not also keep a `secret-key` in CPA's `config.yaml`; it stays valid next to the environment key and is not rotated with it.
+
+A deployment without environment connection variables rotates in two places: give CPA the new key (Visual configuration → Remote Management → Management key), then save the same key under Configuration → Manager Server configuration → CPA Management Key. Manager Server validates the key against CPA before it replaces the saved one.
 
 Connection records follow these authority rules: a complete `manager_config_v1` is authoritative and canonicalizes a stale legacy `setup` mirror; a complete compatible setup can complete a partial manager row. When no complete authority exists and partial records conflict, the server refuses to guess and requires an explicit `store-cpa-connection --repair-conflict` repair.
 

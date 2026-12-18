@@ -168,9 +168,6 @@ func (s *Service) Setup(ctx context.Context, req Request, _ string) (Result, err
 	}
 	managerCfg.CPAConnection.CPABaseURL = req.CPAUpstreamURL
 	managerCfg.CPAConnection.ManagementKey = req.ManagementKey
-	// A connection the operator entered is the one Manager Server uses, even
-	// when the environment still declares a connection of its own.
-	managerCfg.CPAConnection.OverridesEnv = true
 	managerCfg.Collector.Enabled = managerconfig.BoolPtr(requestMonitoringEnabled)
 	managerCfg.Collector.CollectorMode = req.CollectorMode
 	managerCfg.Collector.Queue = req.Queue
